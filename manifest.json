@@ -1,0 +1,25 @@
+{
+  "name": "プレオルソ適応判定｜ふみえ歯科クリニック",
+  "short_name": "プレオルソ判定",
+  "description": "ふみえ歯科クリニック 小児矯正・プレオルソ適応チェック＆保護者説明ツール",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f4f7f7",
+  "theme_color": "#0f766e",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

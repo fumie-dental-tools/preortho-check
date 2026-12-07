@@ -1,0 +1,1673 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>プレオルソ適応判定｜ふみえ歯科クリニック</title>
+
+  <!-- iOS / iPadOS ホーム画面アプリ化設定 -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="プレオルソ判定" />
+  <meta name="theme-color" content="#0f766e" />
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+  <link rel="manifest" href="./manifest.json" />
+
+  <style>
+    :root {
+      --primary: #0f766e;
+      --primary-light: #e6f4f1;
+      --primary-dark: #115e59;
+      --bg: #f4f7f7;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #dbe3e6;
+      --rank-a: #059669;
+      --rank-a-bg: #ecfdf5;
+      --rank-b: #d97706;
+      --rank-b-bg: #fffbeb;
+      --rank-c: #dc2626;
+      --rank-c-bg: #fef2f2;
+      --radius: 14px;
+      --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding-bottom: calc(24px + env(safe-area-inset-bottom));
+    }
+
+    /* Header & Safe Area */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--primary);
+      color: #fff;
+      padding: calc(10px + env(safe-area-inset-top)) 16px 10px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+    }
+    .header-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      background: rgba(255,255,255,0.2);
+      display: grid;
+      place-items: center;
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+    .brand p {
+      margin: 0;
+      font-size: 11px;
+      opacity: 0.88;
+    }
+
+    /* Nav Tabs */
+    .tabs {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      max-width: 100%;
+      padding-bottom: 2px;
+    }
+    .tab-btn {
+      border: none;
+      background: rgba(255,255,255,0.16);
+      color: #fff;
+      padding: 8px 13px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s;
+    }
+    .tab-btn.active {
+      background: #fff;
+      color: var(--primary);
+    }
+
+    main {
+      max-width: 1200px;
+      margin: 16px auto 0;
+      padding: 0 14px;
+    }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    /* Two-column layout for iPad landscape */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 16px;
+      align-items: start;
+    }
+    @media (max-width: 900px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+      margin-bottom: 14px;
+    }
+    .card-title {
+      margin: 0 0 12px;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--primary-dark);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      border-bottom: 2px solid var(--primary-light);
+      padding-bottom: 6px;
+    }
+
+    /* Form Controls */
+    .row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .field { margin-bottom: 12px; }
+    .field:last-child { margin-bottom: 0; }
+    .field-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 5px;
+      gap: 6px;
+    }
+    label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+    }
+    .sub-label {
+      font-size: 11px;
+      font-weight: 400;
+      color: var(--muted);
+    }
+    input[type="text"], input[type="date"], input[type="number"], input[type="password"], select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 15px;
+      font-family: inherit;
+      background: #fff;
+      color: var(--text);
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: 2px solid var(--primary);
+      border-color: var(--primary);
+    }
+
+    /* Stepper */
+    .stepper {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .step-btn {
+      width: 44px;
+      height: 42px;
+      border: 1px solid var(--border);
+      background: var(--primary-light);
+      color: var(--primary-dark);
+      font-size: 18px;
+      font-weight: 700;
+      border-radius: 10px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .step-btn:active { background: #cceae4; }
+    .stepper input {
+      text-align: center;
+      font-weight: 700;
+    }
+
+    /* Guide link button */
+    .guide-btn {
+      border: 1px solid var(--primary);
+      background: #fff;
+      color: var(--primary);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    /* Toggle & Radio Chips */
+    .chip-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .chip {
+      border: 1.5px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      padding: 9px 12px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      user-select: none;
+      transition: all 0.12s;
+    }
+    .chip.selected {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+    .chip.risk.selected {
+      background: #dc2626;
+      border-color: #dc2626;
+      color: #fff;
+    }
+
+    /* Result Banner */
+    .result-banner {
+      border-radius: 14px;
+      padding: 16px;
+      border: 2px solid;
+      margin-bottom: 14px;
+    }
+    .result-banner.rank-A { background: var(--rank-a-bg); border-color: var(--rank-a); }
+    .result-banner.rank-B { background: var(--rank-b-bg); border-color: var(--rank-b); }
+    .result-banner.rank-C { background: var(--rank-c-bg); border-color: var(--rank-c); }
+
+    .rank-badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+    .rank-A .rank-badge { background: var(--rank-a); }
+    .rank-B .rank-badge { background: var(--rank-b); }
+    .rank-C .rank-badge { background: var(--rank-c); }
+
+    .result-title {
+      margin: 0 0 6px;
+      font-size: 19px;
+      font-weight: 800;
+    }
+    .result-desc {
+      margin: 0;
+      font-size: 13.5px;
+      color: #334155;
+    }
+
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .info-pill {
+      background: rgba(255,255,255,0.85);
+      border: 1px solid rgba(0,0,0,0.08);
+      padding: 5px 10px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 700;
+    }
+
+    /* Alerts */
+    .alert-box {
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 12.5px;
+      margin-bottom: 10px;
+      border-left: 4px solid;
+    }
+    .alert-warn { background: #fff7ed; border-color: #ea580c; color: #7c2d12; }
+    .alert-info { background: #eff6ff; border-color: #2563eb; color: #1e3a8a; }
+
+    /* Bar metrics */
+    .metric-row { margin-bottom: 12px; }
+    .metric-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12.5px;
+      margin-bottom: 4px;
+    }
+    .bar-track {
+      position: relative;
+      height: 14px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .bar-std {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      background: rgba(15, 118, 110, 0.28);
+    }
+    .bar-dot {
+      position: absolute;
+      top: 1px;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--primary);
+      border: 2px solid #fff;
+      transform: translateX(-50%);
+      box-shadow: 0 1px 3px rgba(0,0,0,0.3);
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 11px 16px;
+      border-radius: 10px;
+      border: none;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:active { background: var(--primary-dark); }
+    .btn-outline { background: #fff; color: var(--primary); border: 1.5px solid var(--primary); }
+    .btn-danger { background: #fee2e2; color: #b91c1c; }
+    .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 8px; }
+    .action-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    /* SVG containers */
+    .svg-wrap {
+      width: 100%;
+      background: #fbfdfd;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px;
+      text-align: center;
+    }
+    svg { max-width: 100%; height: auto; display: block; margin: 0 auto; }
+
+    /* History Table */
+    .history-list { display: flex; flex-direction: column; gap: 10px; }
+    .history-item {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      background: #fff;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .history-meta { font-size: 12.5px; color: var(--muted); }
+    .history-name { font-size: 15px; font-weight: 700; }
+
+    /* Modal */
+    .modal-bg {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      z-index: 100;
+      padding: 16px;
+      align-items: center;
+      justify-content: center;
+    }
+    .modal-bg.open { display: flex; }
+    .modal-box {
+      background: #fff;
+      border-radius: 16px;
+      max-width: 520px;
+      width: 100%;
+      max-height: 88vh;
+      overflow-y: auto;
+      padding: 18px;
+    }
+
+    /* Passcode Lock Overlay */
+    #lock-screen {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: var(--primary-dark);
+      color: #fff;
+      z-index: 200;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      text-align: center;
+    }
+    #lock-screen.active { display: flex; }
+    .lock-card {
+      background: #fff;
+      color: var(--text);
+      padding: 24px;
+      border-radius: 18px;
+      width: 100%;
+      max-width: 340px;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.25);
+    }
+
+    /* Toast */
+    #toast {
+      position: fixed;
+      bottom: calc(20px + env(safe-area-inset-bottom));
+      left: 50%;
+      transform: translateX(-50%);
+      background: #0f172a;
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s;
+      z-index: 150;
+    }
+    #toast.show { opacity: 1; }
+
+    /* Print Sheet Styling */
+    .print-sheet {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      max-width: 820px;
+      margin: 0 auto;
+    }
+    .clinic-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      border-bottom: 3px solid var(--primary);
+      padding-bottom: 8px;
+      margin-bottom: 14px;
+    }
+    .clinic-name {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--primary-dark);
+      margin: 0;
+    }
+    .sheet-sub {
+      font-size: 12px;
+      color: var(--muted);
+      margin: 2px 0 0;
+    }
+    .print-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin: 12px 0;
+    }
+    @media (max-width: 650px) {
+      .print-grid { grid-template-columns: 1fr; }
+    }
+    .memo-box {
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 10px;
+      margin-top: 12px;
+      background: repeating-linear-gradient(
+        to bottom,
+        #fff 0px,
+        #fff 25px,
+        #e2e8f0 26px
+      );
+      min-height: 110px;
+    }
+    .memo-box textarea {
+      border: none;
+      background: transparent;
+      padding: 0;
+      line-height: 26px;
+      resize: vertical;
+      min-height: 92px;
+      font-size: 13.5px;
+    }
+    .memo-box textarea:focus { outline: none; }
+
+    /* A4 Single-Page Print Mode */
+    @page { size: A4 portrait; margin: 10mm; }
+    @media print {
+      body { background: #fff; padding: 0; }
+      header, .no-print, #toast, .modal-bg, #lock-screen { display: none !important; }
+      main { margin: 0; padding: 0; max-width: 100%; }
+      .tab-panel { display: none !important; }
+      #tab-print { display: block !important; }
+      .print-sheet {
+        border: none;
+        padding: 0;
+        box-shadow: none;
+        max-width: 100%;
+      }
+      .print-grid { grid-template-columns: 1fr 1fr !important; }
+      .card { box-shadow: none; break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Optional Passcode Lock Screen -->
+<div id="lock-screen">
+  <div class="lock-card">
+    <div style="font-size:28px; margin-bottom:6px;">🔒</div>
+    <h2 style="margin:0 0 6px; font-size:17px; color:var(--primary-dark);">ふみえ歯科クリニック</h2>
+    <p style="margin:0 0 16px; font-size:12.5px; color:var(--muted);">院内スタッフ用パスコード（4桁）を入力してください</p>
+    <input type="password" id="lock-input" inputmode="numeric" maxlength="4" placeholder="••••" style="text-align:center; font-size:22px; letter-spacing:0.4em; margin-bottom:12px;" />
+    <button class="btn btn-primary" style="width:100%;" onclick="checkPasscode()">ロック解除</button>
+    <p id="lock-err" style="color:#dc2626; font-size:12px; margin:8px 0 0; display:none;">パスコードが違います</p>
+  </div>
+</div>
+
+<header class="no-print">
+  <div class="header-inner">
+    <div class="brand">
+      <div class="brand-icon">🦷</div>
+      <div>
+        <h1>プレオルソ適応判定</h1>
+        <p>ふみえ歯科クリニック 小児矯正チェック</p>
+      </div>
+    </div>
+    <nav class="tabs" role="tablist">
+      <button class="tab-btn active" onclick="switchTab('assess', this)">計測・判定</button>
+      <button class="tab-btn" onclick="switchTab('print', this)">保護者説明・印刷</button>
+      <button class="tab-btn" onclick="switchTab('history', this)">患者履歴</button>
+      <button class="tab-btn" onclick="switchTab('settings', this)">基準値設定</button>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <!-- TAB 1: 計測・判定 -->
+  <section id="tab-assess" class="tab-panel active">
+    <div class="grid-2">
+      <!-- Left: Inputs -->
+      <div>
+        <div class="card">
+          <h2 class="card-title">1. 患者情報</h2>
+          <div class="row">
+            <div class="field">
+              <label for="patientName">患者名（任意・印刷用）</label>
+              <input type="text" id="patientName" placeholder="例：葛西 みらい" oninput="updateAll()" />
+            </div>
+            <div class="field">
+              <label for="examDate">計測日</label>
+              <input type="date" id="examDate" onchange="updateAll()" />
+            </div>
+          </div>
+          <div class="row">
+            <div class="field">
+              <label for="ageYear">年齢（歳）</label>
+              <select id="ageYear" onchange="updateAll()">
+                <option value="3">3歳</option>
+                <option value="4">4歳</option>
+                <option value="5">5歳</option>
+                <option value="6">6歳</option>
+                <option value="7" selected>7歳</option>
+                <option value="8">8歳</option>
+                <option value="9">9歳</option>
+                <option value="10">10歳</option>
+                <option value="11">11歳</option>
+                <option value="12">12歳</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="ageMonth">ヶ月</label>
+              <select id="ageMonth" onchange="updateAll()">
+                <option value="0" selected>0ヶ月</option>
+                <option value="3">3ヶ月</option>
+                <option value="6">6ヶ月</option>
+                <option value="9">9ヶ月</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="gender">性別</label>
+              <select id="gender" onchange="updateAll()">
+                <option value="F" selected>女児</option>
+                <option value="M">男児</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2 class="card-title">
+            <span>2. 計測値（ノギス・口腔内）</span>
+            <button class="guide-btn" onclick="openGuide()">測り方ガイド</button>
+          </h2>
+
+          <div class="field">
+            <div class="field-head">
+              <label for="u1Width">上顎中切歯（1番）最大幅径 <span class="sub-label">平均 8.5mm</span></label>
+              <span class="sub-label" id="u1Badge"></span>
+            </div>
+            <div class="stepper">
+              <button class="step-btn" onclick="stepVal('u1Width', -0.2)">−</button>
+              <input type="number" id="u1Width" step="0.1" min="6.0" max="12.0" value="8.6" oninput="updateAll()" />
+              <button class="step-btn" onclick="stepVal('u1Width', 0.2)">＋</button>
+            </div>
+          </div>
+
+          <div class="field">
+            <div class="field-head">
+              <label for="ccWidth">上顎乳犬歯間幅径（C-C間） <span class="sub-label">目安 30〜32mm</span></label>
+              <span class="sub-label" id="ccBadge"></span>
+            </div>
+            <div class="stepper">
+              <button class="step-btn" onclick="stepVal('ccWidth', -0.5)">−</button>
+              <input type="number" id="ccWidth" step="0.5" min="18.0" max="42.0" value="29.0" oninput="updateAll()" />
+              <button class="step-btn" onclick="stepVal('ccWidth', 0.5)">＋</button>
+            </div>
+          </div>
+
+          <div class="field">
+            <div class="field-head">
+              <label for="aldShortage">前歯部スペース不足量（実測ALD） <span class="sub-label">左右合計 mm</span></label>
+              <span class="sub-label">0＝不足なし</span>
+            </div>
+            <div class="stepper">
+              <button class="step-btn" onclick="stepVal('aldShortage', -0.5)">−</button>
+              <input type="number" id="aldShortage" step="0.5" min="0" max="15.0" value="3.0" oninput="updateAll()" />
+              <button class="step-btn" onclick="stepVal('aldShortage', 0.5)">＋</button>
+            </div>
+          </div>
+
+          <div class="row" style="margin-top:12px;">
+            <div class="field">
+              <label for="l4Sum">下顎前歯4本合計 <span class="sub-label">（任意・mm）</span></label>
+              <div class="stepper">
+                <button class="step-btn" onclick="stepVal('l4Sum', -0.5)">−</button>
+                <input type="number" id="l4Sum" step="0.5" min="16" max="32" placeholder="例: 23.0" oninput="updateAll()" />
+                <button class="step-btn" onclick="stepVal('l4Sum', 0.5)">＋</button>
+              </div>
+            </div>
+            <div class="field">
+              <label for="m6Width">第一大臼歯間（6-6間） <span class="sub-label">（任意・mm）</span></label>
+              <div class="stepper">
+                <button class="step-btn" onclick="stepVal('m6Width', -0.5)">−</button>
+                <input type="number" id="m6Width" step="0.5" min="30" max="58" placeholder="例: 45.0" oninput="updateAll()" />
+                <button class="step-btn" onclick="stepVal('m6Width', 0.5)">＋</button>
+              </div>
+            </div>
+          </div>
+          <div id="moyersInfo" class="alert-box alert-info" style="display:none; margin-top:8px; margin-bottom:0;"></div>
+        </div>
+
+        <div class="card">
+          <h2 class="card-title">3. 不正咬合・筋機能・リスク所見</h2>
+
+          <div class="field">
+            <label style="display:block; margin-bottom:6px;">不正咬合タイプ（推奨タイプ自動判定）</label>
+            <div class="chip-group" id="malocclusionGroup">
+              <button type="button" class="chip selected" data-val="type1" onclick="selectSingle('malocclusionGroup', this)">上顎前突・叢生（タイプⅠ）</button>
+              <button type="button" class="chip" data-val="type2" onclick="selectSingle('malocclusionGroup', this)">開咬（タイプⅡ）</button>
+              <button type="button" class="chip" data-val="type3" onclick="selectSingle('malocclusionGroup', this)">反対咬合（タイプⅢ）</button>
+            </div>
+          </div>
+
+          <div class="field">
+            <label style="display:block; margin-bottom:6px;">筋機能チェック（複数選択・伸びしろ加点）</label>
+            <div class="chip-group" id="funcGroup">
+              <button type="button" class="chip selected" data-val="mouthBreath" onclick="toggleChip(this)">口呼吸・口ポカン</button>
+              <button type="button" class="chip" data-val="lowTongue" onclick="toggleChip(this)">低位舌・舌突出癖</button>
+              <button type="button" class="chip" data-val="lipIncomp" onclick="toggleChip(this)">口唇閉鎖不全</button>
+            </div>
+          </div>
+
+          <div class="field">
+            <label style="display:block; margin-bottom:6px;">形態・全身リスク（単独限界・連携フラグ）</label>
+            <div class="chip-group" id="riskGroup">
+              <button type="button" class="chip risk" data-val="rotation" onclick="toggleChip(this)">強い捻転（45°以上）</button>
+              <button type="button" class="chip risk" data-val="palatal" onclick="toggleChip(this)">完全口蓋側転位</button>
+              <button type="button" class="chip risk" data-val="crossbite" onclick="toggleChip(this)">臼歯部交叉咬合</button>
+              <button type="button" class="chip risk" data-val="deepbite" onclick="toggleChip(this)">重度過蓋咬合</button>
+              <button type="button" class="chip risk" data-val="nasal" onclick="toggleChip(this)">鼻閉・耳鼻科疾患の疑い</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Real-time Results -->
+      <div>
+        <div id="resultBanner" class="result-banner rank-A">
+          <span class="rank-badge" id="rankBadge">判定A</span>
+          <h3 class="result-title" id="resultTitle">プレオルソ単独 推奨</h3>
+          <p class="result-desc" id="resultDesc"></p>
+          <div class="pill-row">
+            <span class="info-pill" id="recTypePill">推奨：タイプⅠ（ソフト→ハード）</span>
+            <span class="info-pill" id="prevDiffPill" style="display:none;"></span>
+          </div>
+        </div>
+
+        <div id="alertsArea"></div>
+
+        <div class="card">
+          <h2 class="card-title">歯の大きさ × 顎の広さ マップ</h2>
+          <div class="svg-wrap" id="mapWrapAssess"></div>
+          <p style="font-size:11.5px; color:var(--muted); margin:6px 0 0;">
+            横軸：上顎1番の大きさ（右ほど大きい）／縦軸：C-C間幅径（下ほど狭い）。同患者の過去履歴がある場合は前回→現在の変化を矢印で表示します。
+          </p>
+        </div>
+
+        <div class="card">
+          <h2 class="card-title">日本人標準値との比較</h2>
+          <div id="barsAssess"></div>
+          <div class="action-bar">
+            <button class="btn btn-primary" onclick="saveCurrentToHistory()">この計測を端末に保存</button>
+            <button class="btn btn-outline" onclick="goPrintTab()">保護者説明・印刷へ</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 2: 保護者説明・印刷 -->
+  <section id="tab-print" class="tab-panel">
+    <div class="action-bar no-print" style="max-width:820px; margin:0 auto 12px; justify-content:space-between;">
+      <div style="font-size:13px; color:var(--muted);">保護者さまへ画面を見せながら説明、またはそのままA4縦1枚で印刷・PDF保存できます。</div>
+      <button class="btn btn-primary" onclick="window.print()">🖨️ A4印刷 / PDF保存</button>
+    </div>
+
+    <div class="print-sheet">
+      <div class="clinic-header">
+        <div>
+          <h2 class="clinic-name">ふみえ歯科クリニック</h2>
+          <p class="sheet-sub">小児矯正・お口の発育チェックシート</p>
+        </div>
+        <div style="text-align:right; font-size:12.5px;">
+          <div>計測日：<strong id="pDate"></strong></div>
+          <div>お名前：<strong id="pName"></strong> 様（<span id="pAgeGender"></span>）</div>
+        </div>
+      </div>
+
+      <div id="pResultBox" class="result-banner rank-A" style="padding:12px 14px; margin-bottom:10px;">
+        <span class="rank-badge" id="pRankBadge"></span>
+        <h3 class="result-title" id="pResultTitle" style="font-size:17px;"></h3>
+        <p class="result-desc" id="pResultDesc" style="font-size:12.5px;"></p>
+        <div class="pill-row">
+          <span class="info-pill" id="pRecType"></span>
+          <span class="info-pill" id="pPrevDiff" style="display:none;"></span>
+        </div>
+      </div>
+
+      <div class="print-grid">
+        <div style="border:1px solid var(--border); border-radius:10px; padding:10px;">
+          <div style="font-size:13px; font-weight:700; color:var(--primary-dark); margin-bottom:6px;">歯の大きさ × あごの広さバランス</div>
+          <div id="mapWrapPrint"></div>
+        </div>
+        <div style="border:1px solid var(--border); border-radius:10px; padding:10px;">
+          <div style="font-size:13px; font-weight:700; color:var(--primary-dark); margin-bottom:8px;">お子さまの計測結果と平均との比較</div>
+          <div id="barsPrint"></div>
+          <div style="margin-top:10px; font-size:12px; background:#f8fafc; padding:8px; border-radius:8px;">
+            <div><strong>確認されたお口のサイン：</strong><span id="pSigns"></span></div>
+            <div id="pMoyersLine" style="margin-top:4px; display:none;"></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="pAlertsArea"></div>
+
+      <div style="margin-top:10px;">
+        <div style="font-size:13px; font-weight:700; color:var(--primary-dark); margin-bottom:4px;">院長・担当衛生士からのメモ（次回目標・おうちでのポイント）</div>
+        <div class="memo-box">
+          <textarea id="clinicMemo" placeholder="例：まずは日中1時間＋就寝時の装着とおやすみテープからスタートしましょう。次回1ヶ月後に再確認します。"></textarea>
+        </div>
+      </div>
+
+      <p style="font-size:10.5px; color:var(--muted); margin:10px 0 0; text-align:right;">
+        ※本シートは標準値との比較・診療説明の補助資料です。最終的な診断・治療方針はレントゲン・模型検査等を含め歯科医師が総合的に判断いたします。
+      </p>
+    </div>
+  </section>
+
+  <!-- TAB 3: 患者履歴 -->
+  <section id="tab-history" class="tab-panel">
+    <div class="card">
+      <h2 class="card-title">
+        <span>端末内 患者履歴（完全ローカル保存）</span>
+        <button class="btn btn-outline btn-sm" onclick="addSampleData()">＋ サンプルデータを追加</button>
+      </h2>
+      <p style="font-size:12.5px; color:var(--muted); margin:0 0 12px;">
+        保存したデータは外部サーバーへ送信されず、このiPhone / iPad本体の中だけに保管されます。同じお名前で複数回保存すると、経時変化グラフと2軸マップ上の移動矢印が自動表示されます。
+      </p>
+
+      <div class="row" style="align-items:end; margin-bottom:14px;">
+        <div class="field" style="margin:0;">
+          <label for="historyFilter">患者名で絞り込み</label>
+          <select id="historyFilter" onchange="renderHistory()">
+            <option value="">すべての患者</option>
+          </select>
+        </div>
+        <div class="action-bar" style="margin:0;">
+          <button class="btn btn-outline btn-sm" onclick="exportHistoryJSON()">バックアップ書出</button>
+          <button class="btn btn-outline btn-sm" onclick="document.getElementById('importFile').click()">復元読込</button>
+          <input type="file" id="importFile" accept=".json" style="display:none;" onchange="importHistoryJSON(event)" />
+        </div>
+      </div>
+
+      <div id="trendCard" style="display:none; margin-bottom:16px;">
+        <div style="font-size:13.5px; font-weight:700; color:var(--primary-dark); margin-bottom:6px;" id="trendTitle">経時変化グラフ</div>
+        <div class="svg-wrap" id="trendWrap"></div>
+      </div>
+
+      <div id="historyList" class="history-list"></div>
+    </div>
+  </section>
+
+  <!-- TAB 4: 基準値設定 -->
+  <section id="tab-settings" class="tab-panel">
+    <div class="card">
+      <h2 class="card-title">院内判定基準（カットオフ値マスタ）</h2>
+      <p style="font-size:12.5px; color:var(--muted); margin:0 0 14px;">
+        フォレスト・ワンの案内や非常勤矯正医の先生との方針に合わせて、判定ラインをいつでも変更できます（端末内に保存されます）。
+      </p>
+
+      <div class="row">
+        <div class="field">
+          <label for="cfgU1Warn">上顎1番「やや大きい」ライン（mm）</label>
+          <input type="number" id="cfgU1Warn" step="0.1" />
+        </div>
+        <div class="field">
+          <label for="cfgU1High">上顎1番「歯冠幅径過大（C判定）」ライン（mm）</label>
+          <input type="number" id="cfgU1High" step="0.1" />
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="field">
+          <label for="cfgCcWarn">C-C間「境界（B判定）」ライン（mm以下）</label>
+          <input type="number" id="cfgCcWarn" step="0.5" />
+        </div>
+        <div class="field">
+          <label for="cfgCcNarrow">C-C間「狭窄（C判定）」ライン（mm未満）</label>
+          <input type="number" id="cfgCcNarrow" step="0.5" />
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="field">
+          <label for="cfgAldA">ALD「プレオルソ単独上限（A）」(mm以内)</label>
+          <input type="number" id="cfgAldA" step="0.5" />
+        </div>
+        <div class="field">
+          <label for="cfgAldB">ALD「境界上限（B）」(mm以内・超えるとC)</label>
+          <input type="number" id="cfgAldB" step="0.5" />
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="field">
+          <label for="cfgAgeMax">プレオルソ単独推奨の上限年齢（歳）</label>
+          <input type="number" id="cfgAgeMax" step="0.5" />
+        </div>
+      </div>
+
+      <div class="action-bar">
+        <button class="btn btn-primary" onclick="saveSettings()">基準値を保存</button>
+        <button class="btn btn-outline" onclick="resetSettings()">初期値に戻す</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 class="card-title">簡易パスコードロック（任意・GitHub Pages運用向け）</h2>
+      <p style="font-size:12.5px; color:var(--muted); margin:0 0 12px;">
+        ONにすると、アプリ起動時に4桁のパスコード入力を求めます（デフォルトはOFF）。URLを知っている部外者の閲覧防止に使えます。
+      </p>
+      <div class="row" style="align-items:end;">
+        <div class="field" style="margin:0;">
+          <label for="cfgPasscode">4桁のパスコード（空欄にするとOFF）</label>
+          <input type="text" id="cfgPasscode" inputmode="numeric" maxlength="4" placeholder="例: 0401（空欄でロックOFF）" />
+        </div>
+        <div>
+          <button class="btn btn-primary" onclick="savePasscodeSetting()">パスコード設定を保存</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- Measurement Guide Modal -->
+<div class="modal-bg" id="guideModal" onclick="if(event.target===this) closeGuide()">
+  <div class="modal-box">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+      <h3 style="margin:0; font-size:16px; color:var(--primary-dark);">ノギス計測ポイント（統一ガイド）</h3>
+      <button class="btn btn-outline btn-sm" onclick="closeGuide()">閉じる</button>
+    </div>
+    <div class="svg-wrap" style="margin-bottom:12px;">
+      <svg viewBox="0 0 360 200" width="360" height="200">
+        <!-- Upper arch diagram -->
+        <path d="M 65 170 Q 75 45 180 35 Q 285 45 295 170" fill="none" stroke="#cbd5e1" stroke-width="26" stroke-linecap="round"/>
+        <!-- U1 left & right -->
+        <rect x="148" y="24" width="30" height="22" rx="6" fill="#fff" stroke="#0f766e" stroke-width="2"/>
+        <rect x="182" y="24" width="30" height="22" rx="6" fill="#fff" stroke="#0f766e" stroke-width="2"/>
+        <!-- U1 measurement arrow -->
+        <line x1="148" y1="14" x2="178" y2="14" stroke="#dc2626" stroke-width="2.5"/>
+        <text x="163" y="10" text-anchor="middle" font-size="11" font-weight="bold" fill="#dc2626">① 上顎1番最大幅径</text>
+        <!-- C teeth -->
+        <circle cx="98" cy="78" r="12" fill="#fff" stroke="#0f766e" stroke-width="2"/>
+        <circle cx="262" cy="78" r="12" fill="#fff" stroke="#0f766e" stroke-width="2"/>
+        <circle cx="98" cy="78" r="3.5" fill="#2563eb"/>
+        <circle cx="262" cy="78" r="3.5" fill="#2563eb"/>
+        <line x1="98" y1="78" x2="262" y2="78" stroke="#2563eb" stroke-width="2.5" stroke-dasharray="5 3"/>
+        <text x="180" y="72" text-anchor="middle" font-size="11.5" font-weight="bold" fill="#2563eb">② 乳犬歯尖頭間（C-C間）</text>
+        <!-- 6 teeth -->
+        <rect x="52" y="142" width="24" height="26" rx="6" fill="#fff" stroke="#0f766e" stroke-width="2"/>
+        <rect x="284" y="142" width="24" height="26" rx="6" fill="#fff" stroke="#0f766e" stroke-width="2"/>
+        <line x1="64" y1="155" x2="296" y2="155" stroke="#059669" stroke-width="2" stroke-dasharray="4 3"/>
+        <text x="180" y="148" text-anchor="middle" font-size="11" font-weight="bold" fill="#059669">③ 第一大臼歯中心窩間（6-6間）</text>
+      </svg>
+    </div>
+    <ul style="font-size:13px; padding-left:18px; margin:0;">
+      <li style="margin-bottom:6px;"><strong>① 上顎1番最大幅径</strong>：近遠心のもっとも幅の広い部分をノギスで計測（左右差がある場合は大きい方を採用）。</li>
+      <li style="margin-bottom:6px;"><strong>② 上顎乳犬歯間幅径（C-C間）</strong>：左右の乳犬歯の<strong>尖頭（咬頭頂）間</strong>を計測。咬耗している場合は尖頭中心を基準とします。</li>
+      <li style="margin-bottom:6px;"><strong>③ 実測ALD（スペース不足量）</strong>：前歯が並ぶために不足している距離の左右合計（mm）。</li>
+      <li><strong>④ 下顎4前歯合計（任意）</strong>：下顎1番・2番（左右計4本）の最大幅径を足した値。未萌出の犬歯・小臼歯サイズを自動予測します。</li>
+    </ul>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+  const STORAGE_HISTORY = 'fumie_preortho_history_v1';
+  const STORAGE_SETTINGS = 'fumie_preortho_settings_v1';
+  const STORAGE_PASSCODE = 'fumie_preortho_passcode_v1';
+
+  const DEFAULT_SETTINGS = {
+    u1Warn: 9.0,
+    u1High: 9.5,
+    ccWarn: 28.5,
+    ccNarrow: 27.0,
+    aldA: 4.0,
+    aldB: 6.0,
+    ageMax: 9.0
+  };
+
+  // 日本人小児標準値目安（上顎1番：男8.6 / 女8.4、上顎C-C間：年齢・性別補正）
+  function getStandards(age, gender) {
+    const u1Mean = gender === 'M' ? 8.6 : 8.4;
+    const u1SD = 0.45;
+    // C-C間は6歳約30.0〜31.0mmから9歳約31.5〜32.5mmへ漸増する目安
+    const baseCC = gender === 'M' ? 31.0 : 30.2;
+    const ageAdj = Math.max(-1.5, Math.min(1.5, (age - 7) * 0.45));
+    const ccMean = Number((baseCC + ageAdj).toFixed(1));
+    const ccSD = 1.6;
+    return { u1Mean, u1SD, ccMean, ccSD };
+  }
+
+  function loadSettings() {
+    try {
+      const raw = localStorage.getItem(STORAGE_SETTINGS);
+      return raw ? { ...DEFAULT_SETTINGS, ...JSON.parse(raw) } : { ...DEFAULT_SETTINGS };
+    } catch { return { ...DEFAULT_SETTINGS }; }
+  }
+
+  function getHistory() {
+    try {
+      return JSON.parse(localStorage.getItem(STORAGE_HISTORY) || '[]');
+    } catch { return []; }
+  }
+
+  function saveHistory(list) {
+    localStorage.setItem(STORAGE_HISTORY, JSON.stringify(list));
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2200);
+  }
+
+  // UI Helpers
+  function switchTab(id, btn) {
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('tab-' + id).classList.add('active');
+    if (btn) btn.classList.add('active');
+    if (id === 'history') renderHistory();
+    if (id === 'print') updateAll();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function goPrintTab() {
+    const btn = document.querySelectorAll('.tab-btn')[1];
+    switchTab('print', btn);
+  }
+
+  function stepVal(id, delta) {
+    const el = document.getElementById(id);
+    const cur = parseFloat(el.value);
+    const base = isNaN(cur) ? (id === 'l4Sum' ? 23.0 : id === 'm6Width' ? 45.0 : 0) : cur;
+    const next = Math.max(parseFloat(el.min || 0), Math.min(parseFloat(el.max || 99), Number((base + delta).toFixed(1))));
+    el.value = next;
+    updateAll();
+  }
+
+  function selectSingle(groupId, btn) {
+    document.querySelectorAll('#' + groupId + ' .chip').forEach(c => c.classList.remove('selected'));
+    btn.classList.add('selected');
+    updateAll();
+  }
+
+  function toggleChip(btn) {
+    btn.classList.toggle('selected');
+    updateAll();
+  }
+
+  function openGuide() { document.getElementById('guideModal').classList.add('open'); }
+  function closeGuide() { document.getElementById('guideModal').classList.remove('open'); }
+
+  function getFormState() {
+    const ageY = parseInt(document.getElementById('ageYear').value, 10);
+    const ageM = parseInt(document.getElementById('ageMonth').value, 10);
+    const age = Number((ageY + ageM / 12).toFixed(2));
+    const malChip = document.querySelector('#malocclusionGroup .chip.selected');
+    const funcs = Array.from(document.querySelectorAll('#funcGroup .chip.selected')).map(c => c.dataset.val);
+    const risks = Array.from(document.querySelectorAll('#riskGroup .chip.selected')).map(c => c.dataset.val);
+    return {
+      patientName: document.getElementById('patientName').value.trim(),
+      examDate: document.getElementById('examDate').value,
+      ageY, ageM, age,
+      gender: document.getElementById('gender').value,
+      u1Width: parseFloat(document.getElementById('u1Width').value) || 8.5,
+      ccWidth: parseFloat(document.getElementById('ccWidth').value) || 30.0,
+      aldShortage: parseFloat(document.getElementById('aldShortage').value) || 0,
+      l4Sum: parseFloat(document.getElementById('l4Sum').value) || null,
+      m6Width: parseFloat(document.getElementById('m6Width').value) || null,
+      malocclusion: malChip ? malChip.dataset.val : 'type1',
+      funcs,
+      risks,
+      memo: document.getElementById('clinicMemo').value
+    };
+  }
+
+  function evaluate(state, cfg) {
+    const std = getStandards(state.age, state.gender);
+    const hasFunc = state.funcs.length > 0;
+    const hardRisks = state.risks.filter(r => ['rotation', 'palatal', 'crossbite'].includes(r));
+    const hasNasal = state.risks.includes('nasal');
+    const hasDeep = state.risks.includes('deepbite');
+
+    // Moyers 75% / 小野の予測式近似（上顎片側3+4+5 ≒ 0.51 * 下顎4前歯 + 10.6）
+    let predictedUpperLateral = null;
+    if (state.l4Sum && state.l4Sum >= 16) {
+      predictedUpperLateral = Number((0.51 * state.l4Sum + 10.6).toFixed(1));
+    }
+
+    // 判定ランク算出
+    let rank = 'A';
+    let reasons = [];
+
+    const isC =
+      state.aldShortage > cfg.aldB ||
+      state.u1Width >= cfg.u1High ||
+      state.ccWidth < cfg.ccNarrow ||
+      hardRisks.length > 0 ||
+      (state.age > cfg.ageMax && state.malocclusion !== 'type3') ||
+      (state.l4Sum && state.l4Sum >= 25.0);
+
+    const isB =
+      !isC && (
+        state.aldShortage > cfg.aldA ||
+        state.u1Width >= cfg.u1Warn ||
+        state.ccWidth <= cfg.ccWarn ||
+        hasDeep ||
+        (!hasFunc && state.aldShortage >= 3.0) ||
+        (state.l4Sum && state.l4Sum >= 24.0)
+      );
+
+    if (isC) rank = 'C';
+    else if (isB) rank = 'B';
+    else rank = 'A';
+
+    // 理由テキスト
+    if (state.u1Width >= cfg.u1High) reasons.push(`上顎1番が${state.u1Width.toFixed(1)}mmと大きく（歯冠幅径過大）、既製装置のみではスペース確保に限界があります`);
+    else if (state.u1Width >= cfg.u1Warn) reasons.push(`上顎1番が${state.u1Width.toFixed(1)}mmとやや大きめです`);
+
+    if (state.ccWidth < cfg.ccNarrow) reasons.push(`乳犬歯間幅径が${state.ccWidth.toFixed(1)}mmと狭窄しており、土台の拡大が必要です`);
+    else if (state.ccWidth <= cfg.ccWarn) reasons.push(`乳犬歯間幅径が${state.ccWidth.toFixed(1)}mmとやや狭めです`);
+
+    if (state.aldShortage > cfg.aldB) reasons.push(`スペース不足が${state.aldShortage.toFixed(1)}mmと大きいため拡大床等の併用が安全です`);
+    else if (state.aldShortage > cfg.aldA) reasons.push(`スペース不足が${state.aldShortage.toFixed(1)}mmあり、経過の再評価が重要です`);
+
+    if (hardRisks.length > 0) reasons.push('強い捻転・口蓋側転位・交叉咬合など、個別の歯の移動や確実な側方拡大が必要な所見があります');
+    if (state.age > cfg.ageMax && state.malocclusion !== 'type3') reasons.push(`年齢（${state.ageY}歳${state.ageM}ヶ月）的に永久歯交換が進んでおり、自然拡大の余地が少なめです`);
+    if (hasFunc) reasons.push('口呼吸や舌の癖など筋機能の改善余地が大きく、プレオルソによるMFT効果が見込めます');
+
+    let title = '', desc = '';
+    if (rank === 'A') {
+      title = 'プレオルソ単独 推奨';
+      desc = 'お口の筋肉（口輪筋・舌位）と鼻呼吸を整えることで、自然な歯列の広がりと排列が十分に期待できる状態です。まずはソフトタイプで慣れ、3〜6ヶ月後にハードタイプへのステップアップを検討します。';
+    } else if (rank === 'B') {
+      title = 'プレオルソ先行 ＋ 半年〜1年で再評価（境界症例）';
+      desc = 'まずはプレオルソで口呼吸・舌癖の改善と自然な拡大を狙います。半年〜1年時点でC-C間幅径や萌出スペースが目標値に届かない場合は、差額で拡大床やアソアライナー（1期矯正）へステップアップする方針が安心です。';
+    } else {
+      title = '最初から1期装置併用（拡大床・アソアライナー等）を推奨';
+      desc = '歯の大きさ・あごの狭さ・歯の位置関係から、プレオルソ単独では目標スペースに届きにくい状態です。拡大床やアソアライナー・部分ブラケット（2×4）で確実に土台を整えつつ、後戻り防止・筋機能改善としてプレオルソを併用します。';
+    }
+
+    const typeMap = {
+      type1: 'タイプⅠ（上顎前突・叢生用）',
+      type2: 'タイプⅡ（開咬用）',
+      type3: 'タイプⅢ（反対咬合用）'
+    };
+    const recType = `推奨装置：${typeMap[state.malocclusion]}`;
+
+    const alerts = [];
+    if (hasNasal) {
+      alerts.push({
+        kind: 'warn',
+        text: '【耳鼻科連携アラート】鼻閉・アレルギー性鼻炎の疑いがあります。鼻呼吸ができないと装置が外れやすくなるため、耳鼻科での確認・治療を並行してご案内ください。'
+      });
+    }
+    if (state.u1Width >= cfg.u1Warn) {
+      alerts.push({
+        kind: 'warn',
+        text: '【拡大限界の事前説明】歯そのものが大きいタイプのため、拡大床で安全に広げられる骨の限界を超える場合は、将来的なIPRや2期治療の可能性を初診時に説明しておくと安心です。'
+      });
+    }
+    if (state.malocclusion === 'type3' && state.age <= 5.5) {
+      alerts.push({
+        kind: 'info',
+        text: '【早期反対咬合メモ】3〜5歳頃の反対咬合はプレオルソ（タイプⅢ）の早期適応になりやすい時期です。就寝時の定着を優先してください。'
+      });
+    }
+
+    return { rank, title, desc, reasons, recType, alerts, std, predictedUpperLateral };
+  }
+
+  function findPreviousRecord(patientName, currentDate) {
+    if (!patientName) return null;
+    const list = getHistory()
+      .filter(h => h.patientName === patientName && h.examDate < currentDate)
+      .sort((a, b) => a.examDate.localeCompare(b.examDate));
+    return list.length ? list[list.length - 1] : null;
+  }
+
+  // Draw 2-axis positioning SVG
+  function buildMapSVG(state, cfg, prev) {
+    // X: u1Width (7.2 .. 10.4), Y: ccWidth (34.0 top .. 24.0 bottom)
+    const W = 340, H = 220;
+    const padL = 44, padR = 16, padT = 18, padB = 34;
+    const pw = W - padL - padR, ph = H - padT - padB;
+
+    const xScale = v => padL + Math.max(0, Math.min(1, (v - 7.2) / (10.4 - 7.2))) * pw;
+    const yScale = v => padT + Math.max(0, Math.min(1, (34.0 - v) / (34.0 - 24.0))) * ph;
+
+    const xCut = xScale(cfg.u1Warn);
+    const yCut = yScale(cfg.ccWarn);
+    const curX = xScale(state.u1Width);
+    const curY = yScale(state.ccWidth);
+
+    let prevSvg = '';
+    if (prev) {
+      const px = xScale(prev.u1Width);
+      const py = yScale(prev.ccWidth);
+      prevSvg = `
+        <line x1="${px.toFixed(1)}" y1="${py.toFixed(1)}" x2="${curX.toFixed(1)}" y2="${curY.toFixed(1)}"
+              stroke="#2563eb" stroke-width="2.5" stroke-dasharray="4 2" marker-end="url(#arrow)" />
+        <circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="5" fill="#94a3b8" stroke="#fff" stroke-width="1.5"/>
+        <text x="${px.toFixed(1)}" y="${(py - 8).toFixed(1)}" text-anchor="middle" font-size="9.5" fill="#475569">前回</text>
+      `;
+    }
+
+    return `
+      <svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}">
+        <defs>
+          <marker id="arrow" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563eb"/>
+          </marker>
+        </defs>
+        <!-- Quadrant backgrounds -->
+        <rect x="${padL}" y="${padT}" width="${xCut - padL}" height="${yCut - padT}" fill="#ecfdf5"/>
+        <rect x="${xCut}" y="${padT}" width="${W - padR - xCut}" height="${yCut - padT}" fill="#fffbeb"/>
+        <rect x="${padL}" y="${yCut}" width="${xCut - padL}" height="${H - padB - yCut}" fill="#fffbeb"/>
+        <rect x="${xCut}" y="${yCut}" width="${W - padR - xCut}" height="${H - padB - yCut}" fill="#fef2f2"/>
+
+        <!-- Quadrant Labels -->
+        <text x="${padL + 6}" y="${padT + 14}" font-size="9.5" font-weight="bold" fill="#047857">プレオルソ単独向き</text>
+        <text x="${W - padR - 6}" y="${padT + 14}" text-anchor="end" font-size="9.5" font-weight="bold" fill="#b45309">歯大きめ（要経過）</text>
+        <text x="${padL + 6}" y="${H - padB - 6}" font-size="9.5" font-weight="bold" fill="#b45309">あご狭め（拡大検討）</text>
+        <text x="${W - padR - 6}" y="${H - padB - 6}" text-anchor="end" font-size="9.5" font-weight="bold" fill="#b91c1c">1期装置併用 推奨</text>
+
+        <!-- Cut lines -->
+        <line x1="${xCut}" y1="${padT}" x2="${xCut}" y2="${H - padB}" stroke="#94a3b8" stroke-dasharray="4 3"/>
+        <line x1="${padL}" y1="${yCut}" x2="${W - padR}" y2="${yCut}" stroke="#94a3b8" stroke-dasharray="4 3"/>
+        <rect x="${padL}" y="${padT}" width="${pw}" height="${ph}" fill="none" stroke="#cbd5e1"/>
+
+        <!-- Axes Labels -->
+        <text x="${padL + pw/2}" y="${H - 6}" text-anchor="middle" font-size="10.5" fill="#475569">上顎1番の大きさ（小さい ◀ ▶ 大きい）</text>
+        <text x="12" y="${padT + ph/2}" text-anchor="middle" font-size="10.5" fill="#475569" transform="rotate(-90 12 ${padT + ph/2})">あごの広さ C-C間</text>
+
+        ${prevSvg}
+
+        <!-- Current point -->
+        <circle cx="${curX.toFixed(1)}" cy="${curY.toFixed(1)}" r="8" fill="#dc2626" fill-opacity="0.22"/>
+        <circle cx="${curX.toFixed(1)}" cy="${curY.toFixed(1)}" r="5.5" fill="#dc2626" stroke="#fff" stroke-width="2"/>
+        <text x="${curX.toFixed(1)}" y="${(curY - 10).toFixed(1)}" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#991b1b">現在</text>
+      </svg>
+    `;
+  }
+
+  function buildBarsHTML(state, std) {
+    const pct = (v, min, max) => Math.max(2, Math.min(98, ((v - min) / (max - min)) * 100));
+    const u1StdL = pct(std.u1Mean - std.u1SD, 7.0, 10.5);
+    const u1StdW = pct(std.u1Mean + std.u1SD, 7.0, 10.5) - u1StdL;
+    const u1Pos = pct(state.u1Width, 7.0, 10.5);
+
+    const ccStdL = pct(std.ccMean - std.ccSD, 23.0, 36.0);
+    const ccStdW = pct(std.ccMean + std.ccSD, 23.0, 36.0) - ccStdL;
+    const ccPos = pct(state.ccWidth, 23.0, 36.0);
+
+    const aldPos = pct(state.aldShortage, 0, 10.0);
+
+    return `
+      <div class="metric-row">
+        <div class="metric-head">
+          <span>上顎1番 幅径</span>
+          <span><strong>${state.u1Width.toFixed(1)} mm</strong>（平均 ${std.u1Mean}mm）</span>
+        </div>
+        <div class="bar-track">
+          <div class="bar-std" style="left:${u1StdL}%; width:${u1StdW}%;"></div>
+          <div class="bar-dot" style="left:${u1Pos}%;"></div>
+        </div>
+      </div>
+      <div class="metric-row">
+        <div class="metric-head">
+          <span>乳犬歯間幅径（C-C間）</span>
+          <span><strong>${state.ccWidth.toFixed(1)} mm</strong>（平均 ${std.ccMean}mm）</span>
+        </div>
+        <div class="bar-track">
+          <div class="bar-std" style="left:${ccStdL}%; width:${ccStdW}%;"></div>
+          <div class="bar-dot" style="left:${ccPos}%;"></div>
+        </div>
+      </div>
+      <div class="metric-row" style="margin-bottom:0;">
+        <div class="metric-head">
+          <span>前歯部スペース不足量（ALD）</span>
+          <span><strong>${state.aldShortage.toFixed(1)} mm</strong></span>
+        </div>
+        <div class="bar-track">
+          <div class="bar-std" style="left:0%; width:40%;"></div>
+          <div class="bar-dot" style="left:${aldPos}%; background:${state.aldShortage > 6 ? '#dc2626' : state.aldShortage > 4 ? '#d97706' : '#059669'};"></div>
+        </div>
+      </div>
+    `;
+  }
+
+  function updateAll() {
+    const cfg = loadSettings();
+    const state = getFormState();
+    const res = evaluate(state, cfg);
+    const prev = findPreviousRecord(state.patientName, state.examDate);
+
+    // Inline badges
+    document.getElementById('u1Badge').textContent =
+      state.u1Width >= cfg.u1High ? '🔴 歯冠幅径過大' : state.u1Width >= cfg.u1Warn ? '🟡 やや大きめ' : '🟢 標準域';
+    document.getElementById('ccBadge').textContent =
+      state.ccWidth < cfg.ccNarrow ? '🔴 狭窄' : state.ccWidth <= cfg.ccWarn ? '🟡 やや狭め' : '🟢 標準域';
+
+    // Moyers box
+    const mBox = document.getElementById('moyersInfo');
+    if (res.predictedUpperLateral) {
+      mBox.style.display = 'block';
+      mBox.innerHTML = `<strong>未萌出側方歯群（上顎3+4+5）予測幅径：</strong>片側 約 <strong>${res.predictedUpperLateral} mm</strong>（下顎4前歯合計 ${state.l4Sum.toFixed(1)}mm より算出）`;
+    } else {
+      mBox.style.display = 'none';
+    }
+
+    // Banner (Assess & Print)
+    const banner = document.getElementById('resultBanner');
+    banner.className = 'result-banner rank-' + res.rank;
+    document.getElementById('rankBadge').textContent = `判定 ${res.rank}`;
+    document.getElementById('resultTitle').textContent = res.title;
+    document.getElementById('resultDesc').textContent = res.desc;
+    document.getElementById('recTypePill').textContent = res.recType;
+
+    const pBox = document.getElementById('pResultBox');
+    pBox.className = 'result-banner rank-' + res.rank;
+    document.getElementById('pRankBadge').textContent = `判定 ${res.rank}`;
+    document.getElementById('pResultTitle').textContent = res.title;
+    document.getElementById('pResultDesc').textContent = res.desc;
+    document.getElementById('pRecType').textContent = res.recType;
+
+    // Prev diff
+    const diffPill = document.getElementById('prevDiffPill');
+    const pDiffPill = document.getElementById('pPrevDiff');
+    if (prev) {
+      const diffCC = Number((state.ccWidth - prev.ccWidth).toFixed(1));
+      const sign = diffCC >= 0 ? '＋' : '';
+      const txt = `前回（${prev.examDate}）比 C-C間：${sign}${diffCC} mm`;
+      diffPill.textContent = txt;
+      diffPill.style.display = 'inline-block';
+      pDiffPill.textContent = txt;
+      pDiffPill.style.display = 'inline-block';
+    } else {
+      diffPill.style.display = 'none';
+      pDiffPill.style.display = 'none';
+    }
+
+    // Alerts
+    const alertHtml = res.alerts.map(a =>
+      `<div class="alert-box alert-${a.kind}">${a.text}</div>`
+    ).join('');
+    document.getElementById('alertsArea').innerHTML = alertHtml;
+    document.getElementById('pAlertsArea').innerHTML = alertHtml;
+
+    // Maps & Bars
+    const mapSvg = buildMapSVG(state, cfg, prev);
+    document.getElementById('mapWrapAssess').innerHTML = mapSvg;
+    document.getElementById('mapWrapPrint').innerHTML = mapSvg;
+
+    const barsHtml = buildBarsHTML(state, res.std);
+    document.getElementById('barsAssess').innerHTML = barsHtml;
+    document.getElementById('barsPrint').innerHTML = barsHtml;
+
+    // Print header fields
+    document.getElementById('pDate').textContent = state.examDate || '未入力';
+    document.getElementById('pName').textContent = state.patientName || '＿＿＿＿＿＿';
+    document.getElementById('pAgeGender').textContent = `${state.ageY}歳${state.ageM}ヶ月・${state.gender === 'M' ? '男児' : '女児'}`;
+
+    const signLabels = {
+      mouthBreath: '口呼吸・口ポカン', lowTongue: '低位舌・舌癖', lipIncomp: '口唇閉鎖不全',
+      rotation: '強い捻転', palatal: '口蓋側転位', crossbite: '交叉咬合', deepbite: '過蓋咬合', nasal: '鼻づまり'
+    };
+    const allSigns = [...state.funcs, ...state.risks].map(k => signLabels[k]);
+    document.getElementById('pSigns').textContent = allSigns.length ? allSigns.join('／') : '特記事項なし';
+
+    const pMoyers = document.getElementById('pMoyersLine');
+    if (res.predictedUpperLateral) {
+      pMoyers.style.display = 'block';
+      pMoyers.innerHTML = `<strong>これから生える横の歯の予測幅：</strong>片側 約${res.predictedUpperLateral}mm`;
+    } else {
+      pMoyers.style.display = 'none';
+    }
+  }
+
+  // History Management
+  function saveCurrentToHistory() {
+    const state = getFormState();
+    if (!state.patientName) {
+      showToast('履歴に保存するには患者名を入力してください');
+      document.getElementById('patientName').focus();
+      return;
+    }
+    const cfg = loadSettings();
+    const res = evaluate(state, cfg);
+    const list = getHistory();
+    list.push({
+      id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+      ...state,
+      rank: res.rank
+    });
+    list.sort((a, b) => b.examDate.localeCompare(a.examDate));
+    saveHistory(list);
+    updateAll();
+    showToast(`${state.patientName} 様の記録を端末に保存しました`);
+  }
+
+  function addSampleData() {
+    const list = getHistory();
+    const existing = list.filter(x => x.patientName === '葛西 みらい');
+    if (existing.length === 0) {
+      list.push({
+        id: 'sample1',
+        patientName: '葛西 みらい',
+        examDate: '2026-06-10',
+        ageY: 7, ageM: 0, age: 7.0, gender: 'F',
+        u1Width: 8.8, ccWidth: 27.5, aldShortage: 4.5, l4Sum: 23.0, m6Width: 44.0,
+        malocclusion: 'type1', funcs: ['mouthBreath', 'lowTongue'], risks: [],
+        memo: '初診：口ポカンと軽度狭窄あり。プレオルソ タイプⅠ（ソフト）で6ヶ月経過観察。',
+        rank: 'B'
+      });
+      showToast('サンプル1件目（初診データ）を追加しました');
+    } else if (existing.length === 1) {
+      list.push({
+        id: 'sample2',
+        patientName: '葛西 みらい',
+        examDate: '2026-12-07',
+        ageY: 7, ageM: 6, age: 7.5, gender: 'F',
+        u1Width: 8.8, ccWidth: 29.5, aldShortage: 2.5, l4Sum: 23.0, m6Width: 45.5,
+        malocclusion: 'type1', funcs: ['mouthBreath'], risks: [],
+        memo: '6ヶ月再評価：C-C間が＋2.0mm拡大し、口唇閉鎖も改善。ハードタイプへ移行予定。',
+        rank: 'A'
+      });
+      showToast('サンプル2件目（6ヶ月後）を追加しました。推移グラフを確認できます');
+    } else {
+      showToast('サンプルデータ（初診＋6ヶ月後）はすでに登録済みです');
+      return;
+    }
+    list.sort((a, b) => b.examDate.localeCompare(a.examDate));
+    saveHistory(list);
+    renderHistory();
+  }
+
+  function loadHistoryRecord(id) {
+    const rec = getHistory().find(x => x.id === id);
+    if (!rec) return;
+    document.getElementById('patientName').value = rec.patientName;
+    document.getElementById('examDate').value = rec.examDate;
+    document.getElementById('ageYear').value = rec.ageY;
+    document.getElementById('ageMonth').value = rec.ageM;
+    document.getElementById('gender').value = rec.gender;
+    document.getElementById('u1Width').value = rec.u1Width;
+    document.getElementById('ccWidth').value = rec.ccWidth;
+    document.getElementById('aldShortage').value = rec.aldShortage;
+    document.getElementById('l4Sum').value = rec.l4Sum || '';
+    document.getElementById('m6Width').value = rec.m6Width || '';
+    document.getElementById('clinicMemo').value = rec.memo || '';
+
+    document.querySelectorAll('#malocclusionGroup .chip').forEach(c => {
+      c.classList.toggle('selected', c.dataset.val === rec.malocclusion);
+    });
+    document.querySelectorAll('#funcGroup .chip').forEach(c => {
+      c.classList.toggle('selected', (rec.funcs || []).includes(c.dataset.val));
+    });
+    document.querySelectorAll('#riskGroup .chip').forEach(c => {
+      c.classList.toggle('selected', (rec.risks || []).includes(c.dataset.val));
+    });
+    updateAll();
+    switchTab('assess', document.querySelectorAll('.tab-btn')[0]);
+    showToast(`${rec.patientName} 様（${rec.examDate}）を読み込みました`);
+  }
+
+  function deleteHistoryRecord(id) {
+    if (!confirm('この履歴データを削除しますか？')) return;
+    const list = getHistory().filter(x => x.id !== id);
+    saveHistory(list);
+    renderHistory();
+    updateAll();
+  }
+
+  function renderTrendSVG(records) {
+    const sorted = [...records].sort((a, b) => a.examDate.localeCompare(b.examDate));
+    const W = 520, H = 190, padL = 44, padR = 24, padT = 24, padB = 34;
+    const pw = W - padL - padR, ph = H - padT - padB;
+    const xPos = i => sorted.length === 1 ? padL + pw/2 : padL + (i / (sorted.length - 1)) * pw;
+    const yCC = v => padT + (1 - Math.max(0, Math.min(1, (v - 24) / 10))) * ph;
+    const yALD = v => padT + (1 - Math.max(0, Math.min(1, v / 10))) * ph;
+
+    const ccPts = sorted.map((r, i) => `${xPos(i).toFixed(1)},${yCC(r.ccWidth).toFixed(1)}`).join(' ');
+    const aldPts = sorted.map((r, i) => `${xPos(i).toFixed(1)},${yALD(r.aldShortage).toFixed(1)}`).join(' ');
+
+    const dots = sorted.map((r, i) => {
+      const x = xPos(i);
+      return `
+        <circle cx="${x}" cy="${yCC(r.ccWidth)}" r="4.5" fill="#0f766e" stroke="#fff" stroke-width="1.5"/>
+        <text x="${x}" y="${yCC(r.ccWidth) - 8}" text-anchor="middle" font-size="10" font-weight="bold" fill="#0f766e">${r.ccWidth}mm</text>
+        <circle cx="${x}" cy="${yALD(r.aldShortage)}" r="4.5" fill="#ea580c" stroke="#fff" stroke-width="1.5"/>
+        <text x="${x}" y="${yALD(r.aldShortage) + 14}" text-anchor="middle" font-size="10" font-weight="bold" fill="#ea580c">不足${r.aldShortage}</text>
+        <text x="${x}" y="${H - 10}" text-anchor="middle" font-size="10" fill="#475569">${r.examDate}</text>
+      `;
+    }).join('');
+
+    return `
+      <svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}">
+        <rect x="${padL}" y="${padT}" width="${pw}" height="${ph}" fill="#fff" stroke="#e2e8f0"/>
+        <polyline points="${ccPts}" fill="none" stroke="#0f766e" stroke-width="2.5"/>
+        <polyline points="${aldPts}" fill="none" stroke="#ea580c" stroke-width="2" stroke-dasharray="4 3"/>
+        ${dots}
+        <text x="${padL + 6}" y="14" font-size="10.5" font-weight="bold" fill="#0f766e">● 緑実線：C-C間幅径</text>
+        <text x="${padL + 150}" y="14" font-size="10.5" font-weight="bold" fill="#ea580c">● 橙点線：スペース不足量(ALD)</text>
+      </svg>
+    `;
+  }
+
+  function renderHistory() {
+    const list = getHistory();
+    const sel = document.getElementById('historyFilter');
+    const prevVal = sel.value;
+    const names = [...new Set(list.map(x => x.patientName))];
+    sel.innerHTML = '<option value="">すべての患者</option>' +
+      names.map(n => `<option value="${n}">${n}</option>`).join('');
+    if (names.includes(prevVal)) sel.value = prevVal;
+
+    const filterName = sel.value;
+    const filtered = filterName ? list.filter(x => x.patientName === filterName) : list;
+
+    // Trend graph when 1 patient has >=2 records (or selected)
+    const trendCard = document.getElementById('trendCard');
+    const targetName = filterName || (names.length === 1 ? names[0] : '');
+    const targetRecs = targetName ? list.filter(x => x.patientName === targetName) : [];
+    if (targetRecs.length >= 2) {
+      trendCard.style.display = 'block';
+      document.getElementById('trendTitle').textContent = `${targetName} 様の経時変化（${targetRecs.length}回計測）`;
+      document.getElementById('trendWrap').innerHTML = renderTrendSVG(targetRecs);
+    } else {
+      trendCard.style.display = 'none';
+    }
+
+    const wrap = document.getElementById('historyList');
+    if (filtered.length === 0) {
+      wrap.innerHTML = '<p style="font-size:13px; color:var(--muted); text-align:center; padding:18px 0;">保存された履歴はまだありません。「＋ サンプルデータを追加」で動作を確認できます。</p>';
+      return;
+    }
+    wrap.innerHTML = filtered.map(r => `
+      <div class="history-item">
+        <div>
+          <div class="history-name">${r.patientName} 様 <span class="rank-badge" style="background:${r.rank==='A'?'var(--rank-a)':r.rank==='B'?'var(--rank-b)':'var(--rank-c)'}; margin-left:6px;">判定${r.rank}</span></div>
+          <div class="history-meta">${r.examDate} ／ ${r.ageY}歳${r.ageM}ヶ月 ／ 1番 ${r.u1Width}mm ／ C-C ${r.ccWidth}mm ／ 不足 ${r.aldShortage}mm</div>
+        </div>
+        <div class="action-bar" style="margin:0;">
+          <button class="btn btn-outline btn-sm" onclick="loadHistoryRecord('${r.id}')">呼び出す</button>
+          <button class="btn btn-danger btn-sm" onclick="deleteHistoryRecord('${r.id}')">削除</button>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function exportHistoryJSON() {
+    const data = JSON.stringify(getHistory(), null, 2);
+    const blob = new Blob([data], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `fumie_preortho_backup_${new Date().toISOString().slice(0,10)}.json`;
+    a.click();
+  }
+
+  function importHistoryJSON(ev) {
+    const file = ev.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const parsed = JSON.parse(reader.result);
+        if (!Array.isArray(parsed)) throw new Error();
+        saveHistory(parsed);
+        renderHistory();
+        showToast(`${parsed.length}件の履歴を復元しました`);
+      } catch {
+        showToast('JSONファイルの形式が正しくありません');
+      }
+    };
+    reader.readAsText(file);
+  }
+
+  // Settings & Passcode
+  function populateSettingsForm() {
+    const cfg = loadSettings();
+    document.getElementById('cfgU1Warn').value = cfg.u1Warn;
+    document.getElementById('cfgU1High').value = cfg.u1High;
+    document.getElementById('cfgCcWarn').value = cfg.ccWarn;
+    document.getElementById('cfgCcNarrow').value = cfg.ccNarrow;
+    document.getElementById('cfgAldA').value = cfg.aldA;
+    document.getElementById('cfgAldB').value = cfg.aldB;
+    document.getElementById('cfgAgeMax').value = cfg.ageMax;
+    document.getElementById('cfgPasscode').value = localStorage.getItem(STORAGE_PASSCODE) || '';
+  }
+
+  function saveSettings() {
+    const cfg = {
+      u1Warn: parseFloat(document.getElementById('cfgU1Warn').value) || DEFAULT_SETTINGS.u1Warn,
+      u1High: parseFloat(document.getElementById('cfgU1High').value) || DEFAULT_SETTINGS.u1High,
+      ccWarn: parseFloat(document.getElementById('cfgCcWarn').value) || DEFAULT_SETTINGS.ccWarn,
+      ccNarrow: parseFloat(document.getElementById('cfgCcNarrow').value) || DEFAULT_SETTINGS.ccNarrow,
+      aldA: parseFloat(document.getElementById('cfgAldA').value) || DEFAULT_SETTINGS.aldA,
+      aldB: parseFloat(document.getElementById('cfgAldB').value) || DEFAULT_SETTINGS.aldB,
+      ageMax: parseFloat(document.getElementById('cfgAgeMax').value) || DEFAULT_SETTINGS.ageMax
+    };
+    localStorage.setItem(STORAGE_SETTINGS, JSON.stringify(cfg));
+    updateAll();
+    showToast('院内基準値を保存しました');
+  }
+
+  function resetSettings() {
+    localStorage.removeItem(STORAGE_SETTINGS);
+    populateSettingsForm();
+    updateAll();
+    showToast('基準値を初期値に戻しました');
+  }
+
+  function savePasscodeSetting() {
+    const val = document.getElementById('cfgPasscode').value.trim();
+    if (val === '') {
+      localStorage.removeItem(STORAGE_PASSCODE);
+      showToast('パスコードロックをOFFにしました');
+    } else if (/^\d{4}$/.test(val)) {
+      localStorage.setItem(STORAGE_PASSCODE, val);
+      showToast('4桁のパスコードロックをONにしました');
+    } else {
+      showToast('数字4桁で入力してください');
+    }
+  }
+
+  function checkPasscode() {
+    const saved = localStorage.getItem(STORAGE_PASSCODE);
+    const input = document.getElementById('lock-input').value.trim();
+    if (input === saved) {
+      document.getElementById('lock-screen').classList.remove('active');
+      document.getElementById('lock-err').style.display = 'none';
+    } else {
+      document.getElementById('lock-err').style.display = 'block';
+    }
+  }
+
+  // Init
+  (function init() {
+    document.getElementById('examDate').value = new Date().toISOString().slice(0, 10);
+    populateSettingsForm();
+    updateAll();
+
+    const savedCode = localStorage.getItem(STORAGE_PASSCODE);
+    if (savedCode) {
+      document.getElementById('lock-screen').classList.add('active');
+    }
+
+    if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+  })();
+</script>
+</body>
+</html>
