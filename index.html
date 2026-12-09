@@ -985,8 +985,11 @@
             📂 セファロ写真を読込 (JPG/PNG)
             <input type="file" id="cephImageInput" accept="image/*" class="hidden" onchange="handleCephImageUpload(event)">
           </label>
-          <button type="button" onclick="autoEstimateCephLandmarks(true)" class="px-3 py-1.5 bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold rounded-xl shadow-sm transition">
+          <button type="button" onclick="autoEstimateCephLandmarks(true)" class="px-3 py-1.5 bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold rounded-xl shadow-sm transition" title="画像解析で全16点を初期自動配置します">
             🤖 計測点を自動推定
+          </button>
+          <button type="button" onclick="recalibrateUnverifiedFromVerified()" class="px-3 py-1.5 bg-teal-500 hover:bg-teal-400 text-slate-950 text-xs font-bold rounded-xl shadow-sm transition" title="あなたが手動で合わせた点（NやMeなど1〜3点）の位置・縮尺・傾きを基準に、他の未確認点を一括で連動補正します">
+            🎯 調整済の点から他も連動補正
           </button>
           <button type="button" onclick="closeCephModal()" class="w-8 h-8 rounded-lg bg-slate-700 hover:bg-slate-600 font-bold text-slate-200">✕</button>
         </div>
@@ -1279,6 +1282,7 @@
     let cephPlotState = {
       imgObj: null,
       points: {}, // { id: {x, y} } in natural image coordinates
+      initialAutoPoints: {}, // baseline snapshot of auto-estimated points for anchor-linked warp
       confidence: {}, // { id: 'suspect' | 'auto' | 'verified' }
       activeIdx: 0,
       scaleMm: 10,
@@ -2627,138 +2631,355 @@
         return;
       }
 
-      // 1. Analyze grayscale pixel profile on compact offscreen canvas
-      const maxDim = 320;
+      // 1. Downsample to compact offscreen canvas & 3x3 box-blur to suppress X-ray quantum noise
+      const maxDim = 260;
       const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
-      const cw = Math.max(40, Math.round(img.width * scale));
-      const ch = Math.max(40, Math.round(img.height * scale));
+      const cw = Math.max(48, Math.round(img.width * scale));
+      const ch = Math.max(48, Math.round(img.height * scale));
       const off = document.createElement('canvas');
       off.width = cw; off.height = ch;
       const octx = off.getContext('2d');
       octx.drawImage(img, 0, 0, cw, ch);
       const data = octx.getImageData(0, 0, cw, ch).data;
 
-      const lum = new Float32Array(cw * ch);
+      const raw = new Float32Array(cw * ch);
       for (let i = 0; i < cw * ch; i++) {
-        lum[i] = 0.299 * data[i * 4] + 0.587 * data[i * 4 + 1] + 0.114 * data[i * 4 + 2];
+        raw[i] = 0.299 * data[i * 4] + 0.587 * data[i * 4 + 1] + 0.114 * data[i * 4 + 2];
       }
 
-      // Check border mean luminance to normalize dark-background X-ray vs white-background scan
-      let borderSum = 0, borderCnt = 0;
-      for (let x = 0; x < cw; x++) { borderSum += lum[x] + lum[(ch - 1) * cw + x]; borderCnt += 2; }
-      for (let y = 0; y < ch; y++) { borderSum += lum[y * cw] + lum[y * cw + (cw - 1)]; borderCnt += 2; }
-      const borderMean = borderSum / Math.max(1, borderCnt);
-      const inverted = borderMean > 140;
+      // Detect white-background inverted print vs standard dark-background X-ray
+      // Compare central skull brightness vs lower-right anterior air brightness
+      let centerSum = 0, centerCnt = 0, airCornerSum = 0, airCornerCnt = 0;
+      for (let y = Math.floor(ch * 0.25); y < Math.floor(ch * 0.65); y += 2) {
+        for (let x = Math.floor(cw * 0.18); x < Math.floor(cw * 0.50); x += 2) {
+          centerSum += raw[y * cw + x]; centerCnt++;
+        }
+      }
+      for (let y = Math.floor(ch * 0.72); y < Math.floor(ch * 0.92); y += 2) {
+        for (let x = Math.floor(cw * 0.72); x < Math.floor(cw * 0.92); x += 2) {
+          airCornerSum += raw[y * cw + x]; airCornerCnt++;
+        }
+      }
+      const inverted = (airCornerSum / Math.max(1, airCornerCnt)) > (centerSum / Math.max(1, centerCnt)) + 25;
+
+      const normRaw = new Float32Array(cw * ch);
+      for (let i = 0; i < cw * ch; i++) {
+        normRaw[i] = inverted ? (255 - raw[i]) : raw[i];
+      }
+
+      // 3x3 smoothing -> sig[]
       const sig = new Float32Array(cw * ch);
-      let sMin = 255, sMax = 0;
-      for (let i = 0; i < cw * ch; i++) {
-        const v = inverted ? (255 - lum[i]) : lum[i];
-        sig[i] = v;
-        if (v < sMin) sMin = v;
-        if (v > sMax) sMax = v;
-      }
-      const thresh = sMin + (sMax - sMin) * 0.16;
-
-      // 2. Estimate Head Bounding Box (ignore outer 3% border)
-      const marginX = Math.floor(cw * 0.03), marginY = Math.floor(ch * 0.03);
-      let minX = cw - marginX, maxX = marginX, minY = ch - marginY, maxY = marginY;
-      for (let y = marginY; y < ch - marginY; y++) {
-        let rowCount = 0;
-        for (let x = marginX; x < cw - marginX; x++) {
-          if (sig[y * cw + x] > thresh) {
-            rowCount++;
-            if (x < minX) minX = x;
-            if (x > maxX) maxX = x;
+      for (let y = 0; y < ch; y++) {
+        for (let x = 0; x < cw; x++) {
+          let s = 0, c = 0;
+          for (let dy = -1; dy <= 1; dy++) {
+            const ny = Math.max(0, Math.min(ch - 1, y + dy));
+            for (let dx = -1; dx <= 1; dx++) {
+              const nx = Math.max(0, Math.min(cw - 1, x + dx));
+              s += normRaw[ny * cw + nx]; c++;
+            }
           }
-        }
-        if (rowCount > cw * 0.08) {
-          if (y < minY) minY = y;
-          if (y > maxY) maxY = y;
+          sig[y * cw + x] = s / c;
         }
       }
-      // Safe fallback if low-contrast image
-      if ((maxX - minX) < cw * 0.25 || (maxY - minY) < ch * 0.25) {
-        minX = cw * 0.14; maxX = cw * 0.86; minY = ch * 0.10; maxY = ch * 0.90;
-      }
-      const headW = maxX - minX;
-      const headH = maxY - minY;
 
-      // 3. Trace Anterior (Right-side) Soft-Tissue Profile Contour
-      const profileX = new Float32Array(ch);
-      for (let y = Math.floor(minY); y <= Math.floor(maxY); y++) {
-        let found = minX + headW * 0.5;
-        for (let x = Math.min(cw - marginX - 1, Math.floor(maxX)); x >= Math.floor(minX); x--) {
-          // Require 3 contiguous pixels to reject noise / ruler ticks
-          if (x >= 2 && sig[y * cw + x] > thresh && sig[y * cw + x - 1] > thresh && sig[y * cw + x - 2] > thresh) {
-            found = x;
+      // 2. Robust intensity percentiles inside central region (excluding outer detector/collimator edges)
+      const sampleVals = [];
+      for (let y = Math.floor(ch * 0.08); y < Math.floor(ch * 0.84); y += 2) {
+        for (let x = Math.floor(cw * 0.08); x < Math.floor(cw * 0.85); x += 2) {
+          sampleVals.push(sig[y * cw + x]);
+        }
+      }
+      sampleVals.sort((a, b) => a - b);
+      const pAir  = sampleVals[Math.floor(sampleVals.length * 0.10)] || 30;
+      const pBone = sampleVals[Math.floor(sampleVals.length * 0.75)] || 150;
+      const boneThresh = pAir + (pBone - pAir) * 0.54;
+
+      // 3. Locate continuous Craniofacial Bone Mass & Outer Anterior Air Valley
+      // (Prevents right-edge detector scatter, rulers, and cephalostat nasal rods from trapping points!)
+      const yB0 = Math.floor(ch * 0.22), yB1 = Math.floor(ch * 0.78);
+      const ySpan = Math.max(1, yB1 - yB0 + 1);
+      const colMean = new Float32Array(cw);
+      const colBoneFrac = new Float32Array(cw);
+      for (let x = 0; x < cw; x++) {
+        let sum = 0, bCnt = 0;
+        for (let y = yB0; y <= yB1; y++) {
+          const v = sig[y * cw + x];
+          sum += v;
+          if (v > boneThresh) bCnt++;
+        }
+        colMean[x] = sum / ySpan;
+        colBoneFrac[x] = bCnt / ySpan;
+      }
+
+      let bonePeakX = Math.floor(cw * 0.30), bonePeakV = -1;
+      for (let x = Math.floor(cw * 0.06); x <= Math.floor(cw * 0.70); x++) {
+        if (colMean[x] > bonePeakV) { bonePeakV = colMean[x]; bonePeakX = x; }
+      }
+
+      let maxSkullBoneX = bonePeakX + Math.floor(cw * 0.12);
+      for (let x = bonePeakX; x <= Math.floor(cw * 0.86); x++) {
+        if (colBoneFrac[x] >= 0.07) {
+          maxSkullBoneX = x;
+        } else if (x > maxSkullBoneX + Math.floor(cw * 0.06)) {
+          break; // Exited facial bone into anterior air gap
+        }
+      }
+
+      // Find Anterior Air Valley to the right of facial soft tissue (allow +15..24% cw past facial bone for nose tip)
+      let globalValleyX = Math.min(cw - 4, maxSkullBoneX + Math.floor(cw * 0.22));
+      let globalValleyV = 9999;
+      const gvStart = Math.min(cw - 5, maxSkullBoneX + Math.floor(cw * 0.15));
+      const gvEnd   = Math.min(cw - 4, Math.floor(cw * 0.96));
+      for (let x = gvStart; x <= gvEnd; x++) {
+        if (colMean[x] < globalValleyV) {
+          globalValleyV = colMean[x];
+          globalValleyX = x;
+        }
+      }
+
+      // 4. Inside-Out Per-Row Air-Valley Wall + Soft-Tissue Contour + Hard-Tissue Contour
+      const boneRightX = new Float32Array(ch);
+      const softRightX = new Float32Array(ch);
+      const thinNoseRightX = new Float32Array(ch); // higher sensitivity for faint cartilage nose tip
+
+      for (let y = Math.floor(ch * 0.06); y < Math.floor(ch * 0.94); y++) {
+        const vx0 = Math.min(cw - 5, Math.max(Math.floor(cw * 0.35), maxSkullBoneX + Math.floor(cw * 0.09)));
+        const vx1 = Math.min(cw - 3, globalValleyX + Math.floor(cw * 0.05));
+        let minV = 9999, minX = vx1;
+        for (let x = vx0; x <= vx1; x++) {
+          const v = (sig[y * cw + x - 1] + sig[y * cw + x] + sig[y * cw + x + 1]) / 3;
+          if (v < minV) {
+            minV = v; minX = x;
+          } else if (v > minV + 18 && x > minX + 2) {
+            // Stop right BEFORE cephalostat nasal rod or right-border collimator glow!
             break;
           }
         }
-        profileX[y] = found;
-      }
 
-      const findProfilePeak = (yStartFrac, yEndFrac, findMin = false) => {
-        const y0 = Math.max(1, Math.floor(minY + headH * yStartFrac));
-        const y1 = Math.min(ch - 2, Math.floor(minY + headH * yEndFrac));
-        let bestY = Math.floor((y0 + y1) / 2);
-        let bestX = profileX[bestY];
-        for (let y = y0; y <= y1; y++) {
-          const val = (profileX[y - 1] + profileX[y] + profileX[y + 1]) / 3;
-          if ((!findMin && val > bestX) || (findMin && val < bestX)) {
-            bestX = val;
-            bestY = y;
+        const rowSoftT = minV + Math.max(6.8, (pBone - minV) * 0.078);
+        const rowNoseT = minV + Math.max(4.5, (pBone - minV) * 0.048);
+        const rowBoneT = Math.max(boneThresh, minV + (pBone - minV) * 0.48);
+
+        let sFound = cw * 0.30;
+        for (let x = minX; x >= Math.floor(cw * 0.15); x--) {
+          if (x >= 3 && sig[y * cw + x] > rowSoftT && sig[y * cw + x - 1] > rowSoftT && sig[y * cw + x - 2] > rowSoftT) {
+            sFound = x; break;
           }
         }
-        return { x: bestX, y: bestY };
-      };
+        softRightX[y] = sFound;
 
-      // Key profile anchors (in scaled coordinates)
-      const pnS   = findProfilePeak(0.45, 0.62, false); // Nose tip (most anterior mid-face)
-      const nSoft = findProfilePeak(0.30, Math.min(0.47, (pnS.y - minY) / headH - 0.05), true); // Nasal bridge concavity
-      const ulS   = findProfilePeak(Math.max(0.56, (pnS.y - minY) / headH + 0.07), 0.72, false);
-      const llS   = findProfilePeak(Math.max(0.64, (ulS.y - minY) / headH + 0.05), 0.79, false);
-      const pogS  = findProfilePeak(Math.max(0.72, (llS.y - minY) / headH + 0.05), 0.89, false);
+        let nFound = sFound;
+        for (let x = minX; x >= Math.floor(sFound); x--) {
+          if (x >= 3 && sig[y * cw + x] > rowNoseT && sig[y * cw + x - 1] > rowNoseT && sig[y * cw + x - 2] > rowNoseT) {
+            nFound = x; break;
+          }
+        }
+        thinNoseRightX[y] = nFound;
 
-      // Anchor anatomical landmarks using profile & skull ratios (scaled -> natural img coords)
+        let bFound = cw * 0.22;
+        for (let x = Math.floor(sFound); x >= Math.floor(cw * 0.10); x--) {
+          if (x >= 2 && sig[y * cw + x] > rowBoneT && sig[y * cw + x - 1] > rowBoneT) {
+            bFound = x; break;
+          }
+        }
+        boneRightX[y] = bFound;
+      }
+
+      const boneSm = new Float32Array(ch);
+      const softSm = new Float32Array(ch);
+      const noseSm = new Float32Array(ch);
+      for (let y = 3; y < ch - 3; y++) {
+        let bs = 0, ss = 0, ns = 0;
+        for (let d = -2; d <= 2; d++) {
+          bs += boneRightX[y + d];
+          ss += softRightX[y + d];
+          ns += thinNoseRightX[y + d];
+        }
+        boneSm[y] = bs / 5;
+        softSm[y] = ss / 5;
+        noseSm[y] = ns / 5;
+      }
+
+      // 5. Anchor 1: Menton (Me) — inferior cortical border of anterior mandibular symphysis
+      let meY = Math.floor(ch * 0.78);
+      for (let y = Math.floor(ch * 0.56); y < Math.floor(ch * 0.91); y++) {
+        if (boneSm[y] > maxSkullBoneX * 0.65) meY = y;
+      }
+      const symX = Math.round(boneSm[Math.max(5, meY - 3)]);
+      let bestMeX = symX - Math.round(cw * 0.04);
+      let bestMeY = meY;
+      let bestMeScore = -9999;
+      for (let y = Math.max(10, meY - Math.round(ch * 0.04)); y <= Math.min(ch - 5, meY + Math.round(ch * 0.03)); y++) {
+        for (let x = Math.max(5, symX - Math.round(cw * 0.12)); x <= Math.min(cw - 5, symX + Math.round(cw * 0.02)); x++) {
+          const above = sig[(y - 2) * cw + x];
+          const below = sig[(y + 3) * cw + x];
+          const sc = (above - below) + 0.35 * sig[y * cw + x];
+          if (above > boneThresh && sc > bestMeScore) {
+            bestMeScore = sc; bestMeX = x; bestMeY = y;
+          }
+        }
+      }
+
+      // 6. Anchor 2: Nasion (N) — soft-tissue nasal bridge concavity below forehead, snapped to frontal-nasal suture
+      const nSearch0 = Math.max(Math.floor(ch * 0.13), Math.floor(bestMeY - ch * 0.62));
+      const nSearch1 = Math.max(nSearch0 + 5, Math.floor(bestMeY - ch * 0.43));
+      let nY = Math.floor((nSearch0 + nSearch1) / 2);
+      let minSoftN = 9999;
+      for (let y = nSearch0; y <= nSearch1; y++) {
+        if (softSm[y] < minSoftN) {
+          minSoftN = softSm[y]; nY = y;
+        }
+      }
+      const nBoneCand = boneSm[nY];
+      const nFallback = softSm[nY] - cw * 0.055;
+      const nX = (nBoneCand > softSm[nY] - cw * 0.13 && nBoneCand < softSm[nY] - cw * 0.015) ? nBoneCand : nFallback;
+
+      // Total Anterior Facial Height L = |Me - N| (crop-invariant anatomical ruler!)
+      let L = Math.hypot(bestMeX - nX, bestMeY - nY);
+      if (L < ch * 0.28) L = ch * 0.52;
+
+      // 7. Derive & Edge-Snap Remaining Landmarks in units of L = |Me - N|
+      // Sella (S): pediatric S-N ~ 0.47*L posterior, ~0.04*L inferior; snap to dark pituitary fossa pocket
+      const sEstX = Math.max(cw * 0.12, nX - 0.47 * L);
+      const sEstY = nY + 0.04 * L;
+      let sX = sEstX, sY = sEstY, bestSScore = -9999;
+      for (let y = Math.max(6, Math.floor(sEstY - 0.045 * L)); y <= Math.min(ch - 6, Math.ceil(sEstY + 0.045 * L)); y++) {
+        for (let x = Math.max(6, Math.floor(sEstX - 0.06 * L)); x <= Math.min(cw - 6, Math.ceil(sEstX + 0.06 * L)); x++) {
+          const center = sig[y * cw + x];
+          const floor = (sig[(y + 3) * cw + x] + sig[y * cw + (x - 3)] + sig[(y + 2) * cw + (x + 2)]) / 3;
+          const distP = Math.hypot(x - sEstX, y - sEstY) * 1.8;
+          const sc = (floor - center) - distP;
+          if (sc > bestSScore) { bestSScore = sc; sX = x; sY = y; }
+        }
+      }
+
+      // Orbitale (Or): inferior bony orbital rim at y ~ nY + 0.24*L, x ~ nX - 0.05*L
+      const orEstY = Math.round(nY + 0.24 * L);
+      const orEstX = nX - 0.05 * L;
+      let orX = orEstX, orY = orEstY, bestOrSc = -9999;
+      for (let y = Math.max(6, Math.floor(orEstY - 0.04 * L)); y <= Math.min(ch - 6, Math.ceil(orEstY + 0.04 * L)); y++) {
+        for (let x = Math.max(6, Math.floor(orEstX - 0.045 * L)); x <= Math.min(cw - 6, Math.ceil(orEstX + 0.045 * L)); x++) {
+          const below = sig[(y + 2) * cw + x];
+          const above = sig[(y - 3) * cw + x];
+          const distP = Math.hypot(x - orEstX, y - orEstY) * 1.6;
+          const sc = (below - above) - distP;
+          if (sc > bestOrSc) { bestOrSc = sc; orX = x; orY = y; }
+        }
+      }
+
+      // Porion (Po): posterior to S by ~0.22*L, near Or vertical level (FH plane)
+      const poX = Math.max(cw * 0.05, sX - 0.22 * L);
+      const poY = orY + 0.005 * L;
+
+      // Upper Incisor Edge (U1E): anterior-most bright enamel peak in y = nY + 0.63*L .. nY + 0.77*L
+      const u1eY0 = Math.min(ch - 6, Math.floor(nY + 0.63 * L));
+      const u1eY1 = Math.min(ch - 5, Math.floor(nY + 0.77 * L));
+      let u1eY = Math.floor((u1eY0 + u1eY1) / 2), u1eX = -1;
+      for (let y = u1eY0; y <= u1eY1; y++) {
+        if (boneSm[y] > u1eX) { u1eX = boneSm[y]; u1eY = y; }
+      }
+
+      // A point (Subspinale): anterior maxilla below ANS, clamped near N->U1E line (never falls into maxillary sinus)
+      const aY = Math.min(ch - 6, Math.round(nY + 0.53 * L));
+      const aLineX = nX + (u1eX - nX) * 0.55 - 0.025 * L;
+      const aCandX = boneSm[aY] - 0.01 * L;
+      const aX = Math.max(aLineX - 0.04 * L, Math.min(u1eX, aCandX));
+
+      // U1A, L1E, L1A
+      const u1aX = u1eX - 0.085 * L;
+      const u1aY = u1eY - 0.165 * L;
+      const l1eX = u1eX - 0.028 * L;
+      const l1eY = u1eY - 0.015 * L;
+      const l1aX = l1eX - 0.055 * L;
+      const l1aY = l1eY + 0.145 * L;
+
+      // B point (Supramentale): anterior symphysis concavity between L1E and Me, clamped near L1E->Me line
+      const bY0 = Math.min(ch - 6, Math.floor(u1eY + 0.07 * L));
+      const bY1 = Math.max(bY0 + 2, Math.floor(bestMeY - 0.11 * L));
+      let bY = Math.floor((bY0 + bY1) / 2);
+      const bRefX = (l1eX + bestMeX) * 0.5 + 0.01 * L;
+      const bMinClamp = bRefX - 0.045 * L;
+      const bMaxClamp = Math.max(l1eX, bestMeX) + 0.03 * L;
+      let bX = bMaxClamp;
+      for (let y = bY0; y <= bY1; y++) {
+        const cand = Math.max(bMinClamp, Math.min(bMaxClamp, boneSm[y]));
+        if (cand < bX) { bX = cand; bY = y; }
+      }
+
+      // Nose Tip (Pn): anatomically bounded to [nY + 0.34*L, nY + 0.48*L] using sensitive noseSm contour
+      const pnY0 = Math.min(ch - 6, Math.floor(nY + 0.34 * L));
+      const pnY1 = Math.max(pnY0 + 4, Math.min(ch - 5, Math.floor(nY + 0.48 * L)));
+      let pnY = Math.floor((pnY0 + pnY1) / 2), pnX = -1;
+      for (let y = pnY0; y <= pnY1; y++) {
+        if (noseSm[y] > pnX) { pnX = noseSm[y]; pnY = y; }
+      }
+
+      // Soft tissue UL, LL, Pog' along softSm[y]
+      const ulY0 = Math.min(ch - 6, Math.floor(pnY + 0.10 * L));
+      const ulY1 = Math.max(ulY0 + 2, Math.floor(u1eY + 0.01 * L));
+      let ulY = ulY0, ulX = -1;
+      for (let y = ulY0; y <= ulY1; y++) { if (softSm[y] > ulX) { ulX = softSm[y]; ulY = y; } }
+      // Ensure nose tip projects at least slightly anterior to upper lip if nose tip cartilage was very faint
+      if (pnX < ulX + 0.03 * L) {
+        pnX = Math.min(globalValleyX, ulX + 0.06 * L);
+      }
+
+      const llY0 = Math.min(ch - 6, Math.floor(u1eY + 0.02 * L));
+      const llY1 = Math.max(llY0 + 2, Math.floor(u1eY + 0.14 * L));
+      let llY = llY0, llX = -1;
+      for (let y = llY0; y <= llY1; y++) { if (softSm[y] > llX) { llX = softSm[y]; llY = y; } }
+
+      const pogY0 = Math.min(ch - 6, Math.floor(bY + 0.01 * L));
+      const pogY1 = Math.max(pogY0 + 2, Math.floor(bestMeY - 0.005 * L));
+      let pogY = Math.floor((pogY0 + pogY1) / 2), pogX = -1;
+      for (let y = pogY0; y <= pogY1; y++) { if (softSm[y] > pogX) { pogX = softSm[y]; pogY = y; } }
+
+      // Gonion (Go): posterior-inferior corner of mandibular ramus (~0.43*L posterior, ~0.22*L superior to Me)
+      const goEstX = Math.max(cw * 0.08, bestMeX - 0.43 * L);
+      const goEstY = bestMeY - 0.22 * L;
+      let bestGoX = goEstX, bestGoY = goEstY, bestGoSc = -9999;
+      for (let y = Math.max(6, Math.floor(goEstY - 0.08 * L)); y <= Math.min(ch - 6, Math.ceil(goEstY + 0.08 * L)); y++) {
+        for (let x = Math.max(5, Math.floor(goEstX - 0.10 * L)); x <= Math.min(cw - 6, Math.ceil(goEstX + 0.06 * L)); x++) {
+          const inBone = sig[(y - 2) * cw + (x + 2)];
+          const outDark = (sig[(y + 3) * cw + (x - 2)] + sig[y * cw + (x - 3)]) * 0.5;
+          const distPen = Math.hypot(x - goEstX, y - goEstY) * 1.1;
+          const sc = (inBone - outDark) - distPen;
+          if (inBone > (pAir + (pBone - pAir) * 0.36) && sc > bestGoSc) {
+            bestGoSc = sc; bestGoX = x; bestGoY = y;
+          }
+        }
+      }
+
       const toNat = (sx, sy) => ({
         x: Math.max(4, Math.min(img.width - 4, sx / scale)),
         y: Math.max(4, Math.min(img.height - 4, sy / scale))
       });
 
-      const nPt   = { x: nSoft.x - headW * 0.035, y: nSoft.y };
-      const sPt   = { x: nPt.x - headW * 0.34,    y: nPt.y + headH * 0.03 };
-      const poPt  = { x: sPt.x - headW * 0.09,    y: sPt.y + headH * 0.095 };
-      const orPt  = { x: nPt.x - headW * 0.045,   y: nPt.y + headH * 0.09 };
-      const aPt   = { x: ulS.x - headW * 0.075,   y: (pnS.y + ulS.y) * 0.5 + headH * 0.01 };
-      const bPt   = { x: llS.x - headW * 0.085,   y: (llS.y + pogS.y) * 0.5 };
-      const mePt  = { x: pogS.x - headW * 0.07,   y: Math.min(maxY - headH * 0.04, pogS.y + headH * 0.06) };
-      const goPt  = { x: poPt.x + headW * 0.025,  y: mePt.y - headH * 0.12 };
-      const u1ePt = { x: ulS.x - headW * 0.065,   y: (ulS.y + llS.y) * 0.5 };
-      const u1aPt = { x: aPt.x - headW * 0.02,    y: aPt.y - headH * 0.015 };
-      const l1ePt = { x: u1ePt.x - headW * 0.015, y: u1ePt.y + headH * 0.008 };
-      const l1aPt = { x: bPt.x - headW * 0.02,    y: bPt.y + headH * 0.04 };
-
       const estMap = {
-        S: toNat(sPt.x, sPt.y),
-        N: toNat(nPt.x, nPt.y),
-        Po: toNat(poPt.x, poPt.y),
-        Or: toNat(orPt.x, orPt.y),
-        A: toNat(aPt.x, aPt.y),
-        B: toNat(bPt.x, bPt.y),
-        Go: toNat(goPt.x, goPt.y),
-        Me: toNat(mePt.x, mePt.y),
-        U1E: toNat(u1ePt.x, u1ePt.y),
-        U1A: toNat(u1aPt.x, u1aPt.y),
-        L1E: toNat(l1ePt.x, l1ePt.y),
-        L1A: toNat(l1aPt.x, l1aPt.y),
-        Pn: toNat(pnS.x, pnS.y),
-        PogS: toNat(pogS.x, pogS.y),
-        UL: toNat(ulS.x, ulS.y),
-        LL: toNat(llS.x, llS.y)
+        S: toNat(sX, sY),
+        N: toNat(nX, nY),
+        Po: toNat(poX, poY),
+        Or: toNat(orX, orY),
+        A: toNat(aX, aY),
+        B: toNat(bX, bY),
+        Go: toNat(bestGoX, bestGoY),
+        Me: toNat(bestMeX, bestMeY),
+        U1E: toNat(u1eX, u1eY),
+        U1A: toNat(u1aX, u1aY),
+        L1E: toNat(l1eX, l1eY),
+        L1A: toNat(l1aX, l1aY),
+        Pn: toNat(pnX, pnY),
+        PogS: toNat(pogX, pogY),
+        UL: toNat(ulX, ulY),
+        LL: toNat(llX, llY)
       };
 
-      // 4. Local gradient confidence check — deep overlapping bone points are always marked 'suspect' (⚠ 要微調整)
-      const alwaysSuspect = new Set(['S', 'Po', 'Or', 'A', 'B', 'Go', 'U1A', 'L1A']);
+      // Save baseline snapshot for anchor-linked 2D similarity warp
+      cephPlotState.initialAutoPoints = JSON.parse(JSON.stringify(estMap));
+
+      // 8. Local gradient confidence check — deep overlapping bone points are marked 'suspect' (⚠ 要微調整)
+      const deepBoneSuspect = new Set(['S', 'Po', 'Or', 'A', 'B', 'Go', 'U1A', 'L1A']);
       const localContrast = (natPt) => {
         const cx = Math.max(2, Math.min(cw - 3, Math.round(natPt.x * scale)));
         const cy = Math.max(2, Math.min(ch - 3, Math.round(natPt.y * scale)));
@@ -2782,14 +3003,13 @@
       cephPlotState.confidence = {};
       Object.keys(estMap).forEach(id => {
         const grad = localContrast(estMap[id]);
-        if (alwaysSuspect.has(id) || grad < 18) {
+        if (deepBoneSuspect.has(id) || grad < 14) {
           cephPlotState.confidence[id] = 'suspect';
         } else {
           cephPlotState.confidence[id] = 'auto';
         }
       });
 
-      // Focus first suspect landmark (S) so dentist can adjust immediately
       const firstSuspectIdx = CEPH_LANDMARKS.findIndex(lm => cephPlotState.confidence[lm.id] === 'suspect');
       cephPlotState.activeIdx = firstSuspectIdx >= 0 ? firstSuspectIdx : 2;
       const focusPt = cephPlotState.points[CEPH_LANDMARKS[cephPlotState.activeIdx].id];
@@ -2800,8 +3020,117 @@
       drawCephCanvas();
       if (notify) {
         const susCount = Object.values(cephPlotState.confidence).filter(v => v === 'suspect').length;
-        showToast(`全16点を自動概算配置しました（⚠要微調整: ${susCount}点）`, '🤖');
+        showToast(`骨格・軟組織輪郭から全16点を自動配置しました（⚠要微調整: ${susCount}点）`, '🤖');
       }
+    }
+
+    // Anchor-Linked Smart Re-Calibration:
+    // Uses 1 to N manually adjusted ('verified') points (e.g. N and Me) to warp all remaining unverified points via 2D Similarity Transform + IDW residual!
+    function recalibrateUnverifiedFromVerified() {
+      const img = cephPlotState.imgObj;
+      const initPts = cephPlotState.initialAutoPoints || {};
+      if (!img || !Object.keys(initPts).length) {
+        showToast('先に画像を読み込んで自動推定を実行してください', '⚠️');
+        return;
+      }
+
+      const anatIds = CEPH_LANDMARKS.filter(l => l.group !== 'cal').map(l => l.id);
+      const verifiedIds = anatIds.filter(id => cephPlotState.confidence[id] === 'verified' && cephPlotState.points[id] && initPts[id]);
+      if (verifiedIds.length === 0) {
+        showToast('先に基準にしたい点（例：N と Me）をドラッグで正しい位置に合わせてから押してください', '💡');
+        return;
+      }
+
+      const unverifiedIds = anatIds.filter(id => cephPlotState.confidence[id] !== 'verified' && initPts[id]);
+      if (unverifiedIds.length === 0) {
+        showToast('すべての点がすでに確認済です', '✅');
+        return;
+      }
+
+      if (verifiedIds.length === 1) {
+        // 1-point translation with smooth distance decay
+        const vid = verifiedIds[0];
+        const dx = cephPlotState.points[vid].x - initPts[vid].x;
+        const dy = cephPlotState.points[vid].y - initPts[vid].y;
+        const sigma = Math.max(img.width, img.height) * 0.45;
+        unverifiedIds.forEach(uid => {
+          const dist = Math.hypot(initPts[uid].x - initPts[vid].x, initPts[uid].y - initPts[vid].y);
+          const w = Math.exp(-(dist * dist) / (2 * sigma * sigma));
+          cephPlotState.points[uid] = {
+            x: Math.max(4, Math.min(img.width - 4, initPts[uid].x + dx * w)),
+            y: Math.max(4, Math.min(img.height - 4, initPts[uid].y + dy * w))
+          };
+        });
+      } else {
+        // Least-squares 2D Similarity Transform (scale + rotation + translation) from initPts -> verified current points
+        let sx = 0, sy = 0, tx = 0, ty = 0;
+        verifiedIds.forEach(id => {
+          sx += initPts[id].x; sy += initPts[id].y;
+          tx += cephPlotState.points[id].x; ty += cephPlotState.points[id].y;
+        });
+        const n = verifiedIds.length;
+        sx /= n; sy /= n; tx /= n; ty /= n;
+
+        let aNum = 0, bNum = 0, denom = 0;
+        verifiedIds.forEach(id => {
+          const ux = initPts[id].x - sx, uy = initPts[id].y - sy;
+          const vx = cephPlotState.points[id].x - tx, vy = cephPlotState.points[id].y - ty;
+          aNum += ux * vx + uy * vy;
+          bNum += ux * vy - uy * vx;
+          denom += ux * ux + uy * uy;
+        });
+
+        let a = 1, b = 0;
+        if (denom > 1e-3) {
+          a = aNum / denom;
+          b = bNum / denom;
+          // Clamp scale to reasonable anatomical range [0.55, 1.80]
+          const sc = Math.hypot(a, b);
+          if (sc < 0.55 || sc > 1.80) {
+            const clamped = Math.max(0.55, Math.min(1.80, sc));
+            a = (a / sc) * clamped;
+            b = (b / sc) * clamped;
+          }
+        }
+
+        const simTransform = (pt) => ({
+          x: tx + a * (pt.x - sx) - b * (pt.y - sy),
+          y: ty + b * (pt.x - sx) + a * (pt.y - sy)
+        });
+
+        // Compute residuals at verified anchors for smooth local Inverse-Distance Weighting (IDW) refinement
+        const residuals = verifiedIds.map(id => {
+          const pred = simTransform(initPts[id]);
+          return {
+            src: initPts[id],
+            rx: cephPlotState.points[id].x - pred.x,
+            ry: cephPlotState.points[id].y - pred.y
+          };
+        });
+
+        unverifiedIds.forEach(uid => {
+          const base = simTransform(initPts[uid]);
+          let wx = 0, wy = 0, wSum = 0;
+          residuals.forEach(r => {
+            const d2 = Math.pow(initPts[uid].x - r.src.x, 2) + Math.pow(initPts[uid].y - r.src.y, 2) + 400;
+            const w = 1 / d2;
+            wx += w * r.rx;
+            wy += w * r.ry;
+            wSum += w;
+          });
+          const fx = base.x + (wSum > 0 ? wx / wSum : 0);
+          const fy = base.y + (wSum > 0 ? wy / wSum : 0);
+          cephPlotState.points[uid] = {
+            x: Math.max(4, Math.min(img.width - 4, fx)),
+            y: Math.max(4, Math.min(img.height - 4, fy))
+          };
+        });
+      }
+
+      renderCephLandmarkList();
+      recalcCephFromPoints();
+      drawCephCanvas();
+      showToast(`調整済の${verifiedIds.length}点を基準に、残り${unverifiedIds.length}点の位置・縮尺・傾きを連動補正しました`, '🎯');
     }
 
     function selectCephLandmark(idx) {
@@ -2924,6 +3253,7 @@
 
     function clearCephPointsOnly() {
       cephPlotState.points = {};
+      cephPlotState.initialAutoPoints = {};
       cephPlotState.confidence = {};
       cephPlotState.activeIdx = cephPlotState.scaleSkipped ? 2 : 0;
       renderCephLandmarkList();
