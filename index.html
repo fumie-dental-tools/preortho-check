@@ -880,10 +880,47 @@
             <p id="print-subtitle" class="text-[11px] font-bold text-slate-600">【院内カルテ用】</p>
           </div>
           <div class="text-right text-[11px] text-slate-700">
-            <div>診察日：<span id="p-date" class="font-bold"></span> ／ 歯齢：<span id="p-hellman" class="font-bold"></span></div>
-            <div>カルテNo：<span id="p-no" class="font-bold"></span> ／ 患者名：<span id="p-name" class="font-bold"></span>（<span id="p-age" class="font-bold"></span>）</div>
-            <div>累積ネジ回転：<span id="p-turns" class="font-bold">0回</span> ／ 次回再評価予定：<span id="p-next-eval" class="font-bold">未設定</span></div>
+            <div>診察日：<span id="p-date" class="font-bold"></span><span id="p-hellman-wrap"> ／ 歯齢：<span id="p-hellman" class="font-bold"></span></span></div>
+            <div><span id="p-no-wrap">カルテNo：<span id="p-no" class="font-bold"></span> ／ </span><span id="p-name-label">患者名</span>：<span id="p-name" class="font-bold"></span>（<span id="p-age" class="font-bold"></span>）</div>
+            <div><span id="p-turns-wrap">累積ネジ回転：<span id="p-turns" class="font-bold">0回</span> ／ </span><span id="p-next-label">次回再評価予定</span>：<span id="p-next-eval" class="font-bold">未設定</span></div>
           </div>
+        </div>
+      </div>
+
+      <!-- Parent Handout Customization Bar (Visible only in Parent View, hidden on print) -->
+      <div id="parent-options-bar" class="no-print hidden bg-sky-50 border border-sky-200 rounded-2xl p-3 shadow-sm space-y-2.5">
+        <div class="flex flex-wrap items-center justify-between gap-1.5">
+          <div class="text-xs font-bold text-sky-900">🖨️ 保護者お渡しシート設定（印刷には表示されません）</div>
+          <span class="text-[10px] font-bold text-sky-700 bg-white px-2 py-0.5 rounded-full border border-sky-200">A4印刷対応</span>
+        </div>
+        <div class="space-y-1">
+          <div class="text-[10px] font-bold text-slate-600">表示する装置ガイド</div>
+          <div id="parent-appliance-selector" class="flex flex-wrap gap-1">
+            <button type="button" id="pguide-auto" onclick="setParentGuide('auto')" class="chip-btn px-2 py-1 text-[11px] font-bold rounded-lg border border-slate-300 bg-white text-slate-700">自動（判定に連動）</button>
+            <button type="button" id="pguide-preortho" onclick="setParentGuide('preortho')" class="chip-btn px-2 py-1 text-[11px] font-bold rounded-lg border border-slate-300 bg-white text-slate-700">プレオルソ</button>
+            <button type="button" id="pguide-expander" onclick="setParentGuide('expander')" class="chip-btn px-2 py-1 text-[11px] font-bold rounded-lg border border-slate-300 bg-white text-slate-700">拡大床</button>
+            <button type="button" id="pguide-hybrid" onclick="setParentGuide('hybrid')" class="chip-btn px-2 py-1 text-[11px] font-bold rounded-lg border border-slate-300 bg-white text-slate-700">拡大床＋プレオルソ</button>
+            <button type="button" id="pguide-aso" onclick="setParentGuide('aso')" class="chip-btn px-2 py-1 text-[11px] font-bold rounded-lg border border-slate-300 bg-white text-slate-700">アソアライナー</button>
+            <button type="button" id="pguide-none" onclick="setParentGuide('none')" class="chip-btn px-2 py-1 text-[11px] font-bold rounded-lg border border-slate-300 bg-white text-slate-700">装置ガイドなし</button>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-x-4 gap-y-1.5 pt-1.5 border-t border-sky-200/80 text-xs">
+          <label class="inline-flex items-center gap-1.5 font-bold text-slate-700 cursor-pointer">
+            <input type="checkbox" id="opt-parent-washing" checked onchange="toggleParentOption('showWashing', this.checked)" class="rounded text-teal-600">
+            🫧 洗浄方法を載せる
+          </label>
+          <label class="inline-flex items-center gap-1.5 font-bold text-slate-700 cursor-pointer">
+            <input type="checkbox" id="opt-parent-management" checked onchange="toggleParentOption('showManagement', this.checked)" class="rounded text-teal-600">
+            📦 管理・保管方法を載せる
+          </label>
+          <label class="inline-flex items-center gap-1.5 font-bold text-slate-600 cursor-pointer">
+            <input type="checkbox" id="opt-parent-roadmap" onchange="toggleParentOption('showRoadmap', this.checked)" class="rounded text-teal-600">
+            🗓️ 年齢ロードマップを載せる
+          </label>
+          <label class="inline-flex items-center gap-1.5 font-bold text-slate-600 cursor-pointer">
+            <input type="checkbox" id="opt-parent-exam" onchange="toggleParentOption('showExamSummary', this.checked)" class="rounded text-teal-600">
+            📊 簡易検査結果も載せる
+          </label>
         </div>
       </div>
 
@@ -894,7 +931,7 @@
       <div id="result-container" class="space-y-3.5"></div>
 
       <!-- Age Roadmap Bar (5 Stages) -->
-      <div class="print-card bg-white rounded-2xl border border-slate-200 shadow-sm p-3.5 space-y-2">
+      <div id="roadmap-card" class="print-card bg-white rounded-2xl border border-slate-200 shadow-sm p-3.5 space-y-2">
         <h3 id="roadmap-heading" class="text-xs sm:text-sm font-bold text-slate-800">🗓️ 年齢別ロードマップ（3〜13歳）</h3>
         <div id="roadmap-grid" class="grid grid-cols-2 sm:grid-cols-5 gap-2"></div>
       </div>
@@ -1252,6 +1289,13 @@
       habitHelperOpen: true,
       habitHelperTab: 'habMouth',
       habitHelperShowAll: false,
+      parentOptions: {
+        applianceOverride: 'auto', // 'auto' | 'preortho' | 'expander' | 'hybrid' | 'aso' | 'none'
+        showWashing: true,
+        showManagement: true,
+        showRoadmap: false,
+        showExamSummary: false
+      },
       deleteConfirmId: null
     };
 
@@ -2161,9 +2205,16 @@
       const topCard = document.getElementById('ceph-top-triage-card');
       const leftBox = document.getElementById('ceph-left-triage');
 
+      // In Parent View, hide technical exam triage banner unless detailed exam summary is explicitly toggled ON
+      if (isParent && !(state.parentOptions && state.parentOptions.showExamSummary)) {
+        topCard.classList.add('hidden');
+      } else {
+        topCard.classList.remove('hidden');
+      }
+
       // If Cephalometric data is already entered and active
       if (cephInfo.active) {
-        topCard.className = 'print-card rounded-2xl border-2 border-indigo-400 bg-indigo-50 p-3 shadow-sm';
+        topCard.className = `${isParent && !(state.parentOptions && state.parentOptions.showExamSummary) ? 'hidden ' : ''}print-card rounded-2xl border-2 border-indigo-400 bg-indigo-50 p-3 shadow-sm`;
         topCard.innerHTML = `
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div class="flex items-center gap-2">
@@ -2184,7 +2235,7 @@
         OPTIONAL:    { card: 'border border-emerald-300 bg-emerald-50/80 text-emerald-950', pill: 'bg-emerald-600 text-white' }
       }[triage.level];
 
-      topCard.className = `print-card rounded-2xl p-3 shadow-sm ${styles.card}`;
+      topCard.className = `${isParent && !(state.parentOptions && state.parentOptions.showExamSummary) ? 'hidden ' : ''}print-card rounded-2xl p-3 shadow-sm ${styles.card}`;
       topCard.innerHTML = `
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div class="font-bold text-xs sm:text-sm">${isParent ? triage.parentTitle : triage.title}</div>
@@ -3081,6 +3132,13 @@
       document.getElementById('p-age').textContent = formatAgeLabel(state.age);
       document.getElementById('p-turns').textContent = `${document.getElementById('cumTurns').value || 0}回`;
       document.getElementById('p-next-eval').textContent = document.getElementById('nextEvalDate').value || '未設定';
+      document.getElementById('p-hellman-wrap')?.classList.toggle('hidden', isParent);
+      document.getElementById('p-no-wrap')?.classList.toggle('hidden', isParent);
+      document.getElementById('p-turns-wrap')?.classList.toggle('hidden', isParent);
+      const pNameLbl = document.getElementById('p-name-label');
+      const pNextLbl = document.getElementById('p-next-label');
+      if (pNameLbl) pNameLbl.textContent = isParent ? 'お名前' : '患者名';
+      if (pNextLbl) pNextLbl.textContent = isParent ? '次回受診目安' : '次回再評価予定';
 
       const cephInfo = analyzeCephalometrics();
       const cephTriage = evaluateCephNeed(chartInfo, calc, cephInfo);
@@ -3158,6 +3216,42 @@
         }
       });
       renderHabitHelper();
+      syncParentOptionsUI();
+    }
+
+    function setParentGuide(val) {
+      state.parentOptions.applianceOverride = val;
+      updateAll();
+    }
+
+    function toggleParentOption(key, checked) {
+      state.parentOptions[key] = Boolean(checked);
+      updateAll();
+    }
+
+    function syncParentOptionsUI() {
+      const isParent = state.viewMode === 'parent';
+      const bar = document.getElementById('parent-options-bar');
+      if (bar) bar.classList.toggle('hidden', !isParent);
+
+      const roadmapCard = document.getElementById('roadmap-card');
+      if (roadmapCard) {
+        const hideRoadmap = isParent && !(state.parentOptions && state.parentOptions.showRoadmap);
+        roadmapCard.classList.toggle('hidden', hideRoadmap);
+      }
+
+      if (!state.parentOptions) return;
+      ['auto','preortho','expander','hybrid','aso','none'].forEach(k => {
+        document.getElementById(`pguide-${k}`)?.classList.toggle('active-blue', state.parentOptions.applianceOverride === k);
+      });
+      const wEl = document.getElementById('opt-parent-washing');
+      const mEl = document.getElementById('opt-parent-management');
+      const rEl = document.getElementById('opt-parent-roadmap');
+      const eEl = document.getElementById('opt-parent-exam');
+      if (wEl) wEl.checked = Boolean(state.parentOptions.showWashing);
+      if (mEl) mEl.checked = Boolean(state.parentOptions.showManagement);
+      if (rEl) rEl.checked = Boolean(state.parentOptions.showRoadmap);
+      if (eEl) eEl.checked = Boolean(state.parentOptions.showExamSummary);
     }
 
     // =========================================================================
@@ -3488,6 +3582,530 @@
       container.innerHTML = html;
     }
 
+    // =========================================================================
+    // PARENT HANDOUT: VISUAL SVG DIAGRAMS & APPLIANCE GUIDES
+    // =========================================================================
+    function resolveParentApplianceType(res, progressOutcome = null) {
+      const ov = state.parentOptions?.applianceOverride || 'auto';
+      if (ov !== 'auto') return ov;
+      if (progressOutcome) {
+        if (progressOutcome === 'aso') return 'aso';
+        if (progressOutcome === 'expander') return 'expander';
+        return 'none';
+      }
+      if (!res) return 'none';
+      if (res.preOrthoMode === 'hybrid' || (res.showExpander && res.showPreOrtho)) return 'hybrid';
+      if (res.showExpander) return 'expander';
+      if (res.showPreOrtho) return 'preortho';
+      if (res.parentPattern === 'aso') return 'aso';
+      return 'none';
+    }
+
+    function buildPreOrthoDiagramSVG() {
+      return `
+        <svg viewBox="0 0 640 215" class="w-full h-auto rounded-xl border border-emerald-200 bg-gradient-to-br from-emerald-50/60 to-white" role="img" aria-label="プレオルソの特徴と働きの図解">
+          <!-- Left panel: Appliance structure -->
+          <rect x="10" y="10" width="305" height="195" rx="12" fill="#ffffff" stroke="#a7f3d0" stroke-width="1.5"/>
+          <text x="22" y="30" font-size="11.5" font-weight="700" fill="#065f46">① プレオルソのかたちと3つの役割</text>
+
+          <!-- Soft U-shaped oral trainer illustration -->
+          <g transform="translate(88, 52)">
+            <!-- Outer soft shield (lip bumper) -->
+            <path d="M 10 92 C 8 34, 34 6, 74 6 C 114 6, 140 34, 138 92 C 137 110, 122 118, 114 106 C 108 94, 110 46, 74 44 C 38 46, 40 94, 34 106 C 26 118, 11 110, 10 92 Z" fill="#99f6e4" fill-opacity="0.72" stroke="#0d9488" stroke-width="2.5"/>
+            <!-- Inner teeth groove -->
+            <path d="M 24 88 C 23 44, 44 20, 74 20 C 104 20, 125 44, 124 88" fill="none" stroke="#0f766e" stroke-width="2" stroke-dasharray="4 3"/>
+            <!-- Tongue ramp / spot guide -->
+            <path d="M 48 54 Q 74 36 100 54 Q 74 70 48 54 Z" fill="#34d399" fill-opacity="0.65" stroke="#047857" stroke-width="1.8"/>
+            <text x="74" y="57" text-anchor="middle" font-size="9.5" font-weight="700" fill="#064e3b">舌受け</text>
+          </g>
+
+          <!-- Callouts Left -->
+          <line x1="108" y1="68" x2="54" y2="54" stroke="#0d9488" stroke-width="1.5"/>
+          <circle cx="108" cy="68" r="3" fill="#0d9488"/>
+          <rect x="16" y="40" width="96" height="24" rx="6" fill="#ecfdf5" stroke="#6ee7b7"/>
+          <text x="64" y="55" text-anchor="middle" font-size="9.5" font-weight="700" fill="#065f46">やわらかい素材</text>
+
+          <line x1="212" y1="78" x2="242" y2="62" stroke="#0d9488" stroke-width="1.5"/>
+          <circle cx="212" cy="78" r="3" fill="#0d9488"/>
+          <rect x="206" y="42" width="102" height="26" rx="6" fill="#f0fdfa" stroke="#5eead4"/>
+          <text x="257" y="53" text-anchor="middle" font-size="9" font-weight="700" fill="#0f766e">リップバンパー</text>
+          <text x="257" y="64" text-anchor="middle" font-size="8" fill="#115e59">唇の筋肉を鍛える</text>
+
+          <line x1="162" y1="114" x2="162" y2="173" stroke="#047857" stroke-width="1.5"/>
+          <circle cx="162" cy="114" r="3" fill="#047857"/>
+          <rect x="52" y="172" width="220" height="24" rx="6" fill="#d1fae5" stroke="#34d399"/>
+          <text x="162" y="187" text-anchor="middle" font-size="9.5" font-weight="700" fill="#065f46">舌を上あご（正しい位置）へやさしく誘導</text>
+
+          <!-- Right panel: Side profile working image -->
+          <rect x="325" y="10" width="305" height="195" rx="12" fill="#ffffff" stroke="#a7f3d0" stroke-width="1.5"/>
+          <text x="337" y="30" font-size="11.5" font-weight="700" fill="#065f46">② お口の中での正しいはたらき</text>
+
+          <!-- Nasal breathing arrow -->
+          <path d="M 352 60 Q 402 45 452 60" fill="none" stroke="#0284c7" stroke-width="2.5" marker-end="url(#arrowBlueP)"/>
+          <defs>
+            <marker id="arrowBlueP" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#0284c7"/>
+            </marker>
+            <marker id="arrowGreenP" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#059669"/>
+            </marker>
+          </defs>
+          <rect x="462" y="45" width="154" height="28" rx="7" fill="#e0f2fe" stroke="#7dd3fc"/>
+          <text x="539" y="58" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0369a1">鼻からスーッと呼吸</text>
+          <text x="539" y="69" text-anchor="middle" font-size="8.2" fill="#075985">口呼吸を自然な鼻呼吸へ</text>
+
+          <!-- Closed lips + teeth + tongue box -->
+          <g transform="translate(342, 82)">
+            <!-- Lips closed -->
+            <path d="M 22 22 C 34 8, 52 14, 52 28 C 52 44, 34 50, 22 36 Z" fill="#fda4af" stroke="#e11d48" stroke-width="1.5"/>
+            <line x1="20" y1="29" x2="54" y2="29" stroke="#be123c" stroke-width="1.5"/>
+            <!-- Soft mouthpiece around teeth -->
+            <rect x="52" y="10" width="44" height="38" rx="10" fill="#99f6e4" fill-opacity="0.7" stroke="#0d9488" stroke-width="2"/>
+            <!-- Upper & lower teeth -->
+            <rect x="64" y="15" width="14" height="12" rx="3" fill="#ffffff" stroke="#64748b" stroke-width="1.3"/>
+            <rect x="64" y="31" width="14" height="12" rx="3" fill="#ffffff" stroke="#64748b" stroke-width="1.3"/>
+            <!-- Palate arch -->
+            <path d="M 96 14 Q 134 2 162 24" fill="none" stroke="#94a3b8" stroke-width="2"/>
+            <!-- Tongue lifted upward -->
+            <path d="M 98 48 Q 126 16 156 44 Q 132 58 98 48 Z" fill="#f472b6" fill-opacity="0.5" stroke="#db2777" stroke-width="1.5"/>
+            <path d="M 124 44 L 124 22" stroke="#059669" stroke-width="2.5" marker-end="url(#arrowGreenP)"/>
+          </g>
+
+          <!-- Annotations right -->
+          <rect x="340" y="148" width="132" height="44" rx="8" fill="#fff1f2" stroke="#fecdd3"/>
+          <text x="406" y="164" text-anchor="middle" font-size="9.5" font-weight="700" fill="#9f1239">唇はそっと閉じる</text>
+          <text x="406" y="178" text-anchor="middle" font-size="8.2" fill="#be123c">ぎゅっと強く噛みすぎない</text>
+
+          <rect x="480" y="148" width="138" height="44" rx="8" fill="#ecfdf5" stroke="#a7f3d0"/>
+          <text x="549" y="164" text-anchor="middle" font-size="9.5" font-weight="700" fill="#065f46">舌は上あごへUP!</text>
+          <text x="549" y="178" text-anchor="middle" font-size="8.2" fill="#047857">あごの自然な成長を助ける</text>
+        </svg>
+      `;
+    }
+
+    function buildExpanderDiagramSVG() {
+      return `
+        <svg viewBox="0 0 640 225" class="w-full h-auto rounded-xl border border-blue-200 bg-gradient-to-br from-blue-50/60 to-white" role="img" aria-label="拡大床の特徴とネジの回し方の図解">
+          <defs>
+            <marker id="arrowBlueE" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563eb"/>
+            </marker>
+            <marker id="arrowAmberE" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#d97706"/>
+            </marker>
+          </defs>
+
+          <!-- Left panel: Upper palatal expander plate -->
+          <rect x="10" y="10" width="320" height="205" rx="12" fill="#ffffff" stroke="#bfdbfe" stroke-width="1.5"/>
+          <text x="22" y="30" font-size="11.5" font-weight="700" fill="#1e3a8a">① 拡大床のしくみ（上あごを見た図）</text>
+
+          <g transform="translate(86, 46)">
+            <!-- Teeth arch silhouette -->
+            <path d="M 16 112 C 12 40, 44 10, 82 10 C 120 10, 152 40, 148 112" fill="none" stroke="#cbd5e1" stroke-width="16" stroke-linecap="round"/>
+            <!-- Individual subtle teeth dividers -->
+            <g stroke="#94a3b8" stroke-width="1.2" fill="#ffffff">
+              <ellipse cx="82" cy="10" rx="8" ry="6"/>
+              <ellipse cx="64" cy="15" rx="7" ry="6"/>
+              <ellipse cx="100" cy="15" rx="7" ry="6"/>
+              <ellipse cx="46" cy="28" rx="7" ry="6"/>
+              <ellipse cx="118" cy="28" rx="7" ry="6"/>
+              <ellipse cx="30" cy="48" rx="8" ry="7"/>
+              <ellipse cx="134" cy="48" rx="8" ry="7"/>
+              <ellipse cx="21" cy="72" rx="9" ry="8"/>
+              <ellipse cx="143" cy="72" rx="9" ry="8"/>
+              <ellipse cx="17" cy="98" rx="10" ry="9"/>
+              <ellipse cx="147" cy="98" rx="10" ry="9"/>
+            </g>
+
+            <!-- Split Resin Plate (Left half & Right half) -->
+            <path d="M 79 28 C 52 30, 34 54, 30 106 L 54 114 C 58 96, 66 88, 79 88 Z" fill="#fda4af" fill-opacity="0.58" stroke="#e11d48" stroke-width="1.5"/>
+            <path d="M 85 28 C 112 30, 130 54, 134 106 L 110 114 C 106 96, 98 88, 85 88 Z" fill="#fda4af" fill-opacity="0.58" stroke="#e11d48" stroke-width="1.5"/>
+
+            <!-- Central Expansion Screw -->
+            <rect x="67" y="48" width="30" height="24" rx="4" fill="#e2e8f0" stroke="#475569" stroke-width="1.8"/>
+            <line x1="82" y1="48" x2="82" y2="72" stroke="#64748b" stroke-width="1.5"/>
+            <circle cx="82" cy="60" r="4" fill="#1e293b"/>
+
+            <!-- Wire Clasps (left & right molars) -->
+            <path d="M 32 70 C 8 68, 8 102, 28 100" fill="none" stroke="#475569" stroke-width="2.4"/>
+            <path d="M 132 70 C 156 68, 156 102, 136 100" fill="none" stroke="#475569" stroke-width="2.4"/>
+
+            <!-- Outward expansion arrows -->
+            <line x1="60" y1="60" x2="36" y2="60" stroke="#2563eb" stroke-width="2.6" marker-end="url(#arrowBlueE)"/>
+            <line x1="104" y1="60" x2="128" y2="60" stroke="#2563eb" stroke-width="2.6" marker-end="url(#arrowBlueE)"/>
+          </g>
+
+          <!-- Callout badges Left -->
+          <rect x="18" y="46" width="84" height="28" rx="6" fill="#eff6ff" stroke="#93c5fd"/>
+          <text x="60" y="58" text-anchor="middle" font-size="8.8" font-weight="700" fill="#1d4ed8">クラスプ(バネ)</text>
+          <text x="60" y="69" text-anchor="middle" font-size="7.8" fill="#1e40af">奥歯にパチン固定</text>
+
+          <rect x="234" y="46" width="88" height="28" rx="6" fill="#fff1f2" stroke="#fda4af"/>
+          <text x="278" y="58" text-anchor="middle" font-size="8.8" font-weight="700" fill="#be123c">レジン床</text>
+          <text x="278" y="69" text-anchor="middle" font-size="7.8" fill="#9f1239">上あごにフィット</text>
+
+          <rect x="28" y="172" width="284" height="32" rx="8" fill="#dbeafe" stroke="#60a5fa"/>
+          <text x="170" y="186" text-anchor="middle" font-size="9.8" font-weight="700" fill="#1e3a8a">← 中央の拡大ネジで左右へゆっくり拡大 →</text>
+          <text x="170" y="199" text-anchor="middle" font-size="8.5" fill="#1d4ed8">1回（1/4回転）＝ 約0.2mmずつ・痛みが少ないペース</text>
+
+          <!-- Right panel: 3-step screw turning -->
+          <rect x="340" y="10" width="290" height="205" rx="12" fill="#ffffff" stroke="#bfdbfe" stroke-width="1.5"/>
+          <text x="352" y="30" font-size="11.5" font-weight="700" fill="#1e3a8a">② ネジの回し方（おうちの方が行います）</text>
+
+          <!-- Step 1 -->
+          <rect x="352" y="42" width="266" height="44" rx="8" fill="#f8fafc" stroke="#cbd5e1"/>
+          <circle cx="372" cy="64" r="11" fill="#2563eb"/>
+          <text x="372" y="68" text-anchor="middle" font-size="11" font-weight="700" fill="#ffffff">1</text>
+          <text x="392" y="59" font-size="10" font-weight="700" fill="#0f172a">専用キーをネジの穴に差し込む</text>
+          <text x="392" y="74" font-size="8.6" fill="#475569">必ずお口から外した状態で、明るい場所で行います</text>
+
+          <!-- Step 2 -->
+          <rect x="352" y="94" width="266" height="48" rx="8" fill="#fffbeb" stroke="#fcd34d"/>
+          <circle cx="372" cy="118" r="11" fill="#d97706"/>
+          <text x="372" y="122" text-anchor="middle" font-size="11" font-weight="700" fill="#ffffff">2</text>
+          <text x="392" y="111" font-size="10" font-weight="700" fill="#92400e">矢印の方向に止まるまで1/4回転</text>
+          <text x="392" y="126" font-size="8.6" fill="#b45309">次の新しい穴が完全に見えるまで奥へ押し切ります</text>
+          <path d="M 594 106 L 594 130" stroke="#d97706" stroke-width="2.4" marker-end="url(#arrowAmberE)"/>
+
+          <!-- Step 3 -->
+          <rect x="352" y="150" width="266" height="52" rx="8" fill="#f0fdf4" stroke="#86efac"/>
+          <circle cx="372" cy="176" r="11" fill="#059669"/>
+          <text x="372" y="180" text-anchor="middle" font-size="11" font-weight="700" fill="#ffffff">3</text>
+          <text x="392" y="167" font-size="10" font-weight="700" fill="#065f46">後ろへまっすぐキーを引き抜く</text>
+          <text x="392" y="181" font-size="8.6" fill="#047857">※手前に戻しながら抜くとネジが戻ってしまうので注意！</text>
+          <text x="392" y="194" font-size="8.4" font-weight="700" fill="#0f766e">回した日はカレンダーに◯をつけて記録しましょう</text>
+        </svg>
+      `;
+    }
+
+    function buildAsoDiagramSVG() {
+      return `
+        <svg viewBox="0 0 640 215" class="w-full h-auto rounded-xl border border-sky-200 bg-gradient-to-br from-sky-50/60 to-white" role="img" aria-label="アソアライナーの特徴と3段階ステップアップの図解">
+          <defs>
+            <marker id="arrowSkyA" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#0284c7"/>
+            </marker>
+          </defs>
+
+          <!-- Left panel: Clear aligner illustration -->
+          <rect x="10" y="10" width="250" height="195" rx="12" fill="#ffffff" stroke="#bae6fd" stroke-width="1.5"/>
+          <text x="22" y="30" font-size="11.5" font-weight="700" fill="#0c4a6e">① 透明マウスピースの特徴</text>
+
+          <!-- Clear aligner arch -->
+          <g transform="translate(52, 46)">
+            <path d="M 16 90 C 14 34, 42 8, 78 8 C 114 8, 142 34, 140 90 C 138 102, 124 104, 118 92 C 114 50, 98 32, 78 32 C 58 32, 42 50, 38 92 C 32 104, 18 102, 16 90 Z" fill="#e0f2fe" fill-opacity="0.72" stroke="#0284c7" stroke-width="2.2"/>
+            <!-- Subtle shine lines -->
+            <path d="M 38 30 Q 60 16 88 18" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/>
+            <path d="M 32 54 Q 36 42 44 36" fill="none" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round"/>
+            <!-- Teeth silhouettes inside -->
+            <g stroke="#7dd3fc" stroke-width="1.2" fill="none">
+              <path d="M 60 14 L 62 32 M 78 10 L 78 32 M 96 14 L 94 32 M 44 26 L 52 42 M 112 26 L 104 42 M 32 48 L 44 56 M 124 48 L 112 56"/>
+            </g>
+          </g>
+
+          <rect x="24" y="154" width="222" height="40" rx="8" fill="#f0f9ff" stroke="#7dd3fc"/>
+          <text x="135" y="170" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0369a1">透明で学校でも目立ちにくい</text>
+          <text x="135" y="185" text-anchor="middle" font-size="8.4" fill="#075985">食事・歯みがきで外せてお口も清潔！</text>
+
+          <!-- Right panel: 3-stage thickness progression -->
+          <rect x="270" y="10" width="360" height="195" rx="12" fill="#ffffff" stroke="#bae6fd" stroke-width="1.5"/>
+          <text x="282" y="30" font-size="11.5" font-weight="700" fill="#0c4a6e">② ソフト → ミディアム → ハード の3段階で移動</text>
+
+          <!-- Stage 1: Soft -->
+          <rect x="284" y="48" width="98" height="104" rx="10" fill="#f0fdfa" stroke="#5eead4" stroke-width="1.8"/>
+          <rect x="296" y="56" width="74" height="18" rx="9" fill="#0d9488"/>
+          <text x="333" y="68.5" text-anchor="middle" font-size="9.5" font-weight="700" fill="#ffffff">ソフト</text>
+          <text x="333" y="90" text-anchor="middle" font-size="11" font-weight="700" fill="#0f766e">0.5 mm</text>
+          <text x="333" y="104" text-anchor="middle" font-size="8.6" font-weight="700" fill="#115e59">やわらかめ</text>
+          <text x="333" y="122" text-anchor="middle" font-size="8.5" fill="#334155">目安：約1週間</text>
+          <text x="333" y="138" text-anchor="middle" font-size="8" fill="#475569">痛みを抑えて開始</text>
+
+          <line x1="385" y1="100" x2="401" y2="100" stroke="#0284c7" stroke-width="2.2" marker-end="url(#arrowSkyA)"/>
+
+          <!-- Stage 2: Medium -->
+          <rect x="404" y="48" width="98" height="104" rx="10" fill="#f0f9ff" stroke="#38bdf8" stroke-width="1.8"/>
+          <rect x="416" y="56" width="74" height="18" rx="9" fill="#0284c7"/>
+          <text x="453" y="68.5" text-anchor="middle" font-size="9.5" font-weight="700" fill="#ffffff">ミディアム</text>
+          <text x="453" y="90" text-anchor="middle" font-size="11" font-weight="700" fill="#0369a1">0.6 mm</text>
+          <text x="453" y="104" text-anchor="middle" font-size="8.6" font-weight="700" fill="#075985">ふつう</text>
+          <text x="453" y="122" text-anchor="middle" font-size="8.5" fill="#334155">目安：約1週間</text>
+          <text x="453" y="138" text-anchor="middle" font-size="8" fill="#475569">しっかり歯を移動</text>
+
+          <line x1="505" y1="100" x2="521" y2="100" stroke="#0284c7" stroke-width="2.2" marker-end="url(#arrowSkyA)"/>
+
+          <!-- Stage 3: Hard -->
+          <rect x="524" y="48" width="94" height="104" rx="10" fill="#eef2ff" stroke="#818cf8" stroke-width="1.8"/>
+          <rect x="534" y="56" width="74" height="18" rx="9" fill="#4f46e5"/>
+          <text x="571" y="68.5" text-anchor="middle" font-size="9.5" font-weight="700" fill="#ffffff">ハード</text>
+          <text x="571" y="90" text-anchor="middle" font-size="11" font-weight="700" fill="#3730a3">0.8 mm</text>
+          <text x="571" y="104" text-anchor="middle" font-size="8.6" font-weight="700" fill="#4338ca">かため</text>
+          <text x="571" y="122" text-anchor="middle" font-size="8.5" fill="#334155">約1〜2週間</text>
+          <text x="571" y="138" text-anchor="middle" font-size="8" fill="#475569">位置を安定させる</text>
+
+          <rect x="284" y="162" width="334" height="32" rx="8" fill="#eff6ff" stroke="#bfdbfe"/>
+          <text x="451" y="176" text-anchor="middle" font-size="9.2" font-weight="700" fill="#1e40af">3つの硬さを順番に交換 → 次のステップの型取りへ進みます</text>
+          <text x="451" y="189" text-anchor="middle" font-size="8.2" fill="#3b82f6">※装着時間は「食事・歯みがき以外ずっと（1日17〜20時間以上）」が目安です</text>
+        </svg>
+      `;
+    }
+
+    function buildParentCareSection(applianceType) {
+      const showW = Boolean(state.parentOptions?.showWashing);
+      const showM = Boolean(state.parentOptions?.showManagement);
+      if (!showW && !showM) return '';
+
+      const washSpecific = {
+        preortho: 'やわらかいポリウレタン素材のため、歯ブラシで強くこすりすぎたり引っ張ったりしないよう優しく洗ってください。',
+        expander: '中央の拡大ネジの溝や金属のバネ（クラスプ）の周囲に汚れが溜まりやすいため、やわらかい歯ブラシで優しくなで洗いしてください。',
+        hybrid: '拡大床のネジ・バネ周り、プレオルソの溝ともに、やわらかい歯ブラシで優しく水洗いしてください（強くこすりすぎない）。',
+        aso: '透明なマウスピースの内側（歯が当たる面）に唾液や汚れが残りやすいため、外すたびに水でやさしく洗い流してください。'
+      }[applianceType] || '外したら毎回、水またはぬるま湯とやわらかい歯ブラシで優しく洗ってください。';
+
+      const manageSpecific = {
+        preortho: '来院時は必ずプレオルソを専用ケースに入れてご持参ください（お口へのフィット確認・サイズチェックを行います）。',
+        expander: 'ネジ回し用キーは紛失しやすいため、専用ケースと一緒に保管してください。来院時は装置とキーを必ずご持参ください。',
+        hybrid: '拡大床とプレオルソを間違えないよう専用ケースで保管し、来院時は使用中の装置とネジ回しキーを必ずご持参ください。',
+        aso: '1つ前の段階のマウスピースは、万が一の紛失・破損時の後戻り防止に使うため捨てずに保管し、来院時もご持参ください。'
+      }[applianceType] || '来院時は必ず専用ケースに入れてご持参ください。';
+
+      const colCls = (showW && showM) ? 'grid-cols-1 sm:grid-cols-2' : 'grid-cols-1';
+
+      return `
+        <div class="print-card bg-white rounded-2xl border border-teal-200 shadow-sm p-3.5 space-y-2">
+          <h3 class="text-xs sm:text-sm font-bold text-teal-900">
+            ${showW && showM ? '🫧 装置の洗浄方法 ＆ 📦 管理・保管方法' : showW ? '🫧 装置の洗浄方法（お手入れ）' : '📦 装置の管理・保管方法'}
+          </h3>
+          <div class="grid ${colCls} gap-2.5 text-xs">
+            ${showW ? `
+              <div class="bg-teal-50/60 border border-teal-200 rounded-xl p-2.5 space-y-1">
+                <div class="font-bold text-teal-900">🫧 毎日の洗浄方法</div>
+                <ul class="text-[11px] text-slate-700 list-disc list-inside space-y-0.5 leading-relaxed">
+                  <li>外したら毎回、<b>水またはぬるま湯</b>で洗い流します。</li>
+                  <li><b>熱湯・食洗機・漂白剤は変形するため絶対NG</b>です。</li>
+                  <li><b>研磨剤入りの歯磨き粉は使わず</b>、水とやわらかい歯ブラシで洗います。</li>
+                  <li>においやぬめりが気になるときは、週1〜2回<b>マウスピース・矯正装置専用洗浄剤</b>をお使いください。</li>
+                  <li>${washSpecific}</li>
+                </ul>
+              </div>
+            ` : ''}
+            ${showM ? `
+              <div class="bg-sky-50/60 border border-sky-200 rounded-xl p-2.5 space-y-1">
+                <div class="font-bold text-sky-900">📦 保管・管理のポイント</div>
+                <ul class="text-[11px] text-slate-700 list-disc list-inside space-y-0.5 leading-relaxed">
+                  <li>外したら必ず<b>専用の保管ケース</b>へ（<b>ティッシュに包むと誤って捨てる事故が非常に多い</b>です）。</li>
+                  <li>洗った後は水気を軽く切ってから保管し、ケースもときどき洗って清潔に保ちます。</li>
+                  <li>直射日光・夏の車内・暖房のそばなど<b>高温になる場所</b>は変形するため避けてください。</li>
+                  <li>犬・猫などのペットが噛んで壊すことがあるため、手の届かない場所に保管してください。</li>
+                  <li>${manageSpecific}</li>
+                </ul>
+              </div>
+            ` : ''}
+          </div>
+        </div>
+      `;
+    }
+
+    function buildPreOrthoParentBlock(isPhase0, isHybrid = false) {
+      const badgeText = isHybrid
+        ? '併用時の目安：上の併用スケジュールに従う（拡大期は日中1時間限定）'
+        : '装着目安：日中1時間 ＋ 就寝中ずっと';
+      return `
+        <div class="print-card bg-white rounded-2xl border-2 border-emerald-300 shadow-sm p-3.5 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="text-sm font-bold text-emerald-900">🟢 プレオルソの特徴と使い方ガイド</h3>
+            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-600 text-white">${badgeText}</span>
+          </div>
+
+          ${buildPreOrthoDiagramSVG()}
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+            <div class="bg-emerald-50/60 border border-emerald-200 rounded-xl p-2.5 space-y-1">
+              <div class="font-bold text-emerald-900">✨ 装置の特徴</div>
+              <ul class="text-[11px] text-slate-700 list-disc list-inside space-y-0.5 leading-relaxed">
+                <li>やわらかい素材で痛みが少なく、お子さまでも始めやすいマウスピースです。</li>
+                <li>歯を無理に押すのではなく、<b>舌・唇・頬の筋肉と鼻呼吸のバランス</b>を整えてきれいな歯並びを育てます。</li>
+                <li>学校へ着けていく必要はなく、ご自宅だけで取り組めます。</li>
+              </ul>
+            </div>
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5 space-y-1">
+              <div class="font-bold text-slate-800">⏰ 毎日の使い方（3ステップ）</div>
+              <ol class="text-[11px] text-slate-700 list-decimal list-inside space-y-0.5 leading-relaxed">
+                <li>上下の向きを確認し、お口にやさしくくわえます。</li>
+                <li>軽く噛んだ状態で<b>唇をそっと閉じ、お鼻で呼吸</b>します（日中1時間はテレビや宿題中でOK）。</li>
+                <li>${isHybrid ? '<b>拡大床と併用中は上のスケジュール</b>（拡大期は日中1時間限定／保定期から就寝時）で進めます。' : '慣れてきたら<b>夜寝る時にも装着</b>します（外す時は指でそっと外し、噛みちぎらない）。'}</li>
+              </ol>
+            </div>
+          </div>
+
+          ${isPhase0 ? `
+            <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-2.5 space-y-1.5 text-xs">
+              <div class="font-bold text-emerald-900">🌱 幼児期（3〜5歳）の無理のない慣らしステップ</div>
+              <div class="grid grid-cols-3 gap-2 text-[11px]">
+                <div class="bg-white p-2 rounded-lg border border-emerald-200"><b>1〜2週目</b><br>テレビを見ながら日中5〜15分</div>
+                <div class="bg-white p-2 rounded-lg border border-emerald-200"><b>3〜4週目</b><br>日中合計30〜60分を目標に</div>
+                <div class="bg-white p-2 rounded-lg border border-emerald-200"><b>1ヶ月目〜</b><br>慣れてから就寝時装着へ</div>
+              </div>
+            </div>
+          ` : (!isHybrid ? `
+            <div class="bg-white border border-slate-200 rounded-xl p-2.5 space-y-1.5">
+              <div class="text-[11px] font-bold text-slate-700">⏰ 1日の装着イメージ（学校は外す・おうちで日中1時間＋就寝中）</div>
+              <div class="w-full h-5 rounded-lg overflow-hidden flex border border-slate-300 text-[10px] font-bold">
+                <div class="bg-slate-200 text-slate-700 flex items-center justify-center" style="width:45%">学校・食事（外す）</div>
+                <div class="bg-emerald-500 text-white flex items-center justify-center" style="width:17%">日中1時間</div>
+                <div class="bg-emerald-700 text-white flex items-center justify-center border-l border-emerald-400" style="width:38%">就寝中ずっと装着</div>
+              </div>
+            </div>
+          ` : '')}
+
+          <div class="bg-amber-50 border border-amber-300 rounded-xl p-2.5 space-y-1 text-xs">
+            <div class="font-bold text-amber-900">💡 うまく装着できなかった・外れてしまった場合</div>
+            <ul class="text-[11px] text-amber-950 list-disc list-inside space-y-0.5 leading-relaxed">
+              <li><b>寝ている間に外れてしまっても絶対に叱らないでください：</b>はじめは口が開いて外れるのが自然です。「少しでも着けられたね！」と褒めて続けることが一番の近道です。</li>
+              <li><b>嫌がる・えづく（嘔吐反射）日：</b>無理に夜着けず、好きな動画やテレビを見ながら<b>日中5〜10分の練習</b>からやり直して大丈夫です。</li>
+              <li><b>鼻詰まり・風邪・発熱の日：</b>苦しいときは無理をせずお休みしてください（鼻詰まりが続く場合は耳鼻科のご相談もおすすめです）。</li>
+              <li><b>歯ぐきに当たって痛い・切れてしまった場合：</b>ご自宅で切らずに、そのままクリニックへお持ちください（調整できます）。</li>
+            </ul>
+          </div>
+        </div>
+      `;
+    }
+
+    function buildExpanderParentBlock(isHybrid = false) {
+      return `
+        <div class="print-card bg-white rounded-2xl border-2 border-blue-300 shadow-sm p-3.5 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="text-sm font-bold text-blue-900">🔵 拡大床（かくだいしょう）の特徴と使い方ガイド</h3>
+            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-blue-600 text-white">装着目安：1日 12〜14時間以上</span>
+          </div>
+
+          ${buildExpanderDiagramSVG()}
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+            <div class="bg-blue-50/60 border border-blue-200 rounded-xl p-2.5 space-y-1">
+              <div class="font-bold text-blue-900">✨ 装置の特徴</div>
+              <ul class="text-[11px] text-slate-700 list-disc list-inside space-y-0.5 leading-relaxed">
+                <li>成長期の今だからこそできる、<b>永久歯が並ぶためのあごの土台をゆっくり広げる</b>取り外し式装置です。</li>
+                <li>中央のネジを1/4回転（約0.2mm）ずつ回すため、痛みが少なく安全に広げられます。</li>
+                <li>学校・食事・歯みがきのときは外せるため、学校生活に支障が出にくいのが特徴です。</li>
+              </ul>
+            </div>
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5 space-y-1">
+              <div class="font-bold text-slate-800">⏰ 毎日の使い方・着脱のコツ</div>
+              <ol class="text-[11px] text-slate-700 list-decimal list-inside space-y-0.5 leading-relaxed">
+                <li><b>帰宅後〜翌朝まで合計12〜14時間以上</b>しっかり装着します（就寝中だけでは不足します）。</li>
+                <li>入れる時は<b>指で奥歯をパチンと押して装着</b>（噛んで押し込むと変形の原因になります）。</li>
+                <li>外す時は奥歯のバネに指をかけてまっすぐ下ろし、必ず専用ケースへ入れます。</li>
+              </ol>
+            </div>
+          </div>
+
+          ${!isHybrid ? `
+            <div class="bg-white border border-slate-200 rounded-xl p-2.5 space-y-1.5">
+              <div class="text-[11px] font-bold text-slate-700">⏰ 1日の装着スケジュール目安（1日12〜14時間以上を確保）</div>
+              <div class="w-full h-5 rounded-lg overflow-hidden flex border border-slate-300 text-[10px] font-bold">
+                <div class="bg-slate-200 text-slate-700 flex items-center justify-center" style="width:36%">学校・食事・歯みがき（外す）</div>
+                <div class="bg-blue-500 text-white flex items-center justify-center" style="width:26%">帰宅後〜夕食後：装着</div>
+                <div class="bg-blue-700 text-white flex items-center justify-center border-l border-blue-400" style="width:38%">就寝中：装着（計12〜14h+）</div>
+              </div>
+            </div>
+          ` : ''}
+
+          <div class="bg-amber-50 border border-amber-300 rounded-xl p-2.5 space-y-1 text-xs">
+            <div class="font-bold text-amber-900">💡 装着できなかった・合わなくなった場合（大切なお約束）</div>
+            <ul class="text-[11px] text-amber-950 list-disc list-inside space-y-0.5 leading-relaxed">
+              <li><b>1〜2日つけ忘れた場合：</b>少しキツく感じても奥まで浮きなく入れば、そのまま装着時間をしっかり確保してください。その週の<b>ネジ回しは1回お休み</b>して様子を見ます。</li>
+              <li><b>3日以上つけられなかった・装置が浮いて入らない場合：</b>歯が少し戻っています。<b>絶対に無理やり押し込んだり、次のネジを回したりせず</b>、早めにクリニックへご連絡ください（ネジを戻して再調整できます）。</li>
+              <li><b>「話しにくい・ツバがたまる」初週：</b>使い始めの3〜5日ほどは違和感がありますが、毎日着け続けると1週間ほどで自然に慣れます。</li>
+              <li><b>強い痛み・口内炎・バネの変形や破損がある場合：</b>無理に使わず、外してクリニックへご連絡ください。</li>
+            </ul>
+          </div>
+        </div>
+      `;
+    }
+
+    function buildAsoParentBlock() {
+      return `
+        <div class="print-card bg-white rounded-2xl border-2 border-sky-300 shadow-sm p-3.5 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="text-sm font-bold text-sky-900">💎 アソアライナー（透明マウスピース）の特徴と使い方ガイド</h3>
+            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-sky-600 text-white">装着目安：1日 17〜20時間以上</span>
+          </div>
+
+          ${buildAsoDiagramSVG()}
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+            <div class="bg-sky-50/60 border border-sky-200 rounded-xl p-2.5 space-y-1">
+              <div class="font-bold text-sky-900">✨ 装置の特徴</div>
+              <ul class="text-[11px] text-slate-700 list-disc list-inside space-y-0.5 leading-relaxed">
+                <li>透明で薄いマウスピースのため、<b>学校でもほとんど目立ちません</b>。</li>
+                <li><b>ソフト→ミディアム→ハード</b>の3段階で少しずつ動かすため、ワイヤーより痛みが少ないのが特徴です。</li>
+                <li>食事や歯みがきのときに自分で外せるため、普段通りしっかり歯みがきできます。</li>
+              </ul>
+            </div>
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5 space-y-1">
+              <div class="font-bold text-slate-800">⏰ 毎日の使い方・飲食ルール</div>
+              <ol class="text-[11px] text-slate-700 list-decimal list-inside space-y-0.5 leading-relaxed">
+                <li><b>食事と歯みがき以外の時間（学校・就寝中も）ずっと装着</b>します（1日17〜20時間以上）。</li>
+                <li>お水は着けたままでOK。<b>食事・ジュース・お茶・スポーツドリンクの際は必ず外し</b>、食後は歯みがきしてから戻します。</li>
+                <li>入れる時は指でしっかり奥まで押し込み、外す時は奥歯の内側からゆっくり外します。</li>
+              </ol>
+            </div>
+          </div>
+
+          <div class="bg-white border border-slate-200 rounded-xl p-2.5 space-y-1.5">
+            <div class="text-[11px] font-bold text-slate-700">⏰ 1日の装着イメージ（食事・歯みがき以外はずっと装着：17〜20時間以上）</div>
+            <div class="w-full h-5 rounded-lg overflow-hidden flex border border-slate-300 text-[10px] font-bold">
+              <div class="bg-slate-200 text-slate-700 flex items-center justify-center" style="width:14%">食事・歯磨</div>
+              <div class="bg-sky-500 text-white flex items-center justify-center" style="width:44%">日中・学校：ずっと装着</div>
+              <div class="bg-sky-700 text-white flex items-center justify-center border-l border-sky-400" style="width:42%">就寝中：装着（計17〜20h+）</div>
+            </div>
+          </div>
+
+          <div class="bg-amber-50 border border-amber-300 rounded-xl p-2.5 space-y-1 text-xs">
+            <div class="font-bold text-amber-900">💡 装着できなかった・紛失してしまった場合</div>
+            <ul class="text-[11px] text-amber-950 list-disc list-inside space-y-0.5 leading-relaxed">
+              <li><b>数時間〜1日つけ忘れた場合：</b>気づいたらすぐに装着し、その段階の交換日を<b>1〜2日後ろに延長</b>してから次の硬さへ進んでください。</li>
+              <li><b>数日つけられずキツい・浮いてしまった場合：</b>無理に次の硬いマウスピースへ進まず、<b>1つ前の段階（例：ハード→ミディアム）に戻して装着</b>し、クリニックへご連絡ください。</li>
+              <li><b>紛失・割れてしまった場合：</b>1つ前のマウスピースがあればすぐ装着して後戻りを防ぎ、早めにクリニックへご連絡ください。</li>
+              <li><b>生え変わりでグラグラの歯がある・当たって痛い場合：</b>無理に押し込まずご連絡ください。</li>
+            </ul>
+          </div>
+        </div>
+      `;
+    }
+
+    function buildParentApplianceGuide(applianceType, res) {
+      if (applianceType === 'none') {
+        return `
+          <div class="print-card bg-white rounded-2xl border border-teal-200 shadow-sm p-3.5 space-y-2 text-xs">
+            <h3 class="text-xs sm:text-sm font-bold text-teal-900">🏠 ご自宅でできるお口のケア・見守りポイント</h3>
+            <ul class="text-[11px] text-slate-700 list-disc list-inside space-y-1 leading-relaxed">
+              <li><b>お鼻で呼吸・お口を閉じる意識：</b>テレビや勉強中にお口がポカンと開いていたら、優しく声かけをしてあげてください。</li>
+              <li><b>よく噛んで食べる：</b>姿勢よく足を床につけ、左右バランスよく噛むことであごの成長が促されます。</li>
+              <li><b>定期検診でのチェック：</b>永久歯の生え変わりは数ヶ月で大きく変化するため、次回予定日にまた確認しましょう。</li>
+            </ul>
+          </div>
+        `;
+      }
+
+      const isPhase0 = Boolean((res && res.preOrthoMode === 'phase0') || state.age < 6);
+      let html = '';
+
+      if (applianceType === 'preortho') {
+        html += buildPreOrthoParentBlock(isPhase0, false);
+      } else if (applianceType === 'expander') {
+        html += buildExpanderParentBlock(false);
+      } else if (applianceType === 'hybrid') {
+        html += buildExpanderParentBlock(true);
+        html += buildPreOrthoParentBlock(false, true);
+      } else if (applianceType === 'aso') {
+        html += buildAsoParentBlock();
+      }
+
+      html += buildParentCareSection(applianceType);
+      return html;
+    }
+
     function buildParentView(chartInfo, calc, res, st, trackInfo, cephInfo) {
       const u = calc.upper, l = calc.lower;
       const toothPct = u.macroU ? 85 : (u.sumU4 >= 31.5 ? 60 : 40);
@@ -3509,8 +4127,12 @@
 
       const spot3Src = getSpotSrc('spot3');
       const spot3Html = spot3Src
-        ? `<div class="char-spot w-[88px] h-[88px] rounded-2xl bg-white border-2 border-teal-200/80 shadow-sm flex items-center justify-center overflow-hidden flex-shrink-0 pointer-events-none"><img src="${spot3Src}" alt="シーラ＆リッスル応援" class="w-full h-full object-cover"></div>`
+        ? `<div class="char-spot w-[82px] h-[82px] rounded-2xl bg-white border-2 border-teal-200/80 shadow-sm flex items-center justify-center overflow-hidden flex-shrink-0 pointer-events-none"><img src="${spot3Src}" alt="シーラ＆リッスル応援" class="w-full h-full object-cover"></div>`
         : '';
+
+      const applianceType = resolveParentApplianceType(res);
+      const showExam = Boolean(state.parentOptions?.showExamSummary);
+      const showHybridBar = (applianceType === 'hybrid');
 
       return `
         <div class="print-card rounded-2xl border-2 ${st.bd} ${st.bg} p-4 shadow-sm space-y-2.5">
@@ -3522,14 +4144,16 @@
             </div>
           </div>
           <p class="text-xs sm:text-sm text-slate-700 leading-relaxed bg-white/95 p-3 rounded-xl border border-slate-200">${friendlyText}</p>
-          ${res.preOrthoMode === 'hybrid' ? buildHybridScheduleBlock(true) : ''}
+          ${showHybridBar ? buildHybridScheduleBlock(true) : ''}
         </div>
 
-        ${buildComparisonCard(trackInfo, true)}
+        ${buildParentApplianceGuide(applianceType, res)}
 
         ${buildHabitFindingsCard(true, res)}
 
-        ${state.age >= 6 ? `
+        ${showExam ? buildComparisonCard(trackInfo, true) : ''}
+
+        ${showExam && state.age >= 6 ? `
           <div class="print-card bg-white rounded-2xl border border-slate-200 shadow-sm p-4 space-y-3">
             <h3 class="text-xs sm:text-sm font-bold text-slate-800">✨ 現在の歯ならびの特徴（お口のバランス）</h3>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
@@ -3576,16 +4200,7 @@
               </div>
             ` : ''}
           </div>
-        ` : `
-          <div class="print-card bg-white rounded-2xl border border-emerald-200 p-4 text-xs space-y-2">
-            <h3 class="font-bold text-emerald-900">🌱 幼児期（3〜5歳）の無理のない慣らしステップ</h3>
-            <div class="grid grid-cols-3 gap-2">
-              <div class="bg-emerald-50 p-2 rounded-xl border border-emerald-200"><b>1〜2週目</b><br>テレビを見ながら日中5〜15分</div>
-              <div class="bg-emerald-50 p-2 rounded-xl border border-emerald-200"><b>3〜4週目</b><br>日中合計30〜60分を目標に</div>
-              <div class="bg-emerald-50 p-2 rounded-xl border border-emerald-200"><b>1ヶ月目〜</b><br>慣れてから就寝時装着へ</div>
-            </div>
-          </div>
-        `}
+        ` : ''}
       `;
     }
 
@@ -3629,7 +4244,9 @@
         : '';
 
       let mainCard = '';
+      let progressOutcome = 'expander';
       if (retreats.length > 0) {
+        progressOutcome = 'none';
         mainCard = `
           <div class="print-card relative overflow-hidden rounded-2xl border-2 border-red-300 bg-red-50 p-4 text-red-900">
             <div class="text-xs font-bold mb-1">拡大途中チェック判定</div>
@@ -3639,25 +4256,33 @@
           </div>
         `;
       } else if (todos.length === 0) {
+        progressOutcome = 'aso';
         mainCard = `
           <div class="print-card relative overflow-hidden rounded-2xl border-2 border-emerald-300 bg-emerald-50 p-4 text-emerald-900">
             <div class="text-xs font-bold mb-1">拡大途中チェック判定</div>
             <h2 class="text-lg font-bold mb-1 ${spot2Src ? 'pr-16' : ''}">${isParent ? '土台作りが完了しました！マウスピース矯正（アソアライナー）へ進めます' : '✅ アソアライナー移行 GO'}</h2>
-            ${chartInfo.asoExchangeRisk ? `<p class="text-xs font-bold bg-amber-100 text-amber-900 p-2 rounded-lg mt-2 ${spot2Src ? 'pr-16' : ''}">⚠ 歯式上C/D/Eが交換中のため、再印象リスクに注意して進めてください。</p>` : ''}
+            ${!isParent && chartInfo.asoExchangeRisk ? `<p class="text-xs font-bold bg-amber-100 text-amber-900 p-2 rounded-lg mt-2 ${spot2Src ? 'pr-16' : ''}">⚠ 歯式上C/D/Eが交換中のため、再印象リスクに注意して進めてください。</p>` : ''}
             ${spot2Html}
           </div>
         `;
       } else {
+        progressOutcome = 'expander';
         mainCard = `
           <div class="print-card relative overflow-hidden rounded-2xl border-2 border-amber-300 bg-amber-50 p-4 text-amber-900">
             <div class="text-xs font-bold mb-1">拡大途中チェック判定</div>
             <h2 class="text-lg font-bold mb-2 ${spot2Src ? 'pr-16' : ''}">${isParent ? 'もう少し土台を安定させてからマウスピースへ進みましょう' : '⏳ 拡大または保定を継続（未達成条件あり）'}</h2>
-            <ul class="text-xs space-y-1 ${spot2Src ? 'pr-16' : ''}">${todos.map(t => `<li class="bg-white/85 px-2.5 py-1.5 rounded-lg border border-amber-200">☐ ${t}</li>`).join('')}</ul>
+            ${!isParent ? `<ul class="text-xs space-y-1 ${spot2Src ? 'pr-16' : ''}">${todos.map(t => `<li class="bg-white/85 px-2.5 py-1.5 rounded-lg border border-amber-200">☐ ${t}</li>`).join('')}</ul>` : ''}
             ${spot2Html}
           </div>
         `;
       }
-      container.innerHTML = mainCard + buildComparisonCard(trackInfo, isParent);
+      if (isParent) {
+        const appType = resolveParentApplianceType(null, progressOutcome);
+        const showExam = Boolean(state.parentOptions?.showExamSummary);
+        container.innerHTML = mainCard + buildParentApplianceGuide(appType, null) + (showExam ? buildComparisonCard(trackInfo, true) : '');
+      } else {
+        container.innerHTML = mainCard + buildComparisonCard(trackInfo, false);
+      }
     }
 
     // =========================================================================
@@ -4168,6 +4793,7 @@
       state.lArch = 'standard';
       state.tjMode = 'standard';
       state.habitFeatures = {};
+      if (state.parentOptions) state.parentOptions.applianceOverride = 'auto';
       Object.keys(state.flags).forEach(k => state.flags[k] = (k === 'p0Coop' || k === 'p0ParentSupport'));
 
       document.getElementById('editing-badge').classList.add('hidden');
@@ -4394,6 +5020,7 @@
       state.lArch = 'standard';
       state.tjMode = 'standard';
       state.habitFeatures = {};
+      if (state.parentOptions) state.parentOptions.applianceOverride = 'auto';
       Object.keys(state.flags).forEach(k => state.flags[k] = (k === 'p0Coop' || k === 'p0ParentSupport'));
 
       document.getElementById('editing-badge').classList.add('hidden');
