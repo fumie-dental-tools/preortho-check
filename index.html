@@ -290,7 +290,7 @@
   <main id="main-grid" class="flex-1 max-w-[1660px] w-full mx-auto p-3 sm:p-4 grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
 
     <!-- ==================== LEFT PANE: INPUT CARDS ==================== -->
-    <section id="left-pane" class="no-print min-w-0 w-full lg:col-span-6 xl:col-span-5 space-y-3.5">
+    <section id="left-pane" class="no-print lg:block min-w-0 w-full lg:col-span-6 xl:col-span-5 space-y-3.5">
 
       <!-- SECTION 1: Basic Info & Age (3.0 - 18.0 yr) -->
       <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 space-y-3">
@@ -1067,7 +1067,10 @@
       <div id="parent-options-bar" class="no-print hidden bg-sky-50 border border-sky-200 rounded-2xl p-3 shadow-sm space-y-2.5">
         <div class="flex flex-wrap items-center justify-between gap-1.5">
           <div class="text-xs font-bold text-sky-900">🖨️ 保護者お渡しシート設定（印刷には表示されません）</div>
-          <span class="text-[10px] font-bold text-sky-700 bg-white px-2 py-0.5 rounded-full border border-sky-200">A4印刷対応</span>
+          <div class="flex items-center gap-1.5">
+            <button type="button" onclick="switchViewMode('clinic')" class="lg:hidden px-2.5 py-1 bg-white hover:bg-slate-100 text-teal-800 border border-teal-300 rounded-lg text-[11px] font-bold shadow-sm">← 入力・カルテへ戻る</button>
+            <span class="text-[10px] font-bold text-sky-700 bg-white px-2 py-0.5 rounded-full border border-sky-200">A4印刷対応</span>
+          </div>
         </div>
         <div class="space-y-1">
           <div class="text-[10px] font-bold text-slate-600">表示する装置ガイド</div>
@@ -1122,6 +1125,13 @@
 
     </section>
   </main>
+
+  <!-- Mobile Quick Switch Bar (iPhone / Small Screen only) -->
+  <div id="mobile-quick-bar" class="no-print lg:hidden fixed bottom-3 left-1/2 -translate-x-1/2 z-30 flex items-center gap-1.5 bg-slate-900/90 backdrop-blur text-white px-2.5 py-1.5 rounded-full shadow-xl border border-slate-700 text-[11px] font-bold">
+    <button type="button" id="mq-to-result" onclick="document.getElementById('right-pane')?.scrollIntoView({behavior:'smooth', block:'start'})" class="px-2.5 py-1 rounded-full bg-teal-600 hover:bg-teal-500 transition whitespace-nowrap">📊 判定結果へ</button>
+    <button type="button" id="mq-to-parent" onclick="switchViewMode('parent')" class="px-2.5 py-1 rounded-full bg-sky-600 hover:bg-sky-500 transition whitespace-nowrap">👥 保護者お渡し用</button>
+    <button type="button" id="mq-to-clinic" onclick="switchViewMode('clinic')" class="hidden px-3 py-1 rounded-full bg-teal-600 hover:bg-teal-500 transition whitespace-nowrap">← 入力・カルテへ戻る</button>
+  </div>
 
   <!-- ==================== CEPHALOMETRIC IMAGE PLOTTER MODAL ==================== -->
   <div id="ceph-modal-overlay" onclick="closeCephModal()" class="no-print fixed inset-0 bg-slate-950/75 z-50 hidden flex items-center justify-center p-1.5 sm:p-4">
@@ -7023,11 +7033,27 @@
 
     function switchViewMode(v) {
       state.viewMode = v;
+      const isParent = v === 'parent';
       document.getElementById('view-clinic').className = v === 'clinic' ? 'px-2.5 py-1 rounded-lg text-xs font-bold bg-teal-700 text-white shadow-sm' : 'px-2.5 py-1 rounded-lg text-xs font-bold text-slate-600';
-      document.getElementById('view-parent').className = v === 'parent' ? 'px-2.5 py-1 rounded-lg text-xs font-bold bg-sky-700 text-white shadow-sm' : 'px-2.5 py-1 rounded-lg text-xs font-bold text-slate-600';
-      document.getElementById('memo-label').textContent = v === 'parent' ? '📝 先生からのメモ' : '📝 チェアサイドメモ・申し送り';
-      document.getElementById('roadmap-heading').textContent = v === 'parent' ? '🌱 将来の見通し（年齢ロードマップ）' : '🗓️ 年齢別ロードマップ（3〜18歳）';
+      document.getElementById('view-parent').className = isParent ? 'px-2.5 py-1 rounded-lg text-xs font-bold bg-sky-700 text-white shadow-sm' : 'px-2.5 py-1 rounded-lg text-xs font-bold text-slate-600';
+      document.getElementById('memo-label').textContent = isParent ? '📝 先生からのメモ' : '📝 チェアサイドメモ・申し送り';
+      document.getElementById('roadmap-heading').textContent = isParent ? '🌱 将来の見通し（年齢ロードマップ）' : '🗓️ 年齢別ロードマップ（3〜18歳）';
+
+      // On mobile (<1024px), hide input pane when Parent Handout is active so it opens immediately at the top
+      const leftPane = document.getElementById('left-pane');
+      if (leftPane) {
+        leftPane.classList.toggle('hidden', isParent);
+        leftPane.classList.add('lg:block');
+      }
+      document.getElementById('mq-to-result')?.classList.toggle('hidden', isParent);
+      document.getElementById('mq-to-parent')?.classList.toggle('hidden', isParent);
+      document.getElementById('mq-to-clinic')?.classList.toggle('hidden', !isParent);
+
       updateAll();
+
+      if (window.innerWidth < 1024) {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
     }
 
     function setPhase0Bite(v) { state.phase0Bite = v; updateAll(); }
