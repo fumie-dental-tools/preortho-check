@@ -1,4 +1,4 @@
-const CACHE_NAME = 'preortho-fumie-v5';
+const CACHE_NAME = 'preortho-fumie-v6';
 const ASSETS = [
   './',
   './index.html',
