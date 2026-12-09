@@ -232,6 +232,7 @@
           <option value="">✨ デモ症例読込...</option>
           <option value="timeline1042">📈 経時デモ患者投入（No.1042：初診→3M→6Mの3回記録）</option>
           <option value="demoCeph">📐 セファロ精密判定デモ（9歳4ヶ月・前歯唇側傾斜過大→抜歯アップグレード）</option>
+          <option value="demoOrtho">🦴 骨格性牽引＋固定式併用デモ（7歳6ヶ月・骨格Ⅲ級 ANB-2.2°→前方牽引マスク＋固定式RPE）</option>
           <option value="demo1">症例① 4歳6ヶ月・乳歯反対咬合（0期プレオルソ）</option>
           <option value="demo2">症例② 8歳3ヶ月・上顎狭窄＋口呼吸（ハイブリッド併用）</option>
           <option value="demo3">症例③ 10歳5ヶ月・巨大歯＋重度叢生＋C早期脱落</option>
@@ -548,12 +549,49 @@
           </div>
 
           <div class="pt-1 border-t border-slate-100">
-            <p class="text-[11px] font-bold text-red-700 mb-1.5">抜歯・骨格レッドフラッグ（6〜13歳：1つ以上で拡大非推奨）</p>
+            <p class="text-[11px] font-bold text-red-700 mb-1.5">抜歯・骨格レッドフラッグ（6〜13歳：1つ以上で可撤式拡大床は非推奨）</p>
             <div class="flex flex-wrap gap-1.5">
               <button type="button" id="btn-rfProtrusion" onclick="toggleFlag('rfProtrusion')" class="chip-btn px-2.5 py-1.5 text-xs font-bold rounded-xl border border-slate-300 bg-white text-slate-700">口元の突出感（Eライン超え）</button>
               <button type="button" id="btn-rfHighAngle" onclick="toggleFlag('rfHighAngle')" class="chip-btn px-2.5 py-1.5 text-xs font-bold rounded-xl border border-slate-300 bg-white text-slate-700">ハイアングル（面長・骨格開咬）</button>
               <button type="button" id="btn-rfClass3" onclick="toggleFlag('rfClass3')" class="chip-btn px-2.5 py-1.5 text-xs font-bold rounded-xl border border-slate-300 bg-white text-slate-700">重度の骨格性下顎前突</button>
               <button type="button" id="btn-rfThinBone" onclick="toggleFlag('rfThinBone')" class="chip-btn px-2.5 py-1.5 text-xs font-bold rounded-xl border border-slate-300 bg-white text-slate-700">下顎前歯部の歯肉・皮質骨が薄い</button>
+            </div>
+          </div>
+
+          <!-- Orthopedic Extraoral Traction + Fixed Intraoral Appliance Panel -->
+          <div class="pt-2.5 border-t border-indigo-100 space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-1">
+              <p class="text-[11px] font-bold text-indigo-900">🦴 骨格性 顎外牽引（フェイスボウ・フェイスマスク・チンキャップ）＆ 固定式装置併用</p>
+              <span id="ortho-auto-pill" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">自動判定中</span>
+            </div>
+            <div class="bg-indigo-50/50 border border-indigo-200 rounded-xl p-2.5 space-y-2 text-xs">
+              <div>
+                <span class="block text-[10px] font-bold text-slate-600 mb-1">① 顎外牽引・顎整形装置（セファロ・骨格所見から自動提案／手動指定も可）</span>
+                <div class="flex flex-wrap gap-1">
+                  <button type="button" id="otrac-auto" onclick="setOrthoTraction('auto')" class="chip-btn px-2 py-1 text-[11px] font-bold rounded-lg border border-slate-300 bg-white text-slate-700">自動（骨格連動）</button>
+                  <button type="button" id="otrac-facebow" onclick="setOrthoTraction('facebow')" class="chip-btn px-2 py-1 text-[11px] font-bold rounded-lg border border-slate-300 bg-white text-slate-700">フェイスボウ(ヘッドギア)</button>
+                  <button type="button" id="otrac-facemask" onclick="setOrthoTraction('facemask')" class="chip-btn px-2 py-1 text-[11px] font-bold rounded-lg border border-slate-300 bg-white text-slate-700">上顎前方牽引マスク</button>
+                  <button type="button" id="otrac-chincap" onclick="setOrthoTraction('chincap')" class="chip-btn px-2 py-1 text-[11px] font-bold rounded-lg border border-slate-300 bg-white text-slate-700">チンキャップ</button>
+                  <button type="button" id="otrac-functional2" onclick="setOrthoTraction('functional2')" class="chip-btn px-2 py-1 text-[11px] font-bold rounded-lg border border-slate-300 bg-white text-slate-700">下顎前方誘導装置</button>
+                  <button type="button" id="otrac-none" onclick="setOrthoTraction('none')" class="chip-btn px-2 py-1 text-[11px] font-bold rounded-lg border border-slate-300 bg-white text-slate-700">使用しない</button>
+                </div>
+              </div>
+              <div>
+                <span class="block text-[10px] font-bold text-slate-600 mb-1">② 併用する固定式口腔内装置（バンド合着・固定源）</span>
+                <div class="flex flex-wrap gap-1">
+                  <button type="button" id="ofix-auto" onclick="setOrthoFixed('auto')" class="chip-btn px-2 py-1 text-[11px] font-bold rounded-lg border border-slate-300 bg-white text-slate-700">自動（牽引・歯式連動）</button>
+                  <button type="button" id="ofix-rpe" onclick="setOrthoFixed('rpe')" class="chip-btn px-2 py-1 text-[11px] font-bold rounded-lg border border-slate-300 bg-white text-slate-700">急速拡大(RPE・フック付)</button>
+                  <button type="button" id="ofix-quadhelix" onclick="setOrthoFixed('quadhelix')" class="chip-btn px-2 py-1 text-[11px] font-bold rounded-lg border border-slate-300 bg-white text-slate-700">クワドヘリックス</button>
+                  <button type="button" id="ofix-lingual" onclick="setOrthoFixed('lingual')" class="chip-btn px-2 py-1 text-[11px] font-bold rounded-lg border border-slate-300 bg-white text-slate-700">固定式リンガルアーチ</button>
+                  <button type="button" id="ofix-tpa" onclick="setOrthoFixed('tpa')" class="chip-btn px-2 py-1 text-[11px] font-bold rounded-lg border border-slate-300 bg-white text-slate-700">6番バンド＋TPA</button>
+                  <button type="button" id="ofix-twoByFour" onclick="setOrthoFixed('twoByFour')" class="chip-btn px-2 py-1 text-[11px] font-bold rounded-lg border border-slate-300 bg-white text-slate-700">2×4部分固定ブラケット</button>
+                </div>
+              </div>
+              <div class="pt-1 border-t border-indigo-200/70 flex flex-wrap items-center justify-between gap-2">
+                <button type="button" id="btn-tmjSymptom" onclick="toggleOrthoTmj()" class="chip-btn px-2.5 py-1 text-[11px] font-bold rounded-lg border border-slate-300 bg-white text-slate-700">
+                  ⚠ 顎関節症状あり（開口時クリック音・疼痛 → チンキャップ禁忌）
+                </button>
+              </div>
             </div>
           </div>
         </div>
@@ -925,6 +963,7 @@
             <button type="button" id="pguide-expander" onclick="setParentGuide('expander')" class="chip-btn px-2 py-1 text-[11px] font-bold rounded-lg border border-slate-300 bg-white text-slate-700">拡大床</button>
             <button type="button" id="pguide-hybrid" onclick="setParentGuide('hybrid')" class="chip-btn px-2 py-1 text-[11px] font-bold rounded-lg border border-slate-300 bg-white text-slate-700">拡大床＋プレオルソ</button>
             <button type="button" id="pguide-aso" onclick="setParentGuide('aso')" class="chip-btn px-2 py-1 text-[11px] font-bold rounded-lg border border-slate-300 bg-white text-slate-700">アソアライナー</button>
+            <button type="button" id="pguide-traction" onclick="setParentGuide('traction')" class="chip-btn px-2 py-1 text-[11px] font-bold rounded-lg border border-slate-300 bg-white text-slate-700">骨格牽引＋固定式</button>
             <button type="button" id="pguide-none" onclick="setParentGuide('none')" class="chip-btn px-2 py-1 text-[11px] font-bold rounded-lg border border-slate-300 bg-white text-slate-700">装置ガイドなし</button>
           </div>
         </div>
@@ -1363,6 +1402,11 @@
       habitHelperTab: 'habMouth',
       habitHelperShowAll: false,
       interview: {},
+      orthoTraction: {
+        tractionMode: 'auto', // 'auto' | 'facebow' | 'facemask' | 'chincap' | 'functional2' | 'none'
+        fixedMode: 'auto',    // 'auto' | 'rpe' | 'quadhelix' | 'lingual' | 'tpa' | 'twoByFour'
+        tmjSymptom: false
+      },
       parentOptions: {
         applianceOverride: 'auto', // 'auto' | 'preortho' | 'expander' | 'hybrid' | 'aso' | 'none'
         showWashing: true,
@@ -3718,6 +3762,290 @@
     }
 
     // =========================================================================
+    // ORTHOPEDIC EXTRAORAL TRACTION & FIXED APPLIANCE COMBINATION ENGINE
+    // (フェイスボウ・ヘッドギア / 上顎前方牽引マスク / チンキャップ / 下顎前方誘導 ＋ 固定式装置併用)
+    // =========================================================================
+    function setOrthoTraction(mode) {
+      if (!state.orthoTraction) state.orthoTraction = { tractionMode: 'auto', fixedMode: 'auto', tmjSymptom: false };
+      state.orthoTraction.tractionMode = mode;
+      updateAll();
+    }
+
+    function setOrthoFixed(mode) {
+      if (!state.orthoTraction) state.orthoTraction = { tractionMode: 'auto', fixedMode: 'auto', tmjSymptom: false };
+      state.orthoTraction.fixedMode = mode;
+      updateAll();
+    }
+
+    function toggleOrthoTmj() {
+      if (!state.orthoTraction) state.orthoTraction = { tractionMode: 'auto', fixedMode: 'auto', tmjSymptom: false };
+      state.orthoTraction.tmjSymptom = !state.orthoTraction.tmjSymptom;
+      updateAll();
+    }
+
+    function evaluateOrthopedicPlan(chartInfo, calc, cephInfo) {
+      const age = state.age;
+      const f = state.flags;
+      const iv = state.interview || {};
+      const ot = state.orthoTraction || { tractionMode: 'auto', fixedMode: 'auto', tmjSymptom: false };
+      const cf = cephInfo && cephInfo.active ? cephInfo.flags : {};
+
+      const u = state.chart.upper;
+      const u6Perm = (u[1] === 'perm' && u[12] === 'perm');
+      const uEHealthy = (u[2] === 'deciduous' && u[11] === 'deciduous');
+      const anchorToothText = u6Perm
+        ? '左右上顎6番（第一大臼歯）バンド合着可'
+        : uEHealthy
+          ? '6番未完のため左右E（第二乳臼歯）バンド合着、または6番完全萌出後にバンド合着'
+          : '維持歯（6番/E）の萌出完了・安定を確認後にバンド合着';
+
+      const hasHighAngle = cephInfo && cephInfo.active ? cf.highAngle : (f.rfHighAngle || iv.famHighAngle);
+      const hasLowAngle  = cephInfo && cephInfo.active ? cf.lowAngle  : f.biteDeep;
+
+      const skel3Detected = (cephInfo && cephInfo.active)
+        ? (cf.skelClass3 || (cephInfo.sna !== null && cephInfo.sna < 78.5 && f.biteAntCross) || (cephInfo.snb !== null && cephInfo.snb > 81.5 && (cephInfo.anb === null || cephInfo.anb <= 1.0)))
+        : (f.rfClass3 || (f.biteAntCross && (iv.famClass3 || (age < 6 && state.phase0Shift === 'no'))));
+
+      const skel2Detected = (cephInfo && cephInfo.active)
+        ? (cf.skelClass2 || (cephInfo.sna !== null && cephInfo.sna > 84.5 && f.biteOverjet))
+        : (f.biteOverjet && (iv.famClass2 || f.rfProtrusion));
+
+      // Determine Traction Type
+      let tractionKey = 'none';
+      let isManual = ot.tractionMode !== 'auto';
+      const warnings = [];
+      const reasons = [];
+
+      if (ot.tractionMode !== 'auto') {
+        tractionKey = ot.tractionMode;
+        if (tractionKey !== 'none') reasons.push('術者による顎外牽引・顎整形装置の手動指定');
+      } else {
+        // Automatic orthopedic indication in growth period
+        if (skel3Detected && age >= 4.5 && age <= 11.5) {
+          const mandExcessOnly = cephInfo && cephInfo.active &&
+            cephInfo.sna !== null && cephInfo.sna >= 79.5 &&
+            cephInfo.snb !== null && cephInfo.snb > 81.5 &&
+            !calc.upper.narrowU && !hasHighAngle && !ot.tmjSymptom;
+
+          if (mandExcessOnly) {
+            tractionKey = 'chincap';
+            reasons.push(`骨格性Ⅲ級・下顎過成長主体（SNA ${cephInfo.sna.toFixed(1)}°標準 / SNB ${cephInfo.snb.toFixed(1)}°過大）`);
+          } else {
+            tractionKey = 'facemask';
+            if (cephInfo && cephInfo.active && cf.skelClass3) {
+              reasons.push(`成長期の骨格性Ⅲ級（セファロ ANB ${cephInfo.anb.toFixed(1)}°${cephInfo.sna !== null && cephInfo.sna < 78.5 ? `・上顎劣成長 SNA ${cephInfo.sna.toFixed(1)}°` : ''}）`);
+            } else {
+              reasons.push('成長期の骨格性下顎前突（反対咬合＋骨格遺伝/機能性偏位なし）');
+            }
+          }
+        } else if (skel3Detected && age > 11.5) {
+          warnings.push('11歳半〜12歳以降は上顎縫合の前方牽引効果が減弱するため、思春期下顎成長終了を見極めて2期（抜歯カモフラージュまたは外科矯正）で確定診断します。');
+        } else if (skel2Detected && age >= 6.5 && age <= 12.5) {
+          const mandRetroMain = cephInfo && cephInfo.active &&
+            cephInfo.snb !== null && cephInfo.snb < 75.0 &&
+            (cephInfo.sna === null || cephInfo.sna <= 83.0) &&
+            !hasHighAngle;
+
+          if (mandRetroMain) {
+            tractionKey = 'functional2';
+            reasons.push(`成長期の骨格性Ⅱ級・下顎劣成長主体（SNB ${cephInfo.snb.toFixed(1)}° < 75.0°）`);
+          } else {
+            tractionKey = 'facebow';
+            if (cephInfo && cephInfo.active && cf.skelClass2) {
+              reasons.push(`成長期の骨格性Ⅱ級（セファロ ANB ${cephInfo.anb.toFixed(1)}°${cephInfo.sna !== null && cephInfo.sna > 84.5 ? `・上顎過成長 SNA ${cephInfo.sna.toFixed(1)}°` : ''}）`);
+            } else {
+              reasons.push('成長期の骨格性上顎前突傾向（上顎前方成長抑制・大臼歯遠心固定適応）');
+            }
+          }
+        }
+      }
+
+      // Safety Contraindication Guard: Chin Cap + TMJ Symptom
+      if (tractionKey === 'chincap' && ot.tmjSymptom) {
+        warnings.push('🚨 【禁忌警告】顎関節症状（クリック音・疼痛）があるためチンキャップは禁忌です！顎関節への後方荷重を避け「上顎前方牽引マスク＋固定式装置」へ切り替えてください。');
+        if (!isManual) {
+          tractionKey = 'facemask';
+        }
+      }
+
+      if (tractionKey === 'none') {
+        return { active: false, tractionKey: 'none', warnings, reasons, anchorToothText };
+      }
+
+      // Determine Paired Fixed Intraoral Appliance
+      let fixedKey = ot.fixedMode;
+      if (fixedKey === 'auto') {
+        if (tractionKey === 'facemask') {
+          fixedKey = (calc.upper.narrowU || f.bitePostCross || age >= 6.5) ? 'rpe' : 'lingual';
+        } else if (tractionKey === 'chincap') {
+          fixedKey = calc.upper.narrowU ? 'quadhelix' : 'lingual';
+        } else if (tractionKey === 'facebow') {
+          if (hasHighAngle) fixedKey = 'tpa';
+          else if (calc.upper.narrowU) fixedKey = 'quadhelix';
+          else if (chartInfo.all4IncisorsPerm && (f.biteOverjet || f.biteDeep)) fixedKey = 'twoByFour';
+          else fixedKey = 'tpa';
+        } else if (tractionKey === 'functional2') {
+          fixedKey = calc.upper.narrowU ? 'quadhelix' : 'tpa';
+        }
+      }
+
+      const FIXED_CATALOG = {
+        rpe: {
+          name: '牽引フック付き固定式急速拡大装置（RPE / ハイラックスタイプ）',
+          shortName: '固定式RPE（フック付）',
+          detail: `バンド合着式の強固な固定源（${anchorToothText}）。正中口蓋縫合および周囲上顎縫合を緩めて前方牽引効率を最大化し、ゴム牽引による装置の浮き・脱離を防ぎます。`
+        },
+        quadhelix: {
+          name: 'バンド合着式 クワドヘリックス（必要時・牽引フックろう着）',
+          shortName: '固定式クワドヘリックス',
+          detail: `コンプライアンスに左右されない持続的・生理的な固定式拡大装置（${anchorToothText}）。上顎狭窄・交叉咬合の骨格/歯槽改善と顎外牽引の固定源を兼ねます。`
+        },
+        lingual: {
+          name: '固定式リンガルアーチ（舌側弧線装置：補助弾線／牽引フック付）',
+          shortName: '固定式リンガルアーチ',
+          detail: `バンド合着式（${anchorToothText}）。前方牽引ゴムの維持フック付与や、主線＋補助弾線による前歯反対咬合の舌側からの被蓋改善・リーウェイ保隙を同時に行います。`
+        },
+        tpa: {
+          name: '上顎6番バンド（バッカルチューブ付）＋ 固定式TPA（トランスパラタルアーチ）',
+          shortName: '6番バンド＋固定式TPA',
+          detail: `${u6Perm ? '左右上顎6番にフェイスボウ挿入用チューブ付きバンドを合着' : '※上顎6番の完全萌出を待ってチューブ付きバンドを合着'}し、口蓋側をTPAで連結して大臼歯の捻転防止・垂直圧下コントロール・固定強化を行います。`
+        },
+        twoByFour: {
+          name: '上顎6番バンド（チューブ付）＋ 2×4（ツーバイフォー）部分固定式ブラケット',
+          shortName: '6番バンド＋2×4固定ブラケット',
+          detail: '左右6番バンド＋永久4前歯ブラケットの固定式セクショナルアーチ。フェイスボウ等の顎外牽引で大臼歯固定・骨格制御を行いつつ、前歯の歯軸傾斜・オーバージェットを精密に改善します。'
+        }
+      };
+
+      const fixedInfo = FIXED_CATALOG[fixedKey] || FIXED_CATALOG.rpe;
+
+      // Traction specifics (Pull vector, Force, Wear hours, Alternatives, Precautions)
+      let tractionName = '';
+      let shortTractionName = '';
+      let vectorProtocol = '';
+      let forceAndHours = '';
+      let clinicalNotes = [];
+
+      if (tractionKey === 'facemask') {
+        tractionName = '上顎前方牽引装置（フェイスマスク／プロトラクションマスク）';
+        shortTractionName = '上顎前方牽引マスク';
+        vectorProtocol = '咬合平面に対し前下方 20〜30°方向へエラスティック牽引（上顎骨の反時計回り回転・開咬化を防止するため犬歯〜第一乳臼歯部フックから前下方牽引）';
+        forceAndHours = '片側 300〜500g（導入初週は150〜200gから開始） ／ 就寝時＋在宅時 1日12〜14時間以上';
+        clinicalNotes.push('可撤式（取り外し式）の拡大床に牽引ゴムをかけると脱離するため、必ずバンドセメント合着式の固定式装置（RPE・クワドヘリックス・リンガルアーチ）を口腔内固定源として併用します。');
+        if (!ot.tmjSymptom && !hasHighAngle) {
+          clinicalNotes.push('被蓋改善後の夜間保定や下顎過成長抑制の補助として、チンキャップ（片側200〜250g・顎関節監視下）やムーシールド／プレオルソTypeⅢへのバトンタッチも検討可能です。');
+        }
+        clinicalNotes.push('思春期成長スパート期（身長急伸期）の下顎再成長リスクがあるため、1期改善後も14〜16歳頃まで経時セファロ追跡を行います。');
+      } else if (tractionKey === 'chincap') {
+        tractionName = 'チンキャップ（オトガイ帽装置：下顎成長方向コントロール）';
+        shortTractionName = 'チンキャップ';
+        vectorProtocol = 'オトガイ部から下顎頭（コンダイル）方向、または後上方へ牽引し、下顎の前方突出成長の抑制と後下方回転誘導を図る';
+        forceAndHours = '片側 200〜300g（過大な後方荷重は避ける） ／ 就寝時＋在宅時 1日12〜14時間';
+        clinicalNotes.push('口腔内には固定式リンガルアーチ（補助弾線での前歯被蓋改善）や固定式クワドヘリックスを併用すると、早期に前歯部のロック（機能性偏位成分）を解除できます。');
+        clinicalNotes.push('⚠ 【顎関節モニタリング必須】毎回の来院時に開口量・関節雑音（クリック）・顎関節痛の有無を確認し、症状出現時は直ちに使用を中止してください。');
+        clinicalNotes.push('上顎劣成長を伴う場合はチンキャップ単独より「上顎前方牽引マスク＋固定式RPE」の方が骨格改善効率・安定性に優れます。');
+      } else if (tractionKey === 'facebow') {
+        let pullType = 'コンビネーション／ストレートプル（後上方〜水平牽引）';
+        let pullReason = '標準アングルのため咬合平面を崩さず上顎前方成長抑制＋6番遠心移動';
+        if (hasHighAngle) {
+          pullType = 'ハイプル・ヘッドギア（High-pull：頭頂方向牽引）';
+          pullReason = 'ハイアングル傾向のため上顎6番の挺出を厳重に防ぎ、圧下＋遠心抑制で開咬・面長悪化を防止';
+        } else if (hasLowAngle) {
+          pullType = 'サービカルプル・ヘッドギア（Cervical-pull：頸部牽引）';
+          pullReason = 'ローアングル・過蓋咬合傾向のため上顎6番の遠心移動＋適度な挺出により咬合挙上を併用';
+        }
+        tractionName = `フェイスボウ・ヘッドギア（${pullType}）`;
+        shortTractionName = 'フェイスボウ・ヘッドギア';
+        vectorProtocol = `${pullType}（${pullReason}）。アウターボウの長さと角度を調整し、上顎6番の抵抗中心を通るベクトルに設定。`;
+        forceAndHours = '片側 250〜400g（矯正的歯移動250g〜顎整形力400g） ／ 就寝時＋在宅時 1日12〜14時間以上';
+        if (!u6Perm) {
+          warnings.push('⏳ 現在、上顎6番が未完全萌出のため、左右6番の歯冠が十分萌出してからバンド（バッカルチューブ）を合着してフェイスボウを開始してください。');
+        }
+        clinicalNotes.push('安全対策として必ずセーフティリリース（安全離脱モジュール付きストラップ）を使用し、「ゴム／ストラップを先に外してからインナーボウを抜く」着脱指導を徹底します。');
+      } else if (tractionKey === 'functional2') {
+        tractionName = '機能的顎矯正装置・下顎前方誘導（バイオネーター／ツインブロック／固定式ハーブスト等）';
+        shortTractionName = '下顎前方誘導装置';
+        vectorProtocol = '構成咬合位にて下顎を前方へ誘導し、思春期成長期の下顎骨前方成長促進と上顎前突の改善を図る（必要時ハイプル・フェイスボウ併用）';
+        forceAndHours = '就寝時＋在宅時 1日12〜14時間以上（ツインブロック／固定式ハーブストは日中〜常時装着タイプも選択可）';
+        clinicalNotes.push('上顎歯列弓が狭窄していると下顎が前方へ誘導できない（機能的ロック）ため、固定式クワドヘリックスや拡大機構で上顎幅径をコーディネートしながら進めます。');
+      }
+
+      return {
+        active: true,
+        isManual,
+        tractionKey,
+        tractionName,
+        shortTractionName,
+        fixedKey,
+        fixedName: fixedInfo.name,
+        shortFixedName: fixedInfo.shortName,
+        fixedDetail: fixedInfo.detail,
+        vectorProtocol,
+        forceAndHours,
+        anchorToothText,
+        reasons,
+        warnings,
+        clinicalNotes
+      };
+    }
+
+    function buildOrthopedicTractionCard(orthoPlan) {
+      if (!orthoPlan || (!orthoPlan.active && orthoPlan.warnings.length === 0)) return '';
+
+      if (!orthoPlan.active) {
+        return `
+          <div class="print-card bg-amber-50 rounded-2xl border border-amber-300 p-3.5 text-xs text-amber-950 space-y-1">
+            <div class="font-bold">🦴 骨格性牽引時期・方針メモ</div>
+            ${orthoPlan.warnings.map(w => `<p>${w}</p>`).join('')}
+          </div>
+        `;
+      }
+
+      return `
+        <div class="print-card bg-white rounded-2xl border-2 border-indigo-400 shadow-sm p-3.5 space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-1.5">
+            <h3 class="text-xs sm:text-sm font-bold text-indigo-950">🦴 骨格性 顎外牽引 ＆ 固定式装置 併用処方ガイド（1期顎整形）</h3>
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-700 text-white">${orthoPlan.isManual ? '手動指定プラン' : '骨格・セファロ自動連動'}</span>
+          </div>
+
+          ${orthoPlan.warnings.length ? `
+            <div class="space-y-1">
+              ${orthoPlan.warnings.map(w => `<div class="text-xs font-bold bg-red-50 text-red-900 p-2.5 rounded-xl border border-red-300">${w}</div>`).join('')}
+            </div>
+          ` : ''}
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+            <div class="bg-indigo-50/80 p-2.5 rounded-xl border border-indigo-200 space-y-1">
+              <span class="text-[10px] font-bold text-indigo-700 block">① 顎外牽引・顎整形装置</span>
+              <div class="font-bold text-indigo-950 text-xs sm:text-sm">${orthoPlan.tractionName}</div>
+              ${orthoPlan.reasons.length ? `<div class="text-[10px] text-indigo-800">根拠：${orthoPlan.reasons.join(' ／ ')}</div>` : ''}
+            </div>
+            <div class="bg-teal-50/80 p-2.5 rounded-xl border border-teal-200 space-y-1">
+              <span class="text-[10px] font-bold text-teal-700 block">② 併用する固定式口腔内装置（歯式連動）</span>
+              <div class="font-bold text-teal-950 text-xs sm:text-sm">${orthoPlan.fixedName}</div>
+              <div class="text-[10px] text-slate-700 leading-snug">${orthoPlan.fixedDetail}</div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+            <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-200">
+              <span class="text-[10px] font-bold text-slate-500 block">牽引ベクトル・設計ポイント</span>
+              <span class="text-[11px] text-slate-800 leading-snug">${orthoPlan.vectorProtocol}</span>
+            </div>
+            <div class="bg-amber-50/70 p-2.5 rounded-xl border border-amber-200">
+              <span class="text-[10px] font-bold text-amber-800 block">牽引力 ＆ 1日の装着時間目安</span>
+              <b class="text-[11px] text-amber-950 leading-snug">${orthoPlan.forceAndHours}</b>
+            </div>
+          </div>
+
+          <ul class="text-[11px] text-slate-700 list-disc list-inside space-y-0.5 bg-slate-50 p-2.5 rounded-xl border border-slate-200">
+            ${orthoPlan.clinicalNotes.map(n => `<li>${n}</li>`).join('')}
+          </ul>
+        </div>
+      `;
+    }
+
+    // =========================================================================
     // PRIORITY 0 - 5 CLINICAL JUDGMENT ENGINE (WITH CEPHALOMETRIC INTEGRATION)
     // =========================================================================
     function evaluateClinical(chartInfo, calc, cephInfo) {
@@ -3755,6 +4083,8 @@
         redFlags.push(`前歯唇側傾斜過大（${detail.join('・')}：これ以上の非抜歯拡大・前方移動は歯肉退縮・口ゴボ直結）`);
       }
 
+      const orthoPlan = evaluateOrthopedicPlan(chartInfo, calc, cephInfo);
+
       let res = {
         priority: 5,
         badgeColor: 'sky',
@@ -3768,8 +4098,21 @@
         showConsent: false,
         showOrthoHandover: false,
         showLeewayRescue: false,
+        orthoPlan,
         parentPattern: 'aso'
       };
+
+      // If clinician manually selected an extraoral orthopedic traction appliance, prioritize showing it in treatment policy
+      if (orthoPlan.active && orthoPlan.isManual && age < 6) {
+        res.priority = 0;
+        res.badgeColor = 'emerald';
+        res.title = `【骨格1期早期】${orthoPlan.shortTractionName} ＋ ${orthoPlan.shortFixedName} 併用`;
+        res.parentTitle = 'あごの成長バランスを整える「お口の中の固定装置＋おうち用の牽引ケア」';
+        res.reasons.push(...orthoPlan.reasons);
+        res.showOrthoHandover = true;
+        res.parentPattern = 'traction';
+        return res;
+      }
 
       // PRIORITY 0: Age 3 - 5.5 or Hellman IIA
       if (age < 6 || chartInfo.hellman === 'ⅡA') {
@@ -3818,15 +4161,25 @@
         res.showLeewayRescue = true;
       }
 
-      // PRIORITY 1: Extraction / Skeletal Red Flag
+      // PRIORITY 1: Extraction / Skeletal Red Flag (With Active 1st-Phase Orthopedic Traction + Fixed Appliance!)
       const p1LowerRescue = (lowerAld <= -6.0 && upperAld > -8.0 && redFlags.length === 0 && preserveLeeway && calc.lower.totalAldLPreserved >= -3.0);
-      if (upperAld <= -8.0 || lowerAld <= -6.0 || redFlags.length > 0) {
+      if (upperAld <= -8.0 || lowerAld <= -6.0 || redFlags.length > 0 || orthoPlan.active) {
         res.priority = 1;
-        res.badgeColor = 'red';
-        res.title = '2期抜歯ブラケットへ誘導（拡大非推奨）';
-        res.parentTitle = '永久歯が生え揃う時期に向けた「本格矯正」の準備・経過観察';
         res.showOrthoHandover = true;
-        res.parentPattern = 'extract';
+
+        if (orthoPlan.active) {
+          res.badgeColor = 'blue';
+          res.title = `【1期骨格矯正】${orthoPlan.shortTractionName} ＋ ${orthoPlan.shortFixedName} 併用 → 2期再評価`;
+          res.parentTitle = '成長期の今を活かしてあごのバランスを整える「固定式装置 ＋ おうち用牽引装置」';
+          res.parentPattern = 'traction';
+          res.reasons.push(...orthoPlan.reasons);
+          res.subAlerts.push('【可撤式拡大床との明確な区別】取り外し式の拡大床単独では骨格不調和の改善や牽引ゴムの維持ができないため、バンド合着式の固定式装置と顎外牽引装置を併用して1期骨格コントロールを行います（成長終了後に2期マルチブラケットで最終仕上げ・抜歯/非抜歯を再評価）。');
+        } else {
+          res.badgeColor = 'red';
+          res.title = '2期抜歯ブラケットへ誘導（可撤式拡大床は非推奨）';
+          res.parentTitle = '永久歯が生え揃う時期に向けた「本格矯正」の準備・経過観察';
+          res.parentPattern = 'extract';
+        }
 
         if (upperAld <= -8.0) res.reasons.push(`上顎スペース不足が重度（${upperAld.toFixed(1)}mm ≦ -8.0mm）`);
         if (lowerAld <= -6.0) res.reasons.push(`下顎スペース不足が重度（${lowerAld.toFixed(1)}mm ≦ -6.0mm）`);
@@ -4232,7 +4585,19 @@
       });
       renderHabitHelper();
       renderInterviewChecklist();
+      syncOrthoTractionUI();
       syncParentOptionsUI();
+    }
+
+    function syncOrthoTractionUI() {
+      const ot = state.orthoTraction || { tractionMode: 'auto', fixedMode: 'auto', tmjSymptom: false };
+      ['auto','facebow','facemask','chincap','functional2','none'].forEach(k => {
+        document.getElementById(`otrac-${k}`)?.classList.toggle('active-blue', ot.tractionMode === k);
+      });
+      ['auto','rpe','quadhelix','lingual','tpa','twoByFour'].forEach(k => {
+        document.getElementById(`ofix-${k}`)?.classList.toggle('active-primary', ot.fixedMode === k);
+      });
+      document.getElementById('btn-tmjSymptom')?.classList.toggle('active-danger', Boolean(ot.tmjSymptom));
     }
 
     function setParentGuide(val) {
@@ -4257,7 +4622,7 @@
       }
 
       if (!state.parentOptions) return;
-      ['auto','preortho','expander','hybrid','aso','none'].forEach(k => {
+      ['auto','preortho','expander','hybrid','aso','traction','none'].forEach(k => {
         document.getElementById(`pguide-${k}`)?.classList.toggle('active-blue', state.parentOptions.applianceOverride === k);
       });
       const wEl = document.getElementById('opt-parent-washing');
@@ -4477,9 +4842,12 @@
       };
 
       if (contraReasons.length > 0) {
+        if (res && res.orthoPlan && res.orthoPlan.active) {
+          contraReasons.unshift(`※可撤式拡大床ではなく「${res.orthoPlan.shortFixedName}＋${res.orthoPlan.shortTractionName}」で骨格対応`);
+        }
         expansion = {
           status: 'CONTRAINDICATED',
-          badge: '🔴 拡大してはいけない症例',
+          badge: '🔴 可撤式拡大床は非適応',
           cardCls: 'border-2 border-red-400 bg-red-50',
           pillCls: 'bg-red-600 text-white',
           textCls: 'text-red-900',
@@ -4781,6 +5149,17 @@
       };
       const st = stMap[res.badgeColor];
 
+      const pillEl = document.getElementById('ortho-auto-pill');
+      if (pillEl) {
+        if (res.orthoPlan && res.orthoPlan.active) {
+          pillEl.textContent = `推奨：${res.orthoPlan.shortTractionName} ＋ ${res.orthoPlan.shortFixedName}`;
+          pillEl.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-600 text-white';
+        } else {
+          pillEl.textContent = '現在：顎外牽引なし';
+          pillEl.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600';
+        }
+      }
+
       if (state.viewMode === 'parent') {
         container.innerHTML = buildParentView(chartInfo, calc, res, st, trackInfo, cephInfo);
         return;
@@ -4809,6 +5188,9 @@
           ${spot2Html}
         </div>
       `;
+
+      // Orthopedic Extraoral Traction & Fixed Intraoral Combination Prescription Card
+      html += buildOrthopedicTractionCard(res.orthoPlan);
 
       // Cephalometric Precision Analysis & Polygon Chart Card (Prominent placement when Ceph is active!)
       if (cephInfo && cephInfo.active) {
@@ -4967,6 +5349,7 @@
         return 'none';
       }
       if (!res) return 'none';
+      if (res.orthoPlan && res.orthoPlan.active) return 'traction';
       if (res.preOrthoMode === 'hybrid' || (res.showExpander && res.showPreOrtho)) return 'hybrid';
       if (res.showExpander) return 'expander';
       if (res.showPreOrtho) return 'preortho';
@@ -5231,14 +5614,16 @@
         preortho: 'やわらかいポリウレタン素材のため、歯ブラシで強くこすりすぎたり引っ張ったりしないよう優しく洗ってください。',
         expander: '中央の拡大ネジの溝や金属のバネ（クラスプ）の周囲に汚れが溜まりやすいため、やわらかい歯ブラシで優しくなで洗いしてください。',
         hybrid: '拡大床のネジ・バネ周り、プレオルソの溝ともに、やわらかい歯ブラシで優しく水洗いしてください（強くこすりすぎない）。',
-        aso: '透明なマウスピースの内側（歯が当たる面）に唾液や汚れが残りやすいため、外すたびに水でやさしく洗い流してください。'
+        aso: '透明なマウスピースの内側（歯が当たる面）に唾液や汚れが残りやすいため、外すたびに水でやさしく洗い流してください。',
+        traction: 'お口の中の固定式装置（奥歯の金属バンド・ワイヤー周り）は外せないため、毎食後に小さい山切りブラシ（ワンタフトブラシ）とフッ素洗口で丁寧に磨いてください。お口の外のパッド（額・あご当て）は汗を濡れタオル等で拭き取り清潔に保ちます。'
       }[applianceType] || '外したら毎回、水またはぬるま湯とやわらかい歯ブラシで優しく洗ってください。';
 
       const manageSpecific = {
         preortho: '来院時は必ずプレオルソを専用ケースに入れてご持参ください（お口へのフィット確認・サイズチェックを行います）。',
         expander: 'ネジ回し用キーは紛失しやすいため、専用ケースと一緒に保管してください。来院時は装置とキーを必ずご持参ください。',
         hybrid: '拡大床とプレオルソを間違えないよう専用ケースで保管し、来院時は使用中の装置とネジ回しキーを必ずご持参ください。',
-        aso: '1つ前の段階のマウスピースは、万が一の紛失・破損時の後戻り防止に使うため捨てずに保管し、来院時もご持参ください。'
+        aso: '1つ前の段階のマウスピースは、万が一の紛失・破損時の後戻り防止に使うため捨てずに保管し、来院時もご持参ください。',
+        traction: 'キャラメル・ハイチュウ・ガムなど粘着性の高いお菓子は、奥歯の固定式バンドが浮いたり外れる原因になるため控えてください。来院時はお口の外の牽引装置と予備ゴムも必ずご持参ください。'
       }[applianceType] || '来院時は必ず専用ケースに入れてご持参ください。';
 
       const colCls = (showW && showM) ? 'grid-cols-1 sm:grid-cols-2' : 'grid-cols-1';
@@ -5447,6 +5832,128 @@
       `;
     }
 
+    function buildTractionDiagramSVG(tractionKey = 'facemask') {
+      const modeTitle = {
+        facemask: '上顎前方牽引マスク（上のあごの前方成長をサポート）',
+        facebow: 'フェイスボウ・ヘッドギア（上のあご・奥歯のバランス調整）',
+        chincap: 'チンキャップ（下のあごの成長方向をやさしくサポート）',
+        functional2: '下顎前方誘導装置（下のあごの成長をサポート）'
+      }[tractionKey] || 'おうち用の牽引・成長誘導装置';
+
+      return `
+        <svg viewBox="0 0 640 220" class="w-full h-auto rounded-xl border border-indigo-200 bg-gradient-to-br from-indigo-50/60 to-white" role="img" aria-label="固定式装置と顎外牽引装置の併用図解">
+          <defs>
+            <marker id="arrowIndigoT" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#4f46e5"/>
+            </marker>
+          </defs>
+
+          <!-- Left Panel: Fixed Intraoral Anchor -->
+          <rect x="10" y="10" width="300" height="200" rx="12" fill="#ffffff" stroke="#c7d2fe" stroke-width="1.5"/>
+          <text x="22" y="30" font-size="11.5" font-weight="700" fill="#312e81">① お口の中の「固定式装置」（土台）</text>
+
+          <g transform="translate(78, 44)">
+            <path d="M 16 104 C 12 36, 42 8, 76 8 C 110 8, 140 36, 136 104" fill="none" stroke="#cbd5e1" stroke-width="15" stroke-linecap="round"/>
+            <!-- Molar Bands Left & Right -->
+            <rect x="8" y="72" width="22" height="20" rx="4" fill="#94a3b8" stroke="#334155" stroke-width="2"/>
+            <rect x="122" y="72" width="22" height="20" rx="4" fill="#94a3b8" stroke="#334155" stroke-width="2"/>
+            <!-- Palatal Fixed Framework / RPE / Lingual Arch -->
+            <path d="M 30 82 L 62 58 L 90 58 L 122 82" fill="none" stroke="#475569" stroke-width="3"/>
+            <rect x="64" y="48" width="24" height="20" rx="3" fill="#e2e8f0" stroke="#475569" stroke-width="1.8"/>
+            <!-- Anterior traction hooks / buccal tubes -->
+            <circle cx="24" cy="46" r="4.5" fill="#4f46e5"/>
+            <circle cx="128" cy="46" r="4.5" fill="#4f46e5"/>
+            <line x1="24" y1="50" x2="24" y2="72" stroke="#4f46e5" stroke-width="2"/>
+            <line x1="128" y1="50" x2="128" y2="72" stroke="#4f46e5" stroke-width="2"/>
+          </g>
+
+          <rect x="24" y="160" width="272" height="38" rx="8" fill="#eef2ff" stroke="#a5b4fc"/>
+          <text x="160" y="175" text-anchor="middle" font-size="9.5" font-weight="700" fill="#312e81">歯科用セメントで奥歯にしっかり固定</text>
+          <text x="160" y="189" text-anchor="middle" font-size="8.4" fill="#4338ca">外れない安心の土台になるため、学校でもそのまま過ごせます</text>
+
+          <!-- Right Panel: Extraoral Home Traction -->
+          <rect x="320" y="10" width="310" height="200" rx="12" fill="#ffffff" stroke="#c7d2fe" stroke-width="1.5"/>
+          <text x="332" y="30" font-size="11" font-weight="700" fill="#312e81">② おうちで使う「成長サポート牽引装置」</text>
+
+          <rect x="334" y="42" width="282" height="24" rx="6" fill="#e0e7ff" stroke="#818cf8"/>
+          <text x="475" y="58" text-anchor="middle" font-size="9.8" font-weight="700" fill="#3730a3">${modeTitle}</text>
+
+          <!-- Visual synergy diagram -->
+          <rect x="334" y="76" width="124" height="68" rx="10" fill="#f0fdfa" stroke="#5eead4" stroke-width="1.5"/>
+          <text x="396" y="96" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0f766e">お口の中の固定装置</text>
+          <text x="396" y="112" text-anchor="middle" font-size="8.4" fill="#115e59">24時間お口の中で</text>
+          <text x="396" y="125" text-anchor="middle" font-size="8.4" fill="#115e59">歯と土台を支える</text>
+
+          <line x1="462" y1="110" x2="488" y2="110" stroke="#4f46e5" stroke-width="2.5" marker-end="url(#arrowIndigoT)"/>
+
+          <rect x="492" y="76" width="124" height="68" rx="10" fill="#eef2ff" stroke="#818cf8" stroke-width="1.5"/>
+          <text x="554" y="96" text-anchor="middle" font-size="9.5" font-weight="700" fill="#3730a3">おうち＋就寝時に連結</text>
+          <text x="554" y="112" text-anchor="middle" font-size="8.4" fill="#4338ca">1日 12〜14時間目安</text>
+          <text x="554" y="125" text-anchor="middle" font-size="8.4" fill="#4338ca">成長期の骨格を誘導</text>
+
+          <rect x="334" y="156" width="282" height="42" rx="8" fill="#fef2f2" stroke="#fca5a5"/>
+          <text x="475" y="172" text-anchor="middle" font-size="9.3" font-weight="700" fill="#991b1b">⚠️ 安全のお約束：外す時は必ず「ゴム・ベルト」が先！</text>
+          <text x="475" y="186" text-anchor="middle" font-size="8.2" fill="#b91c1c">ゴムが付いたまま本体を引っ張ると跳ね返って危険です</text>
+        </svg>
+      `;
+    }
+
+    function buildTractionParentBlock(res) {
+      const op = res?.orthoPlan;
+      const tKey = op?.tractionKey || 'facemask';
+      const tracTitle = op?.shortTractionName || '顎外牽引装置（フェイスマスク／フェイスボウ／チンキャップ）';
+      const fixTitle = op?.shortFixedName || 'お口の中の固定式装置';
+
+      return `
+        <div class="print-card bg-white rounded-2xl border-2 border-indigo-300 shadow-sm p-3.5 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="text-sm font-bold text-indigo-950">🦴 ${tracTitle} ＋ ${fixTitle} の使い方ガイド</h3>
+            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-indigo-700 text-white">おうち装着目安：1日 12〜14時間以上</span>
+          </div>
+
+          ${buildTractionDiagramSVG(tKey)}
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+            <div class="bg-indigo-50/60 border border-indigo-200 rounded-xl p-2.5 space-y-1">
+              <div class="font-bold text-indigo-950">✨ なぜ2つの装置を組み合わせるの？</div>
+              <ul class="text-[11px] text-slate-700 list-disc list-inside space-y-0.5 leading-relaxed">
+                <li>成長期のお子さまの<b>上下のあごの骨格バランス</b>を整えるための、今この時期にしかできない大切なケアです。</li>
+                <li>取り外し式の装置ではゴムの力で外れてしまうため、<b>お口の中は外れない固定式装置</b>でしっかり支えます。</li>
+                <li>お口の外の装置は<b>学校へ持って行く必要はなく、ご自宅と寝る時だけ</b>使います。</li>
+              </ul>
+            </div>
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5 space-y-1">
+              <div class="font-bold text-slate-800">🛡️ 毎日の安全な着脱ルール（必ずお読みください）</div>
+              <ol class="text-[11px] text-slate-700 list-decimal list-inside space-y-0.5 leading-relaxed">
+                <li><b>帰宅後〜翌朝まで合計12〜14時間以上</b>を目標に装着します（矯正用ゴムは先生の指示どおりに交換）。</li>
+                <li>外すときは<b>必ず先に「ゴム」や「後ろのベルト（ストラップ）」を外してから</b>本体を外してください。</li>
+                <li>運動するときや、ご兄弟・お友達とじゃれ合って遊ぶときはケガ防止のため必ず外してください。</li>
+              </ol>
+            </div>
+          </div>
+
+          <div class="bg-white border border-slate-200 rounded-xl p-2.5 space-y-1.5">
+            <div class="text-[11px] font-bold text-slate-700">⏰ 1日の装着スケジュール目安（お口の中の固定装置はそのまま・牽引装置はご自宅のみ）</div>
+            <div class="w-full h-5 rounded-lg overflow-hidden flex border border-slate-300 text-[10px] font-bold">
+              <div class="bg-slate-200 text-slate-700 flex items-center justify-center" style="width:36%">学校・食事（外の装置は外す）</div>
+              <div class="bg-indigo-500 text-white flex items-center justify-center" style="width:26%">帰宅後〜：牽引装着</div>
+              <div class="bg-indigo-700 text-white flex items-center justify-center border-l border-indigo-400" style="width:38%">就寝中：牽引装着（計12〜14h+）</div>
+            </div>
+          </div>
+
+          <div class="bg-amber-50 border border-amber-300 rounded-xl p-2.5 space-y-1 text-xs">
+            <div class="font-bold text-amber-900">💡 装着できなかった日・装置が浮いたり痛む場合の対応</div>
+            <ul class="text-[11px] text-amber-950 list-disc list-inside space-y-0.5 leading-relaxed">
+              <li><b>奥歯の固定バンドが浮いた・グラグラする場合：</b>そのままゴムやフェイスボウで引っ張ると歯ぐきを痛めたりむし歯の原因になります。<b>外の装置は一旦お休みして</b>、早めにクリニックへご連絡ください（すぐ付け直せます）。</li>
+              <li><b>あごの関節（耳の前あたり）が痛い・カクカク音がする場合：</b>すぐに使用をお休みしてクリニックへお知らせください。</li>
+              <li><b>おでこやあごの皮膚が赤くなる・汗でかゆい場合：</b>パッドの下に清潔なガーゼやハンカチを1枚挟むと肌荒れを防げます。</li>
+              <li><b>体調不良・発熱・鼻詰まりがひどい夜：</b>無理せず外の牽引装置はお休みして大丈夫です。元気になってから再開しましょう。</li>
+            </ul>
+          </div>
+        </div>
+      `;
+    }
+
     function buildParentApplianceGuide(applianceType, res) {
       if (applianceType === 'none') {
         return `
@@ -5473,6 +5980,8 @@
         html += buildPreOrthoParentBlock(false, true);
       } else if (applianceType === 'aso') {
         html += buildAsoParentBlock();
+      } else if (applianceType === 'traction') {
+        html += buildTractionParentBlock(res);
       }
 
       html += buildParentCareSection(applianceType);
@@ -5586,6 +6095,7 @@
         hybrid: 'あごの幅を広げるケアと、お口周りの筋肉・呼吸のトレーニングの両方が大切です。拡大装置の装着時間（1日12〜14時間以上）をしっかり確保できるよう、下のスケジュールで無理なく進めていきましょう。',
         borderline: '歯の大きさとあごのスペースがぎりぎりの状態です。まずは歯を抜かずに済む可能性を探りますが、お口元や歯ぐきの安全を最優先し、途中で負担が出そうな場合は永久歯列期の本格矯正へ切り替える柔軟な方針で進めます。',
         extract: '歯の大きさや骨格バランスから、無理に広げると口元が出たり将来の後戻りにつながる可能性があります。今は無理な拡大を避け、永久歯が生え揃う時期に向けて矯正専門医と連携しながら最も美しい仕上がりを目指します。',
+        traction: '上下のあごの骨格バランスを整えるには、成長期の今がとても大切なタイミングです。お口の中にしっかり固定する土台の装置と、ご自宅・就寝時に使う成長サポート装置を組み合わせて、無理なくあごの成長を導いていきましょう。',
         aso: '歯並びの土台は良好です。生え変わりのタイミングを見極めながら、透明なマウスピース（アソアライナー）で負担を抑えてきれいに仕上げていきます。',
         observe: '現時点で急いで装置をつける必要はありません。定期検診で生え変わりとお口の成長を見守りながら、必要なタイミングが来たらご提案します。'
       };
@@ -6099,6 +6609,31 @@
         setAccordion('calc', true);
         setAccordion('ceph', true);
         document.getElementById('memo-input').value = '9歳4ヶ月・一見すると中等度叢生（ALD -4.5mm）だが、セファロ分析でU1-FH 121.5°・IMPA 101.0°と前歯唇側傾斜が強く、E-lineも突出。無理な非抜歯拡大は歯肉退縮・口ゴボを招くため2期抜歯ブラケットへ誘導。';
+      } else if (val === 'demoOrtho') {
+        document.getElementById('patientNo').value = 'D-ORTHO3';
+        document.getElementById('patientName').value = 'T.K. (骨格牽引デモ)';
+        state.age = 7.5;
+        document.getElementById('age-slider').value = 7.5;
+        applyAgePreset(7.5, false);
+        state.flags.biteAntCross = true;
+        state.flags.rfClass3 = true;
+        state.interview.famClass3 = true;
+        document.getElementById('interviewMemo').value = '父親に受け口あり。前歯の反対咬合と上あごの狭さが気になる。';
+        document.getElementById('uIcw').value = '26.5';
+        document.getElementById('lIcw').value = '24.5';
+        document.getElementById('cephEnabled').checked = true;
+        document.getElementById('cephSna').value = '77.0';
+        document.getElementById('cephSnb').value = '79.2';
+        document.getElementById('cephAnb').value = '-2.2';
+        document.getElementById('cephFma').value = '28.5';
+        document.getElementById('cephU1fh').value = '112.0';
+        document.getElementById('cephImpa').value = '88.0';
+        document.getElementById('cephEUp').value = '-1.0';
+        document.getElementById('cephELow').value = '2.0';
+        setAccordion('phase0', false);
+        setAccordion('calc', true);
+        setAccordion('ceph', true);
+        document.getElementById('memo-input').value = '7歳6ヶ月・上顎劣成長（SNA 77.0° / ANB -2.2°）を伴う骨格性Ⅲ級＋上顎狭窄。可撤式拡大床ではなく、6番バンド合着の牽引フック付き固定式RPE＋上顎前方牽引フェイスマスク（前下方20〜30°・片側350g・12〜14h）で1期骨格改善を開始。';
       } else if (val === 'demo1') {
         document.getElementById('patientNo').value = 'D-001';
         document.getElementById('patientName').value = 'H.T. (デモ)';
@@ -6167,6 +6702,7 @@
       state.tjMode = 'standard';
       state.habitFeatures = {};
       state.interview = {};
+      state.orthoTraction = { tractionMode: 'auto', fixedMode: 'auto', tmjSymptom: false };
       if (document.getElementById('interviewMemo')) document.getElementById('interviewMemo').value = '';
       if (state.parentOptions) state.parentOptions.applianceOverride = 'auto';
       Object.keys(state.flags).forEach(k => state.flags[k] = (k === 'p0Coop' || k === 'p0ParentSupport'));
@@ -6355,6 +6891,31 @@
         setAccordion('calc', true);
         setAccordion('ceph', true);
         document.getElementById('memo-input').value = '9歳4ヶ月・一見すると中等度叢生（ALD -4.5mm）だが、セファロ分析でU1-FH 121.5°・IMPA 101.0°と前歯唇側傾斜が強く、E-lineも突出。無理な非抜歯拡大は歯肉退縮・口ゴボを招くため2期抜歯ブラケットへ誘導。';
+      } else if (val === 'demoOrtho') {
+        document.getElementById('patientNo').value = 'D-ORTHO3';
+        document.getElementById('patientName').value = 'T.K. (骨格牽引デモ)';
+        state.age = 7.5;
+        document.getElementById('age-slider').value = 7.5;
+        applyAgePreset(7.5, false);
+        state.flags.biteAntCross = true;
+        state.flags.rfClass3 = true;
+        state.interview.famClass3 = true;
+        document.getElementById('interviewMemo').value = '父親に受け口あり。前歯の反対咬合と上あごの狭さが気になる。';
+        document.getElementById('uIcw').value = '26.5';
+        document.getElementById('lIcw').value = '24.5';
+        document.getElementById('cephEnabled').checked = true;
+        document.getElementById('cephSna').value = '77.0';
+        document.getElementById('cephSnb').value = '79.2';
+        document.getElementById('cephAnb').value = '-2.2';
+        document.getElementById('cephFma').value = '28.5';
+        document.getElementById('cephU1fh').value = '112.0';
+        document.getElementById('cephImpa').value = '88.0';
+        document.getElementById('cephEUp').value = '-1.0';
+        document.getElementById('cephELow').value = '2.0';
+        setAccordion('phase0', false);
+        setAccordion('calc', true);
+        setAccordion('ceph', true);
+        document.getElementById('memo-input').value = '7歳6ヶ月・上顎劣成長（SNA 77.0° / ANB -2.2°）を伴う骨格性Ⅲ級＋上顎狭窄。可撤式拡大床ではなく、6番バンド合着の牽引フック付き固定式RPE＋上顎前方牽引フェイスマスク（前下方20〜30°・片側350g・12〜14h）で1期骨格改善を開始。';
       } else if (val === 'demo1') {
         document.getElementById('patientNo').value = 'D-001';
         document.getElementById('patientName').value = 'H.T. (デモ)';
@@ -6422,6 +6983,7 @@
       state.tjMode = 'standard';
       state.habitFeatures = {};
       state.interview = {};
+      state.orthoTraction = { tractionMode: 'auto', fixedMode: 'auto', tmjSymptom: false };
       if (document.getElementById('interviewMemo')) document.getElementById('interviewMemo').value = '';
       if (state.parentOptions) state.parentOptions.applianceOverride = 'auto';
       Object.keys(state.flags).forEach(k => state.flags[k] = (k === 'p0Coop' || k === 'p0ParentSupport'));
@@ -6511,6 +7073,7 @@
           habitFeatures: { ...(state.habitFeatures || {}) },
           interview: { ...(state.interview || {}) },
           interviewMemo: document.getElementById('interviewMemo')?.value || '',
+          orthoTraction: { ...(state.orthoTraction || { tractionMode: 'auto', fixedMode: 'auto', tmjSymptom: false }) },
           u1R: document.getElementById('u1R').value, u1L: document.getElementById('u1L').value,
           u2R: document.getElementById('u2R').value, u2L: document.getElementById('u2L').value,
           uIcw: document.getElementById('uIcw').value,
@@ -6574,6 +7137,7 @@
       state.habitFeatures = { ...(s.habitFeatures || {}) };
       state.interview = { ...(s.interview || {}) };
       if (document.getElementById('interviewMemo')) document.getElementById('interviewMemo').value = s.interviewMemo || '';
+      state.orthoTraction = { tractionMode: 'auto', fixedMode: 'auto', tmjSymptom: false, ...(s.orthoTraction || {}) };
 
       document.getElementById('u1R').value = s.u1R; document.getElementById('u1L').value = s.u1L;
       document.getElementById('u2R').value = s.u2R; document.getElementById('u2L').value = s.u2L;
