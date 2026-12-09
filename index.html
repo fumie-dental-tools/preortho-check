@@ -11,7 +11,7 @@
   <meta name="theme-color" content="#0f766e">
   <link rel="apple-touch-icon" href="./apple-touch-icon.png">
   <link rel="manifest" href="./manifest.json">
-  <title>ふみえ歯科クリニック｜小児矯正 総合適応判定・経時管理システム（3〜13歳・セファロ精密判定統合版）</title>
+  <title>ふみえ歯科クリニック｜小児・2期矯正 総合適応判定・経時管理システム（3〜18歳・セファロ精密判定統合版）</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -211,7 +211,7 @@
             <span class="inline-flex items-center justify-center w-5 h-5 rounded-md bg-teal-700 text-white font-bold text-xs shadow-sm">歯</span>
             <h1 class="text-sm sm:text-base font-bold text-slate-800 leading-tight">ふみえ歯科クリニック</h1>
           </div>
-          <p class="text-[11px] text-teal-700 font-bold">小児矯正 総合適応判定・経時管理システム（3〜13歳・セファロ精密判定統合版）</p>
+          <p class="text-[11px] text-teal-700 font-bold">小児・2期矯正 総合適応判定・経時管理システム（3〜18歳・セファロ＆ワイヤー/アソ鑑別統合版）</p>
         </div>
       </div>
 
@@ -233,6 +233,7 @@
           <option value="timeline1042">📈 経時デモ患者投入（No.1042：初診→3M→6Mの3回記録）</option>
           <option value="demoCeph">📐 セファロ精密判定デモ（9歳4ヶ月・前歯唇側傾斜過大→抜歯アップグレード）</option>
           <option value="demoOrtho">🦴 骨格性牽引＋固定式併用デモ（7歳6ヶ月・骨格Ⅲ級 ANB-2.2°→前方牽引マスク＋固定式RPE）</option>
+          <option value="demoPhase2">🔩 2期矯正・難症例ワイヤー誘導デモ（13歳0ヶ月・永久歯列ⅣA＋過蓋咬合/臼歯垂直制御＋叢生→アソ不適・ブラケット誘導）</option>
           <option value="demo1">症例① 4歳6ヶ月・乳歯反対咬合（0期プレオルソ）</option>
           <option value="demo2">症例② 8歳3ヶ月・上顎狭窄＋口呼吸（ハイブリッド併用）</option>
           <option value="demo3">症例③ 10歳5ヶ月・巨大歯＋重度叢生＋C早期脱落</option>
@@ -287,12 +288,12 @@
     <!-- ==================== LEFT PANE: INPUT CARDS ==================== -->
     <section id="left-pane" class="no-print lg:col-span-6 xl:col-span-5 space-y-3.5">
 
-      <!-- SECTION 1: Basic Info & Age (3.0 - 13.5 yr) -->
+      <!-- SECTION 1: Basic Info & Age (3.0 - 18.0 yr) -->
       <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 space-y-3">
         <div class="flex items-center justify-between">
           <h2 class="text-sm font-bold text-slate-800 flex items-center gap-1.5">
             <span class="w-5 h-5 rounded-md bg-teal-100 text-teal-700 flex items-center justify-center text-xs">1</span>
-            基本情報・経時追跡・年齢（3〜13歳）
+            基本情報・経時追跡・年齢（3〜18歳）
           </h2>
           <div class="flex items-center gap-2">
             <span id="editing-badge" class="hidden text-[10px] font-bold bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full">記録読込中</span>
@@ -359,7 +360,7 @@
               <button type="button" onclick="stepAge(0.5)" class="stepper-btn bg-white border border-slate-300 text-slate-700">＋</button>
             </div>
           </div>
-          <input type="range" id="age-slider" min="3" max="13.5" step="0.5" value="8" oninput="onAgeChange(this.value)" class="w-full accent-teal-600 cursor-pointer">
+          <input type="range" id="age-slider" min="3" max="18" step="0.5" value="8" oninput="onAgeChange(this.value)" class="w-full accent-teal-600 cursor-pointer">
           <div class="flex flex-wrap items-center justify-between gap-2 pt-1 text-[11px]">
             <label class="flex items-center gap-1.5 font-bold text-slate-600 cursor-pointer">
               <input type="checkbox" id="autoResetChart" checked class="rounded text-teal-600">
@@ -403,10 +404,15 @@
             <span class="w-5 h-5 rounded-md bg-teal-600 text-white flex items-center justify-center text-xs">2</span>
             インタラクティブ歯式（タップで状態切替）
           </h2>
-          <label class="flex items-center gap-1.5 text-xs font-bold text-teal-700 cursor-pointer">
-            <input type="checkbox" id="chartSymmetry" checked class="rounded text-teal-600">
-            左右対称モード
-          </label>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" onclick="applyPermanentDentitionPreset()" class="px-2 py-0.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-300 rounded-lg text-[11px] font-bold transition" title="永久歯列（1〜7番）を一括入力して2期矯正判定を有効化します">
+              🦷 永久歯列(2期)セット
+            </button>
+            <label class="flex items-center gap-1.5 text-xs font-bold text-teal-700 cursor-pointer">
+              <input type="checkbox" id="chartSymmetry" checked class="rounded text-teal-600">
+              左右対称モード
+            </label>
+          </div>
         </div>
 
         <!-- Legend -->
@@ -489,6 +495,100 @@
           </div>
         </div>
 
+        <!-- SECTION 3B: Phase II (2期矯正) Multi-Bracket vs Aso Aligner Selection & Biomechanical Triage Panel -->
+        <div id="sec-phase2" class="bg-white rounded-2xl border-2 border-indigo-300 shadow-sm overflow-hidden">
+          <button type="button" onclick="toggleAccordion('phase2')" class="w-full px-4 py-3 bg-gradient-to-r from-indigo-50 via-sky-50 to-slate-50 hover:from-indigo-100/80 flex items-center justify-between text-left border-b border-indigo-200">
+            <span class="text-sm font-bold text-indigo-950 flex items-center gap-1.5">
+              <span class="w-5 h-5 rounded-md bg-indigo-700 text-white flex items-center justify-center text-xs">2期</span>
+              2期矯正（本格矯正）・ブラケット vs アソアライナー選択パネル
+            </span>
+            <div class="flex items-center gap-1.5">
+              <span id="phase2-status-pill" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white text-indigo-800 border border-indigo-300">歯式・年齢連動</span>
+              <span id="icon-phase2" class="text-indigo-700 text-xs font-bold">▶</span>
+            </div>
+          </button>
+
+          <div id="body-phase2" class="hidden p-4 space-y-3 text-xs">
+            <!-- Live Age + Dental Chart Readiness Banner -->
+            <div id="phase2-readiness-banner" class="rounded-xl p-2.5 border bg-indigo-50/70 border-indigo-200 text-indigo-950 space-y-1"></div>
+
+            <!-- 1. Phase II Mode Switch -->
+            <div>
+              <label class="block text-[11px] font-bold text-slate-700 mb-1">① 2期矯正（本格矯正）判定モード切替</label>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-1.5">
+                <button type="button" id="p2mode-auto" onclick="setPhase2Mode('auto')" class="chip-btn px-2.5 py-1.5 text-[11px] font-bold rounded-xl border border-slate-300 bg-white text-slate-700">自動（12歳〜／永久歯式でON）</button>
+                <button type="button" id="p2mode-force_on" onclick="setPhase2Mode('force_on')" class="chip-btn px-2.5 py-1.5 text-[11px] font-bold rounded-xl border border-slate-300 bg-white text-slate-700">🔩 2期矯正として判定（手動ON）</button>
+                <button type="button" id="p2mode-force_off" onclick="setPhase2Mode('force_off')" class="chip-btn px-2.5 py-1.5 text-[11px] font-bold rounded-xl border border-slate-300 bg-white text-slate-700">1期判定を優先（OFF）</button>
+              </div>
+            </div>
+
+            <!-- 2. Biomechanical Difficulty Checklist (Why Aso Aligner fails -> Force Wire-First) -->
+            <div class="bg-amber-50/70 border border-amber-300 rounded-xl p-2.5 space-y-2">
+              <div>
+                <div class="text-[11px] font-bold text-amber-950">② 難症例・アソアライナー苦手移動チェック（1つでも該当で「ワイヤーありき」へ誘導）</div>
+                <p class="text-[10px] text-slate-600 leading-snug mt-0.5">
+                  アソアライナーは<b>軽い叢生（3mm以内の単純傾斜移動）限定</b>であり、<b>臼歯の沈下（圧下）・挺出、歯根トルク・歯体移動は苦手</b>です。該当項目をタップしてください（セクション4〜6の過蓋咬合・開咬・ALD・セファロとも自動連動します）。
+                </p>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                <button type="button" id="btn-p2MolarVert" onclick="togglePhase2Flag('molarVert')" class="chip-btn px-2.5 py-2 text-[11px] font-bold rounded-xl border border-slate-300 bg-white text-slate-700 text-left">
+                  ↕️ 臼歯の沈下（圧下）・挺出コントロールが必要<br>
+                  <span class="text-[9px] font-normal text-slate-500">過蓋咬合の咬合挙上／開咬の臼歯圧下／低位歯・咬合平面傾斜</span>
+                </button>
+                <button type="button" id="btn-p2RotTorque" onclick="togglePhase2Flag('rotTorque')" class="chip-btn px-2.5 py-2 text-[11px] font-bold rounded-xl border border-slate-300 bg-white text-slate-700 text-left">
+                  🔄 強い捻転（20°〜）・八重歯・歯根トルクが必要<br>
+                  <span class="text-[9px] font-normal text-slate-500">犬歯・小臼歯の回転／高位犬歯牽引／前歯歯根の3次元角度制御</span>
+                </button>
+                <button type="button" id="btn-p2Class23Midline" onclick="togglePhase2Flag('class23Midline')" class="chip-btn px-2.5 py-2 text-[11px] font-bold rounded-xl border border-slate-300 bg-white text-slate-700 text-left">
+                  🔗 Ⅱ級・Ⅲ級臼歯関係（顎間ゴム必須）・正中ズレ<br>
+                  <span class="text-[9px] font-normal text-slate-500">上下顎間エラスティックでの前後咬合補正・緊密な咬頭嵌合確立</span>
+                </button>
+                <button type="button" id="btn-p2BodilySpace" onclick="togglePhase2Flag('bodilySpace')" class="chip-btn px-2.5 py-2 text-[11px] font-bold rounded-xl border border-slate-300 bg-white text-slate-700 text-left">
+                  ⇔ 抜歯空隙閉鎖・大きな歯体移動（歯根平行移動）<br>
+                  <span class="text-[9px] font-normal text-slate-500">小臼歯抜歯スペース閉鎖／大臼歯遠心移動／歯根平行性の確保</span>
+                </button>
+              </div>
+              <div class="pt-1 border-t border-amber-200/80 flex flex-wrap items-center justify-between gap-2">
+                <button type="button" id="btn-p2UseTads" onclick="togglePhase2Flag('useTads')" class="chip-btn px-2.5 py-1.5 text-[11px] font-bold rounded-xl border border-slate-300 bg-white text-slate-700">
+                  📌 歯科矯正用アンカースクリュー（TADs）併用を検討（絶対的固定源・臼歯圧下・遠心移動）
+                </button>
+              </div>
+            </div>
+
+            <!-- 3. Phase II Appliance Selection (Multi-Bracket vs Wire-First Hybrid vs Aso) -->
+            <div class="space-y-2">
+              <label class="block text-[11px] font-bold text-slate-700">③ 2期矯正 装置選択（難症例はマルチブラケット／ワイヤー先行を推奨）</label>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                <button type="button" id="p2app-auto" onclick="setPhase2Appliance('auto')" class="sm:col-span-2 chip-btn px-3 py-2 text-xs font-bold rounded-xl border border-slate-300 bg-white text-slate-700">
+                  🤖 自動鑑別（軽度叢生のみアソアライナー可 ／ 難症例・臼歯垂直・トルク課題はワイヤーありきへ誘導）
+                </button>
+                <button type="button" id="p2app-bracket_full" onclick="setPhase2Appliance('bracket_full')" class="chip-btn px-2.5 py-2 text-[11px] font-bold rounded-xl border border-slate-300 bg-white text-slate-700 text-left">
+                  🔩 フルマルチブラケット（非抜歯ワイヤー矯正）
+                </button>
+                <button type="button" id="p2app-bracket_extract" onclick="setPhase2Appliance('bracket_extract')" class="chip-btn px-2.5 py-2 text-[11px] font-bold rounded-xl border border-slate-300 bg-white text-slate-700 text-left">
+                  🔩 抜歯マルチブラケット（抜歯＋ワイヤー空間閉鎖）
+                </button>
+                <button type="button" id="p2app-wire_then_aso" onclick="setPhase2Appliance('wire_then_aso')" class="chip-btn px-2.5 py-2 text-[11px] font-bold rounded-xl border border-slate-300 bg-white text-slate-700 text-left">
+                  🔗 ワイヤー先行ハイブリッド（ブラケット後→最終微調整のみアソ）
+                </button>
+                <button type="button" id="p2app-aso_only" onclick="setPhase2Appliance('aso_only')" class="chip-btn px-2.5 py-2 text-[11px] font-bold rounded-xl border border-slate-300 bg-white text-slate-700 text-left">
+                  💎 アソアライナー単独（※軽度叢生のみ・難症例は警告表示）
+                </button>
+              </div>
+            </div>
+
+            <!-- 4. Bracket Specification Selector -->
+            <div>
+              <label class="block text-[11px] font-bold text-slate-600 mb-1">④ ブラケット仕様（ワイヤー矯正時のブラケット選択）</label>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-1.5">
+                <button type="button" id="p2brk-aesthetic" onclick="setPhase2BracketType('aesthetic')" class="chip-btn px-2 py-1.5 text-[11px] font-bold rounded-xl border border-slate-300 bg-white text-slate-700">✨ 審美セラミック/クリア</button>
+                <button type="button" id="p2brk-metal" onclick="setPhase2BracketType('metal')" class="chip-btn px-2 py-1.5 text-[11px] font-bold rounded-xl border border-slate-300 bg-white text-slate-700">⚙️ 標準メタルブラケット</button>
+                <button type="button" id="p2brk-selfligating" onclick="setPhase2BracketType('selfligating')" class="chip-btn px-2 py-1.5 text-[11px] font-bold rounded-xl border border-slate-300 bg-white text-slate-700">🚀 セルフライゲーション</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
         <!-- SECTION 4: Bite Type, Oral Habits & Red Flags -->
         <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 space-y-3">
           <h2 class="text-sm font-bold text-slate-800 flex items-center gap-1.5">
@@ -549,7 +649,7 @@
           </div>
 
           <div class="pt-1 border-t border-slate-100">
-            <p class="text-[11px] font-bold text-red-700 mb-1.5">抜歯・骨格レッドフラッグ（6〜13歳：1つ以上で可撤式拡大床は非推奨）</p>
+            <p class="text-[11px] font-bold text-red-700 mb-1.5">抜歯・骨格レッドフラッグ（6〜18歳：1つ以上で可撤式拡大床は非推奨）</p>
             <div class="flex flex-wrap gap-1.5">
               <button type="button" id="btn-rfProtrusion" onclick="toggleFlag('rfProtrusion')" class="chip-btn px-2.5 py-1.5 text-xs font-bold rounded-xl border border-slate-300 bg-white text-slate-700">口元の突出感（Eライン超え）</button>
               <button type="button" id="btn-rfHighAngle" onclick="toggleFlag('rfHighAngle')" class="chip-btn px-2.5 py-1.5 text-xs font-bold rounded-xl border border-slate-300 bg-white text-slate-700">ハイアングル（面長・骨格開咬）</button>
@@ -920,12 +1020,21 @@
         </div>
 
         <div class="bg-white rounded-2xl border border-teal-200 shadow-sm p-4 space-y-2">
-          <h2 class="text-sm font-bold text-teal-800">✓ アソアライナー移行 4条件チェック</h2>
+          <h2 class="text-sm font-bold text-teal-800">✓ アソアライナー移行 4条件チェック（※軽度叢生・単純傾斜移動のみ）</h2>
           <button type="button" id="btn-asoCond1" onclick="toggleFlag('asoCond1')" class="w-full text-left chip-btn px-3 py-2.5 text-xs font-bold rounded-xl border border-slate-300 bg-white text-slate-700">① 残存スペース不足が全体で2〜3mm以内に収まっている</button>
           <button type="button" id="btn-asoCond2" onclick="toggleFlag('asoCond2')" class="w-full text-left chip-btn px-3 py-2.5 text-xs font-bold rounded-xl border border-slate-300 bg-white text-slate-700">② 目標幅径より過拡大（＋1〜2mm）が完了している</button>
           <button type="button" id="btn-asoCond3" onclick="toggleFlag('asoCond3')" class="w-full text-left chip-btn px-3 py-2.5 text-xs font-bold rounded-xl border border-slate-300 bg-white text-slate-700">③ 拡大床をそのままリテーナーとして3〜6ヶ月保定完了した</button>
           <button type="button" id="btn-asoCond4" onclick="toggleFlag('asoCond4')" class="w-full text-left chip-btn px-3 py-2.5 text-xs font-bold rounded-xl border border-slate-300 bg-white text-slate-700">④ 維持源となる歯の歯冠長が十分にある</button>
           <div id="aso-chart-hint" class="text-[11px] font-bold px-2.5 py-1.5 rounded-lg bg-slate-50 border border-slate-200 text-slate-600"></div>
+        </div>
+
+        <div class="bg-white rounded-2xl border-2 border-indigo-200 shadow-sm p-4 space-y-2">
+          <h2 class="text-sm font-bold text-indigo-900">🔩 アソアライナー苦手移動チェック（1つでもONで2期ワイヤー・ブラケットへ誘導）</h2>
+          <p class="text-[11px] text-slate-600">上の4条件を満たしていても、以下の移動が必要な難症例はアソアライナー単独では咬合不全を起こすため<b>マルチブラケット（ワイヤーありき）</b>へ誘導します。</p>
+          <button type="button" id="btn-m2-molarVert" onclick="togglePhase2Flag('molarVert')" class="w-full text-left chip-btn px-3 py-2 text-xs font-bold rounded-xl border border-slate-300 bg-white text-slate-700">↕️ 臼歯の沈下（圧下）・挺出コントロールが必要（過蓋咬合・開咬・咬合高径制御）</button>
+          <button type="button" id="btn-m2-rotTorque" onclick="togglePhase2Flag('rotTorque')" class="w-full text-left chip-btn px-3 py-2 text-xs font-bold rounded-xl border border-slate-300 bg-white text-slate-700">🔄 強い捻転（20°〜）・八重歯（高位犬歯）・前歯の歯根トルクコントロールが必要</button>
+          <button type="button" id="btn-m2-class23" onclick="togglePhase2Flag('class23Midline')" class="w-full text-left chip-btn px-3 py-2 text-xs font-bold rounded-xl border border-slate-300 bg-white text-slate-700">🔗 Ⅱ級・Ⅲ級咬合補正（顎間ゴム必須）・交叉咬合・大きな正中ズレが残っている</button>
+          <button type="button" id="btn-m2-bodily" onclick="togglePhase2Flag('bodilySpace')" class="w-full text-left chip-btn px-3 py-2 text-xs font-bold rounded-xl border border-slate-300 bg-white text-slate-700">⇔ 3mm超の残存叢生・抜歯空隙閉鎖・歯根の平行移動（歯体移動）が必要</button>
         </div>
       </div>
 
@@ -963,6 +1072,7 @@
             <button type="button" id="pguide-expander" onclick="setParentGuide('expander')" class="chip-btn px-2 py-1 text-[11px] font-bold rounded-lg border border-slate-300 bg-white text-slate-700">拡大床</button>
             <button type="button" id="pguide-hybrid" onclick="setParentGuide('hybrid')" class="chip-btn px-2 py-1 text-[11px] font-bold rounded-lg border border-slate-300 bg-white text-slate-700">拡大床＋プレオルソ</button>
             <button type="button" id="pguide-aso" onclick="setParentGuide('aso')" class="chip-btn px-2 py-1 text-[11px] font-bold rounded-lg border border-slate-300 bg-white text-slate-700">アソアライナー</button>
+            <button type="button" id="pguide-bracket" onclick="setParentGuide('bracket')" class="chip-btn px-2 py-1 text-[11px] font-bold rounded-lg border border-slate-300 bg-white text-slate-700">ワイヤー(ブラケット)</button>
             <button type="button" id="pguide-traction" onclick="setParentGuide('traction')" class="chip-btn px-2 py-1 text-[11px] font-bold rounded-lg border border-slate-300 bg-white text-slate-700">骨格牽引＋固定式</button>
             <button type="button" id="pguide-none" onclick="setParentGuide('none')" class="chip-btn px-2 py-1 text-[11px] font-bold rounded-lg border border-slate-300 bg-white text-slate-700">装置ガイドなし</button>
           </div>
@@ -995,7 +1105,7 @@
 
       <!-- Age Roadmap Bar (5 Stages) -->
       <div id="roadmap-card" class="print-card bg-white rounded-2xl border border-slate-200 shadow-sm p-3.5 space-y-2">
-        <h3 id="roadmap-heading" class="text-xs sm:text-sm font-bold text-slate-800">🗓️ 年齢別ロードマップ（3〜13歳）</h3>
+        <h3 id="roadmap-heading" class="text-xs sm:text-sm font-bold text-slate-800">🗓️ 年齢別ロードマップ（3〜18歳）</h3>
         <div id="roadmap-grid" class="grid grid-cols-2 sm:grid-cols-5 gap-2"></div>
       </div>
 
@@ -1407,8 +1517,18 @@
         fixedMode: 'auto',    // 'auto' | 'rpe' | 'quadhelix' | 'lingual' | 'tpa' | 'twoByFour'
         tmjSymptom: false
       },
+      phase2: {
+        enabledMode: 'auto',     // 'auto' | 'force_on' | 'force_off'
+        applianceChoice: 'auto', // 'auto' | 'bracket_full' | 'bracket_extract' | 'wire_then_aso' | 'aso_only'
+        bracketType: 'aesthetic', // 'aesthetic' | 'metal' | 'selfligating'
+        molarVert: false,
+        rotTorque: false,
+        class23Midline: false,
+        bodilySpace: false,
+        useTads: false
+      },
       parentOptions: {
-        applianceOverride: 'auto', // 'auto' | 'preortho' | 'expander' | 'hybrid' | 'aso' | 'none'
+        applianceOverride: 'auto', // 'auto' | 'preortho' | 'expander' | 'hybrid' | 'aso' | 'bracket' | 'traction' | 'none'
         showWashing: true,
         showManagement: true,
         showRoadmap: false,
@@ -4046,7 +4166,405 @@
     }
 
     // =========================================================================
-    // PRIORITY 0 - 5 CLINICAL JUDGMENT ENGINE (WITH CEPHALOMETRIC INTEGRATION)
+    // PHASE II (2期矯正) MULTI-BRACKET vs ASO ALIGNER BIOMECHANICAL TRIAGE ENGINE
+    // =========================================================================
+    function ensurePhase2State() {
+      if (!state.phase2) {
+        state.phase2 = {
+          enabledMode: 'auto',
+          applianceChoice: 'auto',
+          bracketType: 'aesthetic',
+          molarVert: false,
+          rotTorque: false,
+          class23Midline: false,
+          bodilySpace: false,
+          useTads: false
+        };
+      }
+      return state.phase2;
+    }
+
+    function setPhase2Mode(mode) {
+      ensurePhase2State().enabledMode = mode;
+      if (mode === 'force_on') setAccordion('phase2', true);
+      updateAll();
+    }
+
+    function setPhase2Appliance(choice) {
+      const p2 = ensurePhase2State();
+      p2.applianceChoice = choice;
+      if (choice !== 'auto' && p2.enabledMode === 'auto' && state.age < 12.0) {
+        const ci = analyzeDentalChart();
+        if (!ci.isPhase2Dentition) p2.enabledMode = 'force_on';
+      }
+      updateAll();
+    }
+
+    function setPhase2BracketType(bType) {
+      ensurePhase2State().bracketType = bType;
+      updateAll();
+    }
+
+    function togglePhase2Flag(key) {
+      const p2 = ensurePhase2State();
+      p2[key] = !p2[key];
+      updateAll();
+    }
+
+    function applyPermanentDentitionPreset() {
+      const st7 = state.age >= 12.0 ? 'perm' : 'half';
+      state.chart.upper = TOOTH_POS.map(pos => (pos === 7 ? st7 : 'perm'));
+      state.chart.lower = TOOTH_POS.map(pos => (pos === 7 ? st7 : 'perm'));
+      if (ensurePhase2State().enabledMode === 'force_off') {
+        state.phase2.enabledMode = 'auto';
+      }
+      setAccordion('phase0', false);
+      setAccordion('phase2', true);
+      updateAll();
+      showToast('永久歯列（2期矯正歯式）をセットし、2期矯正パネルを展開しました', '🔩');
+    }
+
+    function jumpToPhase2Panel(activateManual = false) {
+      if (activateManual) {
+        ensurePhase2State().enabledMode = 'force_on';
+      }
+      setAccordion('phase2', true);
+      updateAll();
+      document.getElementById('sec-phase2')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    function evaluatePhase2Plan(chartInfo, calc, cephInfo) {
+      const p2 = ensurePhase2State();
+      const age = state.age;
+      const f = state.flags;
+      const cf = (cephInfo && cephInfo.active) ? cephInfo.flags : {};
+      const upperAld = parseFloat(document.getElementById('aldUpper').value) || 0;
+      const lowerAld = parseFloat(document.getElementById('aldLower').value) || 0;
+
+      const autoReady = (age >= 12.0) || Boolean(chartInfo.isPhase2Dentition);
+      const active = (p2.enabledMode === 'force_on') || (p2.enabledMode === 'auto' && autoReady);
+
+      const hasProtrusion = (cephInfo && cephInfo.active) ? cf.lipProtrusion : f.rfProtrusion;
+      const hasHighAngle  = (cephInfo && cephInfo.active) ? cf.highAngle : f.rfHighAngle;
+      const hasLowAngle   = (cephInfo && cephInfo.active) ? cf.lowAngle : false;
+      const hasClass3     = (cephInfo && cephInfo.active) ? cf.skelClass3 : f.rfClass3;
+      const incisorFlared = Boolean(cephInfo && cephInfo.active && (cf.u1Flared || cf.l1Flared));
+      const hasRetreat    = Boolean(f.retSpace || f.retFlare || f.retTip || f.retGum);
+
+      const isExtractionCase = Boolean(
+        p2.applianceChoice === 'bracket_extract' ||
+        upperAld <= -7.5 ||
+        lowerAld <= -5.5 ||
+        hasProtrusion ||
+        hasClass3 ||
+        f.rfThinBone ||
+        (incisorFlared && (upperAld <= -3.5 || lowerAld <= -3.0)) ||
+        hasRetreat ||
+        (p2.bodilySpace && (upperAld <= -4.5 || lowerAld <= -3.5))
+      );
+
+      // Collect strict biomechanical reasons why Aso Aligner is weak/unsuitable -> Wire-First guidance!
+      const wireReasons = [];
+
+      // 1. Molar Intrusion / Extrusion / Vertical Control (臼歯の沈下・挺出・過蓋咬合・開咬)
+      if (p2.molarVert) {
+        wireReasons.push({
+          tag: '臼歯沈下・挺出制御',
+          title: '臼歯の沈下（圧下）・挺出コントロールが必要',
+          detail: 'アソアライナーは咬合面をシートで覆う構造上、計画的な臼歯の圧下（沈下）や挺出（咬合挙上・低位歯牽引）が苦手です。マルチブラケット（ワイヤー＋顎間ゴム／必要時TADs）での3次元垂直制御が必須です。'
+        });
+      }
+      if (f.biteDeep || hasLowAngle) {
+        wireReasons.push({
+          tag: '過蓋咬合・臼歯挺出',
+          title: `過蓋咬合${hasLowAngle && cephInfo.fma !== null ? `・ローアングル（FMA ${cephInfo.fma.toFixed(1)}°）` : ''}（アソ装着で臼歯が沈下し悪化リスク）`,
+          detail: 'アソアライナーは奥歯の咬合面をシートで覆うバイトブロック効果により、噛む力で臼歯が意図せず沈下して過蓋咬合がさらに深くなります。改善に必要な「臼歯の挺出＋前歯の圧下（リバースカーブワイヤー等）」はワイヤーありきで進めます。'
+        });
+      }
+      if (f.biteOpen || hasHighAngle) {
+        wireReasons.push({
+          tag: '開咬・臼歯圧下制御',
+          title: `前歯部開咬${hasHighAngle && cephInfo && cephInfo.active && cephInfo.fma !== null ? `・ハイアングル（FMA ${cephInfo.fma.toFixed(1)}°）` : ''}（垂直咬合管理が必須）`,
+          detail: '開咬の改善には大臼歯の計画的な圧下（沈下）管理やマルチブラケット＋顎間垂直ゴムでの咬合平面コントロールが必要です。アソ単独での無理な前歯挺出は後戻り・歯根吸収を招きます。'
+        });
+      }
+
+      // 2. Crowding beyond mild range (> 3.0mm)
+      if (upperAld < -3.0 || lowerAld < -3.0) {
+        wireReasons.push({
+          tag: '軽度叢生を超過',
+          title: `スペース不足が軽度範囲（3.0mm以内）を超過（上ALD ${upperAld.toFixed(1)}mm ／ 下ALD ${lowerAld.toFixed(1)}mm）`,
+          detail: 'アソアライナーの適応は軽い叢生（3.0mm以内の単純傾斜移動＋IPR）限定です。中等度以上の叢生をアソ単独で並べると前歯が唇側へ倒れるフレアアウトや咬合崩壊を起こすため、ワイヤー矯正が必須です。'
+        });
+      }
+
+      // 3. Severe Rotation / High Canine / Root Torque
+      if (p2.rotTorque) {
+        wireReasons.push({
+          tag: '捻転・八重歯・トルク',
+          title: '強い捻転（20°〜）・八重歯（高位犬歯）・歯根トルク移動が必要',
+          detail: 'アタッチメントを用いないアソアライナーでは犬歯・小臼歯の強い回転解除や八重歯の牽引挺出、角ワイヤーによる歯根トルク（根の角度）制御が困難です。'
+        });
+      } else if (cephInfo && cephInfo.active && (cf.u1Flared || cf.u1Retro || cf.l1Flared || cf.l1Retro)) {
+        const ax = [];
+        if (cf.u1Flared) ax.push(`U1-FH ${cephInfo.u1fh.toFixed(1)}°唇側`);
+        if (cf.u1Retro)  ax.push(`U1-FH ${cephInfo.u1fh.toFixed(1)}°舌側`);
+        if (cf.l1Flared) ax.push(`IMPA ${cephInfo.impa.toFixed(1)}°唇側`);
+        if (cf.l1Retro)  ax.push(`IMPA ${cephInfo.impa.toFixed(1)}°舌側`);
+        wireReasons.push({
+          tag: 'セファロ歯根トルク',
+          title: `セファロ前歯歯軸偏位（${ax.join('・')}：歯根トルク制御が必要）`,
+          detail: '歯冠の単純な傾斜移動ではなく、レクタンギュラー（角）ワイヤーによる前歯歯根の3次元トルクコントロールが必要です。'
+        });
+      }
+
+      // 4. Sagittal / Transverse Intermaxillary Occlusion (Class II / III / Crossbite / Midline)
+      if (p2.class23Midline || f.biteOverjet || f.biteAntCross || f.bitePostCross || hasClass3 || (cephInfo && cephInfo.active && cf.skelClass2)) {
+        wireReasons.push({
+          tag: '上下咬合・顎間ゴム',
+          title: '前後・左右の咬合関係補正（Ⅱ級/Ⅲ級・反対咬合・交叉咬合・正中ズレ）',
+          detail: '上下顎間エラスティック（Ⅱ級ゴム・Ⅲ級ゴム・交叉ゴム）を用いた臼歯関係の改善や緊密な咬頭嵌合の確立は、マルチブラケット（ワイヤー矯正）が第一選択です。'
+        });
+      }
+
+      // 5. Extraction Space Closure / Bodily Translation / TADs
+      if (isExtractionCase || p2.bodilySpace || p2.useTads) {
+        wireReasons.push({
+          tag: isExtractionCase ? '抜歯空間閉鎖・歯体移動' : '歯体移動・TADs固定',
+          title: `${isExtractionCase ? '抜歯スペース閉鎖・骨格/口元改善（歯根平行移動が必須）' : '大きな歯体移動（歯根平行移動）'}${p2.useTads ? ' ＋ アンカースクリュー(TADs)併用' : ''}`,
+          detail: '抜歯空隙の閉鎖や大臼歯遠心移動では、歯が抜歯窩へ倒れ込まないよう高剛性ワイヤー上で歯根ごと平行移動（歯体移動）させる必要があり、アソアライナー単独は禁忌です。'
+        });
+      }
+
+      const wireMandatory = wireReasons.length > 0 || isExtractionCase;
+
+      const BRACKET_SPECS = {
+        aesthetic: {
+          name: '審美セラミック／クリアブラケット（目立ちにくい白・透明仕様＋必要時ホワイトワイヤー）',
+          shortName: '審美セラミック/クリアブラケット'
+        },
+        metal: {
+          name: '標準メタルブラケット（薄型ロープロファイル・高強度で破折なく効率的に3次元移動）',
+          shortName: '標準メタルブラケット'
+        },
+        selfligating: {
+          name: 'セルフライゲーションブラケット（低摩擦シャッター構造・弱い持続力でスムーズに配列）',
+          shortName: 'セルフライゲーションブラケット'
+        }
+      };
+      const bracketSpec = BRACKET_SPECS[p2.bracketType] || BRACKET_SPECS.aesthetic;
+
+      // Recommended Wire Mechanics
+      const mechanics = [];
+      if (f.biteDeep || hasLowAngle || (p2.molarVert && !f.biteOpen)) {
+        mechanics.push('リバースカーブワイヤー／バイトターボ併用（臼歯の挺出＋前歯圧下による咬合挙上）');
+      }
+      if (f.biteOpen || hasHighAngle) {
+        mechanics.push('大臼歯圧下（沈下）メカニクス（必要時TADs併用）＋前歯部垂直エラスティック');
+      }
+      if (isExtractionCase || p2.bodilySpace) {
+        mechanics.push('ステンレス角ワイヤー（.019×.025等）によるスライディング空間閉鎖＆歯根平行・トルク管理');
+      }
+      if (p2.class23Midline || f.biteOverjet || f.biteAntCross || f.bitePostCross) {
+        mechanics.push('顎間エラスティック（Ⅱ級／Ⅲ級／交叉ゴム）によるⅠ級臼歯関係・正中一致・緊密咬合確立');
+      }
+      if (p2.useTads) {
+        mechanics.push('歯科矯正用アンカースクリュー（TADs）を絶対的固定源とした大臼歯圧下・遠心移動・前歯最大牽引');
+      }
+      if (mechanics.length === 0) {
+        mechanics.push('NiTiラウンドワイヤーでのレベリング → 角ワイヤーでの3次元歯根トルク・緊密咬頭嵌合仕上げ');
+      }
+
+      // Final Strategy Resolution (Always enforces Wire-First when wireMandatory is true!)
+      let strategyKey = 'aso_eligible';
+      let strategyLabel = '';
+      let asoOverrideWarning = '';
+
+      if (wireMandatory) {
+        if (p2.applianceChoice === 'aso_only') {
+          asoOverrideWarning = '🚨 【アソアライナー単独は不適 → ワイヤーありきへ誘導】本症例はアソアライナーが苦手とする移動（臼歯の沈下/挺出・歯根トルク・歯体移動・3mm超の叢生・上下咬合補正）を含んでいます。マウスピース単独で進めると「奥歯が噛まなくなる」「前歯が外へ倒れる」「過蓋咬合・開咬が悪化する」リスクが高いため、必ずマルチブラケット（フルワイヤー または ワイヤー先行ハイブリッド）を選択してください。';
+        }
+        if (isExtractionCase) {
+          strategyKey = 'bracket_extract';
+          strategyLabel = `抜歯マルチブラケット矯正（${bracketSpec.shortName}・ワイヤー必須）`;
+        } else if (p2.applianceChoice === 'wire_then_aso') {
+          strategyKey = 'wire_then_aso';
+          strategyLabel = `ワイヤー先行ハイブリッド（${bracketSpec.shortName}で咬合・臼歯高径・歯根確立 → 最終微調整のみアソ）`;
+        } else {
+          strategyKey = 'bracket_full';
+          strategyLabel = `フルマルチブラケット矯正（${bracketSpec.shortName}・非抜歯ワイヤーありき）`;
+        }
+      } else {
+        // Mild case (|ALD| <= 3.0mm, no molar vertical / torque / bite issues)
+        if (p2.applianceChoice === 'bracket_extract') {
+          strategyKey = 'bracket_extract';
+          strategyLabel = `抜歯マルチブラケット矯正（${bracketSpec.shortName}・手動指定）`;
+        } else if (p2.applianceChoice === 'bracket_full') {
+          strategyKey = 'bracket_full';
+          strategyLabel = `非抜歯マルチブラケット矯正（${bracketSpec.shortName}・精密咬合仕上げ）`;
+        } else if (p2.applianceChoice === 'wire_then_aso') {
+          strategyKey = 'wire_then_aso';
+          strategyLabel = `短期ワイヤー先行 ＋ アソアライナー仕上げ（${bracketSpec.shortName}）`;
+        } else if (chartInfo.asoExchangeRisk || !chartInfo.noDeciduousLeft) {
+          strategyKey = 'wait_or_wire';
+          strategyLabel = '側方歯の萌出完了後にアソアライナー、またはマルチブラケット先行';
+        } else {
+          strategyKey = 'aso_eligible';
+          strategyLabel = 'アソアライナー単独適応可（軽度叢生・単純傾斜移動圏内 ／ 短期ブラケットも選択可）';
+        }
+      }
+
+      return {
+        active,
+        autoReady,
+        enabledMode: p2.enabledMode,
+        applianceChoice: p2.applianceChoice,
+        bracketType: p2.bracketType,
+        bracketSpec,
+        isExtractionCase,
+        wireMandatory,
+        wireReasons,
+        mechanics,
+        strategyKey,
+        strategyLabel,
+        asoOverrideWarning
+      };
+    }
+
+    function buildPhase2BracketCard(p2Plan, chartInfo) {
+      if (!p2Plan || !p2Plan.active) return '';
+
+      const isWire = p2Plan.strategyKey !== 'aso_eligible' && p2Plan.strategyKey !== 'wait_or_wire';
+      const borderCls = p2Plan.isExtractionCase
+        ? 'border-red-400'
+        : isWire
+          ? 'border-indigo-400'
+          : 'border-sky-400';
+
+      return `
+        <div class="print-card bg-white rounded-2xl border-2 ${borderCls} shadow-sm p-3.5 space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-1.5">
+            <h3 class="text-xs sm:text-sm font-bold text-indigo-950">🔩 2期矯正（本格矯正）装置鑑別カード：ワイヤー（ブラケット） vs アソアライナー</h3>
+            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold ${
+              p2Plan.wireMandatory ? 'bg-indigo-700 text-white' : 'bg-sky-600 text-white'
+            }">${p2Plan.wireMandatory ? 'ワイヤーありき（アソ単独不適）' : '軽度症例（アソ適応圏内）'}</span>
+          </div>
+
+          ${p2Plan.asoOverrideWarning ? `
+            <div class="text-xs font-bold bg-red-50 text-red-900 p-2.5 rounded-xl border-2 border-red-400 leading-relaxed">
+              ${p2Plan.asoOverrideWarning}
+            </div>
+          ` : ''}
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+            <div class="p-2.5 rounded-xl border ${isWire ? 'bg-indigo-50/80 border-indigo-200' : 'bg-sky-50/80 border-sky-200'} space-y-1">
+              <span class="text-[10px] font-bold ${isWire ? 'text-indigo-700' : 'text-sky-700'} block">推奨2期システム・装置選択</span>
+              <div class="font-bold text-slate-900 text-xs sm:text-sm">${p2Plan.strategyLabel}</div>
+              <div class="text-[10px] text-slate-600">歯齢 ${chartInfo.hellman}（${chartInfo.hellmanName}）${chartInfo.allPerm1to7 ? '・7番まで萌出完了' : chartInfo.allPerm1to6 ? '・1〜6番永久歯萌出完了' : '・未萌出/交換歯は萌出次第ブラケット追加'}</div>
+            </div>
+            <div class="p-2.5 rounded-xl border bg-slate-50 border-slate-200 space-y-1">
+              <span class="text-[10px] font-bold text-slate-500 block">${isWire ? '選択中のブラケット仕様 ＆ 主要メカニクス' : 'アソアライナー設計 ＆ 代替ワイヤー選択肢'}</span>
+              ${isWire ? `
+                <div class="font-bold text-indigo-950 text-[11px]">${p2Plan.bracketSpec.name}</div>
+                <ul class="text-[10px] text-slate-700 list-disc list-inside space-y-0.5">
+                  ${p2Plan.mechanics.map(m => `<li>${m}</li>`).join('')}
+                </ul>
+              ` : `
+                <div class="font-bold text-sky-950 text-[11px]">ソフト → ミディアム → ハード 3段階ステップ（必要時IPR併用）</div>
+                <div class="text-[10px] text-slate-600 leading-snug">※臼歯の沈下・挺出や大きな歯根移動が不要な軽度叢生のためアソ適応です。より短期間で緊密な咬頭嵌合を目指す場合は「${p2Plan.bracketSpec.shortName}」も選択可能です。</div>
+              `}
+            </div>
+          </div>
+
+          ${p2Plan.wireReasons.length > 0 ? `
+            <div class="bg-amber-50/70 border border-amber-300 rounded-xl p-2.5 space-y-1.5 text-xs">
+              <div class="font-bold text-amber-950">🔍 なぜアソアライナーではなく「ワイヤー（ブラケット）ありき」なのか？（生体力学根拠）</div>
+              <div class="space-y-1">
+                ${p2Plan.wireReasons.map(wr => `
+                  <div class="bg-white/90 p-2 rounded-lg border border-amber-200">
+                    <div class="font-bold text-slate-800 text-[11px]"><span class="inline-block px-1.5 py-0.2 mr-1 rounded bg-indigo-100 text-indigo-900 text-[10px]">${wr.tag}</span>${wr.title}</div>
+                    <div class="text-[10px] text-slate-600 mt-0.5 leading-snug">${wr.detail}</div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          ` : ''}
+
+          ${p2Plan.wireMandatory ? `
+            <div class="bg-indigo-50/60 border border-indigo-200 rounded-xl p-2.5 text-[11px] text-indigo-950 leading-relaxed">
+              <b>💬 保護者・ご本人へのチェアサイド説明トーク例：</b><br>
+              「マウスピース矯正（アソアライナー）は軽いガタガタを傾けて並べるのは得意ですが、<b>奥歯の高さを出す／沈める調整や、歯の根っこごとの平行移動・噛み合わせの微調整が苦手</b>です。無理にマウスピースだけで進めると奥歯が噛まなくなったり後戻りしやすくなるため、${p2Plan.strategyKey === 'wire_then_aso' ? '<b>まずは目立ちにくいブラケット（ワイヤー）で一番難しい噛み合わせと根っこの移動をしっかり終わらせてから、最後の仕上げでマウスピースを使う</b>' : '<b>目立ちにくい白・透明のブラケット（ワイヤー矯正）で歯の根っこと奥歯の噛み合わせまで確実に仕上げる</b>'}方法が最も安全できれいに治ります。」
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    function syncPhase2UI(chartInfo, p2Plan) {
+      const p2 = ensurePhase2State();
+      ['auto', 'force_on', 'force_off'].forEach(k => {
+        document.getElementById(`p2mode-${k}`)?.classList.toggle('active-blue', p2.enabledMode === k);
+      });
+      ['auto', 'bracket_full', 'bracket_extract', 'wire_then_aso', 'aso_only'].forEach(k => {
+        document.getElementById(`p2app-${k}`)?.classList.toggle('active-blue', p2.applianceChoice === k);
+      });
+      ['aesthetic', 'metal', 'selfligating'].forEach(k => {
+        document.getElementById(`p2brk-${k}`)?.classList.toggle('active-primary', p2.bracketType === k);
+      });
+
+      const flagBtnMap = [
+        ['molarVert', 'btn-p2MolarVert', 'btn-m2-molarVert'],
+        ['rotTorque', 'btn-p2RotTorque', 'btn-m2-rotTorque'],
+        ['class23Midline', 'btn-p2Class23Midline', 'btn-m2-class23'],
+        ['bodilySpace', 'btn-p2BodilySpace', 'btn-m2-bodily'],
+        ['useTads', 'btn-p2UseTads', null]
+      ];
+      flagBtnMap.forEach(([key, id1, id2]) => {
+        const on = Boolean(p2[key]);
+        if (id1) document.getElementById(id1)?.classList.toggle('active-warn', on);
+        if (id2) document.getElementById(id2)?.classList.toggle('active-warn', on);
+      });
+
+      const pill = document.getElementById('phase2-status-pill');
+      if (pill && p2Plan) {
+        if (p2Plan.active) {
+          pill.textContent = p2Plan.wireMandatory ? '2期稼働中：ワイヤー誘導' : '2期稼働中：軽度アソ可';
+          pill.className = p2Plan.wireMandatory
+            ? 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-700 text-white'
+            : 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-sky-600 text-white';
+        } else {
+          pill.textContent = '現在1期（タップで2期選択可）';
+          pill.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-white text-indigo-800 border border-indigo-300';
+        }
+      }
+
+      const banner = document.getElementById('phase2-readiness-banner');
+      if (banner && chartInfo && p2Plan) {
+        if (p2Plan.active) {
+          banner.className = 'rounded-xl p-2.5 border bg-indigo-50 border-indigo-300 text-indigo-950 space-y-1';
+          banner.innerHTML = `
+            <div class="flex flex-wrap items-center justify-between gap-1 font-bold">
+              <span>🔩 2期矯正モード稼働中（年齢 ${formatAgeLabel(state.age)} ／ 歯齢 ${chartInfo.hellman}）</span>
+              <span class="px-2 py-0.5 rounded-full text-[10px] ${p2Plan.wireMandatory ? 'bg-amber-500 text-white' : 'bg-sky-600 text-white'}">${p2Plan.wireMandatory ? `難移動 ${p2Plan.wireReasons.length}項目 → ワイヤーありき` : '難移動なし → アソ適応可'}</span>
+            </div>
+            <div class="text-[11px] text-slate-700">推奨装置：<b>${p2Plan.strategyLabel}</b></div>
+          `;
+        } else {
+          banner.className = 'rounded-xl p-2.5 border bg-slate-50 border-slate-200 text-slate-700 space-y-1.5';
+          banner.innerHTML = `
+            <div class="font-bold text-slate-800">🌱 現在は1期（混合歯列：${chartInfo.hellman}・${formatAgeLabel(state.age)}）として判定中</div>
+            <div class="text-[11px] text-slate-600">年齢スライダーを<b>12歳以上</b>へ動かすか、歯式を<b>永久歯列</b>にすると自動で2期矯正モードに切り替わります（下のボタンまたは「手動ON」で今から2期シミュレーションも可能です）。</div>
+            <div class="flex flex-wrap gap-1.5 pt-0.5">
+              <button type="button" onclick="applyPermanentDentitionPreset()" class="px-2.5 py-1 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-[11px] font-bold">🦷 歯式を永久歯列にして2期ON</button>
+              <button type="button" onclick="setPhase2Mode('force_on')" class="px-2.5 py-1 bg-white hover:bg-indigo-50 text-indigo-800 border border-indigo-300 rounded-lg text-[11px] font-bold">🔩 今の歯式のまま2期矯正をON</button>
+            </div>
+          `;
+        }
+      }
+    }
+
+    // =========================================================================
+    // PRIORITY 0 - 5 CLINICAL JUDGMENT ENGINE (WITH CEPH & PHASE II INTEGRATION)
     // =========================================================================
     function evaluateClinical(chartInfo, calc, cephInfo) {
       const age = state.age;
@@ -4084,6 +4602,7 @@
       }
 
       const orthoPlan = evaluateOrthopedicPlan(chartInfo, calc, cephInfo);
+      const phase2Plan = evaluatePhase2Plan(chartInfo, calc, cephInfo);
 
       let res = {
         priority: 5,
@@ -4099,8 +4618,74 @@
         showOrthoHandover: false,
         showLeewayRescue: false,
         orthoPlan,
+        phase2Plan,
         parentPattern: 'aso'
       };
+
+      // PHASE II (2期矯正：12〜18歳 / 永久歯列歯式 ⅢC・ⅣA / または術者手動2期ON)
+      if (phase2Plan.active && !(orthoPlan.active && orthoPlan.isManual && age < 11.5)) {
+        if (phase2Plan.asoOverrideWarning) {
+          res.subAlerts.push(phase2Plan.asoOverrideWarning);
+        }
+        if (!chartInfo.noDeciduousLeft) {
+          res.subAlerts.push('🦷 【歯式連携メモ】現在一部に乳歯・交換中の歯が残存しているため、残存乳歯の脱落・永久歯萌出に合わせてブラケット接着範囲を順次拡大（または萌出完了後に開始）します。');
+        }
+
+        if (phase2Plan.strategyKey === 'bracket_extract') {
+          res.priority = 1;
+          res.badgeColor = 'red';
+          res.title = `【2期本格矯正・ワイヤー必須】抜歯マルチブラケット矯正（${phase2Plan.bracketSpec.shortName}）`;
+          res.parentTitle = '歯の根っこや口元のバランスまで根本から整える「マルチブラケット（ワイヤー）本格矯正」';
+          res.parentPattern = 'bracket_extract';
+          res.showOrthoHandover = true;
+          res.reasons.push(`2期矯正判定（${formatAgeLabel(age)}・歯齢 ${chartInfo.hellman}）`);
+          phase2Plan.wireReasons.forEach(wr => res.reasons.push(wr.title));
+        } else if (phase2Plan.strategyKey === 'bracket_full') {
+          res.priority = phase2Plan.wireMandatory ? 2 : 3;
+          res.badgeColor = 'indigo';
+          res.title = phase2Plan.wireMandatory
+            ? `【2期矯正・ワイヤーありき】非抜歯マルチブラケット矯正（${phase2Plan.bracketSpec.shortName}・アソ単独不適）`
+            : `【2期矯正・ブラケット選択】非抜歯マルチブラケット矯正（${phase2Plan.bracketSpec.shortName}）`;
+          res.parentTitle = '奥歯の高さ・歯の根っこ・噛み合わせまで精密に整える「マルチブラケット（ワイヤー）矯正」';
+          res.parentPattern = 'bracket';
+          res.showOrthoHandover = true;
+          res.reasons.push(`2期矯正判定（${formatAgeLabel(age)}・歯齢 ${chartInfo.hellman}）`);
+          if (phase2Plan.wireReasons.length > 0) {
+            phase2Plan.wireReasons.forEach(wr => res.reasons.push(wr.title));
+          } else {
+            res.reasons.push('3次元的な歯根平行性と緊密な咬頭嵌合を確立するためマルチブラケットを選択');
+          }
+        } else if (phase2Plan.strategyKey === 'wire_then_aso') {
+          res.priority = 3;
+          res.badgeColor = 'indigo';
+          res.title = `【2期ワイヤー先行】マルチブラケット（${phase2Plan.bracketSpec.shortName}）で難移動・咬合確立 → 最終微調整のみアソアライナー`;
+          res.parentTitle = 'まずはワイヤー矯正で噛み合わせの土台を整え、最後の仕上げに透明マウスピースを使うプラン';
+          res.parentPattern = 'bracket';
+          res.showOrthoHandover = true;
+          res.reasons.push(`2期矯正判定（${formatAgeLabel(age)}・歯齢 ${chartInfo.hellman}）`);
+          if (phase2Plan.wireReasons.length > 0) {
+            phase2Plan.wireReasons.forEach(wr => res.reasons.push(wr.title));
+          }
+          res.subAlerts.push('🔗 【ワイヤーありきの段階移行】アソアライナーが苦手とする「臼歯の沈下・挺出／強い捻転／歯根トルク／3mm超のスペース移動」をすべてワイヤーで完了させてから、残存1〜2mm以内の軽微な仕上げのみアライナーへ移行します。');
+        } else if (phase2Plan.strategyKey === 'wait_or_wire') {
+          res.priority = 4;
+          res.badgeColor = 'amber';
+          res.title = '【2期移行待機】側方歯の生え変わり完了後にアソアライナー、またはマルチブラケット先行';
+          res.parentTitle = '永久歯が生え揃うのを待って仕上げ矯正（マウスピース または ワイヤー）を開始';
+          res.parentPattern = 'aso';
+          res.reasons.push(`スペース不足は軽度（上${upperAld.toFixed(1)}mm / 下${lowerAld.toFixed(1)}mm）で臼歯垂直・トルクの難移動なし`);
+          res.reasons.push('歯式上まだ乳歯/交換中の歯があるため、アソアライナーは完全萌出まで待機が安全');
+        } else {
+          res.priority = 5;
+          res.badgeColor = 'sky';
+          res.title = '【2期軽度限定】アソアライナー本番移行 GO（軽度叢生・臼歯沈下/挺出やトルク課題なし）';
+          res.parentTitle = '軽い歯並びの乱れを透明なマウスピース（アソアライナー）できれいに仕上げるプラン';
+          res.parentPattern = 'aso';
+          res.reasons.push(`歯齢 ${chartInfo.hellman}・軽度スペース不足（上${upperAld.toFixed(1)}mm / 下${lowerAld.toFixed(1)}mm ≦ 3.0mm）`);
+          res.reasons.push('臼歯の沈下・挺出・歯根トルク・上下咬合補正などの難移動がなくアソアライナー好適応');
+        }
+        return res;
+      }
 
       // If clinician manually selected an extraoral orthopedic traction appliance, prioritize showing it in treatment policy
       if (orthoPlan.active && orthoPlan.isManual && age < 6) {
@@ -4254,10 +4839,18 @@
           res.parentTitle = 'あごを広げる最終タイミングの検討、またはすき間を守る保定管理';
           res.showExpander = true;
         } else {
-          res.title = '非抜歯ブラケット または IPR併用アソアライナー検討';
-          res.parentTitle = '永久歯列期に合わせたマウスピース矯正・ワイヤー矯正の検討';
-          res.showOrthoHandover = true;
-          res.parentPattern = 'aso';
+          if (phase2Plan.wireMandatory) {
+            res.badgeColor = 'indigo';
+            res.title = '2期非抜歯マルチブラケット（ワイヤーありき）へ誘導（※難移動あり・アソ単独は不適）';
+            res.parentTitle = '永久歯列期にワイヤー（ブラケット）矯正で噛み合わせまでしっかり整えるプラン';
+            res.showOrthoHandover = true;
+            res.parentPattern = 'bracket';
+          } else {
+            res.title = '非抜歯ブラケット または IPR併用アソアライナー検討';
+            res.parentTitle = '永久歯列期に合わせたマウスピース矯正・ワイヤー矯正の検討';
+            res.showOrthoHandover = true;
+            res.parentPattern = 'aso';
+          }
         }
         return res;
       }
@@ -4287,22 +4880,44 @@
         res.parentTitle = '定期的な経過観察（今は装置をつけず、生え変わりを見守ります）';
         res.parentPattern = 'observe';
       } else if (age < 10) {
-        if (chartInfo.all4IncisorsPerm && chartInfo.eHealthy && !chartInfo.asoExchangeRisk) {
-          res.title = '1期限局アソアライナー（前歯4本・3〜6ステップ短期限定）可';
-          res.parentTitle = '前歯の並びを整える短期マウスピース矯正（アソアライナー）';
-          res.reasons.push('歯式確認：上下4前歯完全萌出＆E健全のため維持源良好');
+        if (phase2Plan.wireReasons.length > 0) {
+          res.badgeColor = 'indigo';
+          res.title = '1期アソ不適（臼歯沈下/挺出・過蓋/開咬・捻転等あり）→ 部分ワイヤー(2×4) または 2期ブラケット待機';
+          res.parentTitle = 'マウスピース単独では難しい噛み合わせのため、部分ワイヤーまたは永久歯列期のワイヤー矯正で安全に整えます';
+          res.parentPattern = 'bracket';
+          phase2Plan.wireReasons.forEach(wr => res.reasons.push(`アソ不適要因：${wr.title}`));
+        } else if (chartInfo.all4IncisorsPerm && chartInfo.eHealthy && !chartInfo.asoExchangeRisk) {
+          res.title = '1期限局アソアライナー（前歯4本・軽度傾斜移動3〜6ステップ限定）可';
+          res.parentTitle = '前歯の軽い乱れを整える短期マウスピース矯正（アソアライナー）';
+          res.reasons.push('歯式確認：上下4前歯完全萌出＆E健全・臼歯垂直/咬合の難移動なし');
         } else {
           res.title = '1期アソ見送り（歯冠長・E状態により保定待機）';
           res.parentTitle = '歯が生え揃うのを待つ経過観察（最適なタイミングを待ちます）';
           res.subAlerts.push('歯式上、4前歯の萌出未完了または乳歯の動揺・交換があるため、1期アソは見送ります。');
         }
       } else if (age < 12 || chartInfo.hellman === 'ⅢB') {
-        res.title = 'アソアライナー一時待機（交換ラッシュ期のため保定・リーウェイ温存）';
-        res.parentTitle = '奥歯の生え変わり時期のため、すき間を守りながら仕上げの時期を待機';
+        if (phase2Plan.wireReasons.length > 0) {
+          res.badgeColor = 'indigo';
+          res.title = '交換完了後に2期マルチブラケット（ワイヤーありき）へ移行待機（※難移動あり・アソ不適）';
+          res.parentTitle = '奥歯の生え変わり完了を待って、ワイヤー（ブラケット）矯正でしっかり噛み合わせを整えます';
+          res.parentPattern = 'bracket';
+          phase2Plan.wireReasons.forEach(wr => res.reasons.push(`2期ワイヤー誘導根拠：${wr.title}`));
+        } else {
+          res.title = 'アソアライナー一時待機（交換ラッシュ期のため保定・リーウェイ温存）';
+          res.parentTitle = '奥歯の生え変わり時期のため、すき間を守りながら仕上げの時期を待機';
+        }
       } else {
-        res.title = 'アソアライナー本番移行 GO';
-        res.parentTitle = '永久歯のきれいな歯並びを仕上げるマウスピース矯正（アソアライナー）';
-        res.reasons.push(`歯齢 ${chartInfo.hellman}：永久歯列期で維持力・移動精度が最大化`);
+        if (phase2Plan.wireMandatory) {
+          res.badgeColor = 'indigo';
+          res.title = '【ワイヤーありき】2期マルチブラケット矯正へ誘導（アソアライナー単独は不適）';
+          res.parentTitle = '永久歯の噛み合わせ・高さを精密に整えるマルチブラケット（ワイヤー）矯正';
+          res.parentPattern = 'bracket';
+          phase2Plan.wireReasons.forEach(wr => res.reasons.push(wr.title));
+        } else {
+          res.title = 'アソアライナー本番移行 GO（軽度叢生・難移動なし）';
+          res.parentTitle = '永久歯のきれいな歯並びを仕上げるマウスピース矯正（アソアライナー）';
+          res.reasons.push(`歯齢 ${chartInfo.hellman}：永久歯列期・軽度叢生でアソアライナー好適応`);
+        }
       }
 
       if (calc.upper.causeType === 'NARROW_ARCH') res.showExpander = true;
@@ -4458,7 +5073,7 @@
       else if (state.age < 8) bandEl.textContent = '6〜8歳：混合歯列前期';
       else if (state.age < 10) bandEl.textContent = '8〜10歳：混合歯列中期';
       else if (state.age < 12) bandEl.textContent = '10〜12歳：混合歯列後期';
-      else bandEl.textContent = '12〜13歳：永久歯列期';
+      else bandEl.textContent = '12〜18歳：2期・永久歯列期';
 
       renderChartDiagnostics(chartInfo);
       renderMiniCalcs(calc);
@@ -4511,6 +5126,8 @@
       const cephInfo = analyzeCephalometrics();
       const cephTriage = evaluateCephNeed(chartInfo, calc, cephInfo);
       renderCephTriageBanners(cephTriage, cephInfo);
+      const p2PlanLive = evaluatePhase2Plan(chartInfo, calc, cephInfo);
+      syncPhase2UI(chartInfo, p2PlanLive);
 
       if (state.mode === 'initial') {
         const res = evaluateClinical(chartInfo, calc, cephInfo);
@@ -4529,10 +5146,18 @@
         warn: 'text-amber-800 bg-amber-50 border-amber-200',
         info: 'text-sky-800 bg-sky-50 border-sky-200'
       };
+      const p2 = ensurePhase2State();
+      const p2ActiveNow = (p2.enabledMode === 'force_on') || (p2.enabledMode === 'auto' && (state.age >= 12.0 || info.isPhase2Dentition));
       box.innerHTML = `
         <div class="flex flex-wrap items-center justify-between gap-1">
           <span class="font-bold text-teal-800">Hellman歯齢：${info.hellman}（${info.hellmanName}）</span>
-          <span class="text-[11px] font-bold text-slate-600">維持源：${info.retentionAlert ? '<span class="text-red-600">不足注意</span>' : '確保可'}</span>
+          <div class="flex flex-wrap items-center gap-1.5">
+            ${p2ActiveNow
+              ? `<button type="button" onclick="jumpToPhase2Panel(false)" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-700 hover:bg-indigo-800 text-white transition">🔩 2期矯正・ブラケット選択 稼働中 ▼</button>`
+              : `<button type="button" onclick="jumpToPhase2Panel(true)" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-300 transition">＋ 2期矯正・ブラケットを選択する</button>`
+            }
+            <span class="text-[11px] font-bold text-slate-600">維持源：${info.retentionAlert ? '<span class="text-red-600">不足注意</span>' : '確保可'}</span>
+          </div>
         </div>
         ${info.alerts.map(a => `<div class="px-2 py-1 rounded-lg border text-[11px] font-bold ${alertColors[a.type]}">${a.text}</div>`).join('')}
       `;
@@ -4622,7 +5247,7 @@
       }
 
       if (!state.parentOptions) return;
-      ['auto','preortho','expander','hybrid','aso','traction','none'].forEach(k => {
+      ['auto','preortho','expander','hybrid','aso','bracket','traction','none'].forEach(k => {
         document.getElementById(`pguide-${k}`)?.classList.toggle('active-blue', state.parentOptions.applianceOverride === k);
       });
       const wEl = document.getElementById('opt-parent-washing');
@@ -4828,8 +5453,12 @@
       if (calc.icwStatus === 'UPPER_WIDE') {
         contraReasons.push('上顎幅径が相対過大（ハサミ状咬合リスク）');
       }
-      if (age >= 12 || chartInfo.hellman === 'ⅣA') {
-        contraReasons.push('永久歯列完成期（12歳〜：緩徐拡大床の適応外）');
+      if (age >= 12 || chartInfo.isPhase2Dentition || (res && res.phase2Plan && res.phase2Plan.active)) {
+        contraReasons.push(
+          res && res.phase2Plan && res.phase2Plan.wireMandatory
+            ? '2期矯正期：可撤式拡大床ではなくマルチブラケット（ワイヤーありき）適応'
+            : '2期・永久歯列期（緩徐拡大床の適応外：2期仕上げ矯正の対象）'
+        );
       }
 
       let expansion = {
@@ -4853,7 +5482,7 @@
           textCls: 'text-red-900',
           reasons: contraReasons.slice(0, 3)
         };
-      } else if (res && res.priority === 2) {
+      } else if (res && res.priority === 2 && !(res.phase2Plan && res.phase2Plan.active)) {
         const condR = [];
         if (upperAld <= -6.0 || lowerAld <= -4.5) condR.push(`境界域ALD（上${upperAld.toFixed(1)}/下${lowerAld.toFixed(1)}mm）`);
         if (calc.upper.reqExpU > 6.0) condR.push(`必要拡大量 ${calc.upper.reqExpU.toFixed(1)}mm > 6mm`);
@@ -5026,7 +5655,7 @@
           textCls: 'text-red-900',
           reasons: extR.slice(0, 3)
         };
-      } else if (res && res.priority === 2) {
+      } else if (upperAld <= -5.5 || lowerAld <= -4.5 || calc.upper.causeType === 'DOUBLE_RISK' || (res && res.priority === 2 && !(res.phase2Plan && res.phase2Plan.active))) {
         const borR = [];
         if (upperAld <= -6.0 || lowerAld <= -4.5) borR.push(`境界域スペース不足（上${upperAld.toFixed(1)}/下${lowerAld.toFixed(1)}mm）`);
         if (calc.upper.causeType === 'DOUBLE_RISK') borR.push('巨大歯＋顎狭窄（拡大反応次第で抜歯へ移行）');
@@ -5045,7 +5674,11 @@
         if (age < 6) nonR.push('0期乳歯列期：筋機能・咬合誘導で非抜歯育成');
         else {
           nonR.push(`ALDが非抜歯レンジ（上${upperAld.toFixed(1)}/下${lowerAld.toFixed(1)}mm）`);
-          if (calc.upper.narrowU) nonR.push('側方拡大＋保定で永久歯スペース確保見込み');
+          if (res && res.phase2Plan && res.phase2Plan.active) {
+            nonR.push(res.phase2Plan.wireMandatory ? '非抜歯マルチブラケット（ワイヤー）で咬合・歯根制御' : '非抜歯2期矯正（軽度アソ／短期ブラケット）圏内');
+          } else if (calc.upper.narrowU) {
+            nonR.push('側方拡大＋保定で永久歯スペース確保見込み');
+          }
           if (res && res.showLeewayRescue) nonR.push('リーウェイ温存で下顎も非抜歯圏内');
           if (cephInfo && cephInfo.active && !cf.u1Flared && !cf.l1Flared && !cf.lipProtrusion) {
             nonR.push('セファロ：歯軸・E-lineとも非抜歯許容範囲');
@@ -5144,10 +5777,11 @@
         red:     { bg:'bg-red-50',     bd:'border-red-300',     pill:'bg-red-600 text-white',     tx:'text-red-900' },
         amber:   { bg:'bg-amber-50',   bd:'border-amber-300',   pill:'bg-amber-500 text-white',   tx:'text-amber-900' },
         blue:    { bg:'bg-blue-50',    bd:'border-blue-300',    pill:'bg-blue-600 text-white',    tx:'text-blue-900' },
+        indigo:  { bg:'bg-indigo-50',  bd:'border-indigo-300',  pill:'bg-indigo-700 text-white',  tx:'text-indigo-950' },
         emerald: { bg:'bg-emerald-50', bd:'border-emerald-300', pill:'bg-emerald-600 text-white', tx:'text-emerald-900' },
         sky:     { bg:'bg-sky-50',     bd:'border-sky-300',     pill:'bg-sky-600 text-white',     tx:'text-sky-900' }
       };
-      const st = stMap[res.badgeColor];
+      const st = stMap[res.badgeColor] || stMap.sky;
 
       const pillEl = document.getElementById('ortho-auto-pill');
       if (pillEl) {
@@ -5191,6 +5825,9 @@
 
       // Orthopedic Extraoral Traction & Fixed Intraoral Combination Prescription Card
       html += buildOrthopedicTractionCard(res.orthoPlan);
+
+      // Phase II (2期矯正) Multi-Bracket vs Aso Aligner Biomechanical Triage Card
+      html += buildPhase2BracketCard(res.phase2Plan, chartInfo);
 
       // Cephalometric Precision Analysis & Polygon Chart Card (Prominent placement when Ceph is active!)
       if (cephInfo && cephInfo.active) {
@@ -5345,11 +5982,13 @@
       if (ov !== 'auto') return ov;
       if (progressOutcome) {
         if (progressOutcome === 'aso') return 'aso';
+        if (progressOutcome === 'bracket') return 'bracket';
         if (progressOutcome === 'expander') return 'expander';
         return 'none';
       }
       if (!res) return 'none';
-      if (res.orthoPlan && res.orthoPlan.active) return 'traction';
+      if (res.orthoPlan && res.orthoPlan.active && !(res.phase2Plan && res.phase2Plan.active)) return 'traction';
+      if (res.parentPattern === 'bracket' || res.parentPattern === 'bracket_extract') return 'bracket';
       if (res.preOrthoMode === 'hybrid' || (res.showExpander && res.showPreOrtho)) return 'hybrid';
       if (res.showExpander) return 'expander';
       if (res.showPreOrtho) return 'preortho';
@@ -5615,6 +6254,7 @@
         expander: '中央の拡大ネジの溝や金属のバネ（クラスプ）の周囲に汚れが溜まりやすいため、やわらかい歯ブラシで優しくなで洗いしてください。',
         hybrid: '拡大床のネジ・バネ周り、プレオルソの溝ともに、やわらかい歯ブラシで優しく水洗いしてください（強くこすりすぎない）。',
         aso: '透明なマウスピースの内側（歯が当たる面）に唾液や汚れが残りやすいため、外すたびに水でやさしく洗い流してください。',
+        bracket: 'ブラケットの周りとワイヤーの下に汚れが残りやすいため、普通の歯ブラシに加えて「山切り（ワンタフト）ブラシ」と「歯間ブラシ」を併用し、鏡を見ながら毎食後に丁寧に磨きましょう。就寝前のフッ素洗口もむし歯予防にとても効果的です。',
         traction: 'お口の中の固定式装置（奥歯の金属バンド・ワイヤー周り）は外せないため、毎食後に小さい山切りブラシ（ワンタフトブラシ）とフッ素洗口で丁寧に磨いてください。お口の外のパッド（額・あご当て）は汗を濡れタオル等で拭き取り清潔に保ちます。'
       }[applianceType] || '外したら毎回、水またはぬるま湯とやわらかい歯ブラシで優しく洗ってください。';
 
@@ -5623,39 +6263,61 @@
         expander: 'ネジ回し用キーは紛失しやすいため、専用ケースと一緒に保管してください。来院時は装置とキーを必ずご持参ください。',
         hybrid: '拡大床とプレオルソを間違えないよう専用ケースで保管し、来院時は使用中の装置とネジ回しキーを必ずご持参ください。',
         aso: '1つ前の段階のマウスピースは、万が一の紛失・破損時の後戻り防止に使うため捨てずに保管し、来院時もご持参ください。',
+        bracket: 'お渡しする「矯正用保護ワックス（粘土のような保護材）」と歯みがきセットをポーチに入れ、学校や外出先にも携帯すると安心です。上下にかける小さなゴム（顎間ゴム）を使う時期は、予備のゴムも一緒に持ち歩きましょう。',
         traction: 'キャラメル・ハイチュウ・ガムなど粘着性の高いお菓子は、奥歯の固定式バンドが浮いたり外れる原因になるため控えてください。来院時はお口の外の牽引装置と予備ゴムも必ずご持参ください。'
       }[applianceType] || '来院時は必ず専用ケースに入れてご持参ください。';
 
+      const isFixedBracket = (applianceType === 'bracket');
       const colCls = (showW && showM) ? 'grid-cols-1 sm:grid-cols-2' : 'grid-cols-1';
 
       return `
         <div class="print-card bg-white rounded-2xl border border-teal-200 shadow-sm p-3.5 space-y-2">
           <h3 class="text-xs sm:text-sm font-bold text-teal-900">
-            ${showW && showM ? '🫧 装置の洗浄方法 ＆ 📦 管理・保管方法' : showW ? '🫧 装置の洗浄方法（お手入れ）' : '📦 装置の管理・保管方法'}
+            ${isFixedBracket
+              ? (showW && showM ? '🪥 毎日の歯みがきケア ＆ 📦 携帯グッズ・食事管理' : showW ? '🪥 ワイヤー矯正中の歯みがき方法' : '📦 携帯グッズ・食事管理のポイント')
+              : (showW && showM ? '🫧 装置の洗浄方法 ＆ 📦 管理・保管方法' : showW ? '🫧 装置の洗浄方法（お手入れ）' : '📦 装置の管理・保管方法')
+            }
           </h3>
           <div class="grid ${colCls} gap-2.5 text-xs">
             ${showW ? `
               <div class="bg-teal-50/60 border border-teal-200 rounded-xl p-2.5 space-y-1">
-                <div class="font-bold text-teal-900">🫧 毎日の洗浄方法</div>
-                <ul class="text-[11px] text-slate-700 list-disc list-inside space-y-0.5 leading-relaxed">
-                  <li>外したら毎回、<b>水またはぬるま湯</b>で洗い流します。</li>
-                  <li><b>熱湯・食洗機・漂白剤は変形するため絶対NG</b>です。</li>
-                  <li><b>研磨剤入りの歯磨き粉は使わず</b>、水とやわらかい歯ブラシで洗います。</li>
-                  <li>においやぬめりが気になるときは、週1〜2回<b>マウスピース・矯正装置専用洗浄剤</b>をお使いください。</li>
-                  <li>${washSpecific}</li>
-                </ul>
+                <div class="font-bold text-teal-900">${isFixedBracket ? '🪥 毎日の歯みがきポイント' : '🫧 毎日の洗浄方法'}</div>
+                ${isFixedBracket ? `
+                  <ul class="text-[11px] text-slate-700 list-disc list-inside space-y-0.5 leading-relaxed">
+                    <li>歯ブラシの毛先を<b>ワイヤーの上側・下側から斜め45度</b>に当てて小刻みに優しく磨きます。</li>
+                    <li><b>歯ぐきとの境目</b>や<b>奥歯のチューブ周り</b>は汚れが残りやすいため特に丁寧に磨きましょう。</li>
+                    <li>${washSpecific}</li>
+                  </ul>
+                ` : `
+                  <ul class="text-[11px] text-slate-700 list-disc list-inside space-y-0.5 leading-relaxed">
+                    <li>外したら毎回、<b>水またはぬるま湯</b>で洗い流します。</li>
+                    <li><b>熱湯・食洗機・漂白剤は変形するため絶対NG</b>です。</li>
+                    <li><b>研磨剤入りの歯磨き粉は使わず</b>、水とやわらかい歯ブラシで洗います。</li>
+                    <li>においやぬめりが気になるときは、週1〜2回<b>マウスピース・矯正装置専用洗浄剤</b>をお使いください。</li>
+                    <li>${washSpecific}</li>
+                  </ul>
+                `}
               </div>
             ` : ''}
             ${showM ? `
               <div class="bg-sky-50/60 border border-sky-200 rounded-xl p-2.5 space-y-1">
-                <div class="font-bold text-sky-900">📦 保管・管理のポイント</div>
-                <ul class="text-[11px] text-slate-700 list-disc list-inside space-y-0.5 leading-relaxed">
-                  <li>外したら必ず<b>専用の保管ケース</b>へ（<b>ティッシュに包むと誤って捨てる事故が非常に多い</b>です）。</li>
-                  <li>洗った後は水気を軽く切ってから保管し、ケースもときどき洗って清潔に保ちます。</li>
-                  <li>直射日光・夏の車内・暖房のそばなど<b>高温になる場所</b>は変形するため避けてください。</li>
-                  <li>犬・猫などのペットが噛んで壊すことがあるため、手の届かない場所に保管してください。</li>
-                  <li>${manageSpecific}</li>
-                </ul>
+                <div class="font-bold text-sky-900">${isFixedBracket ? '📦 食事とトラブル予防のポイント' : '📦 保管・管理のポイント'}</div>
+                ${isFixedBracket ? `
+                  <ul class="text-[11px] text-slate-700 list-disc list-inside space-y-0.5 leading-relaxed">
+                    <li><b>硬いもの（氷・硬いおせんべい・りんごの丸かじり等）</b>はブラケットが外れる原因になるため、一口サイズに切って奥歯で噛みましょう。</li>
+                    <li><b>キャラメル・ハイチュウ・ガムなど粘着性の高いお菓子</b>はワイヤーに絡まるため控えてください。</li>
+                    <li>スポーツや楽器演奏がある場合は、唇の内側を守るカバーやワックスをご案内しますのでご相談ください。</li>
+                    <li>${manageSpecific}</li>
+                  </ul>
+                ` : `
+                  <ul class="text-[11px] text-slate-700 list-disc list-inside space-y-0.5 leading-relaxed">
+                    <li>外したら必ず<b>専用の保管ケース</b>へ（<b>ティッシュに包むと誤って捨てる事故が非常に多い</b>です）。</li>
+                    <li>洗った後は水気を軽く切ってから保管し、ケースもときどき洗って清潔に保ちます。</li>
+                    <li>直射日光・夏の車内・暖房のそばなど<b>高温になる場所</b>は変形するため避けてください。</li>
+                    <li>犬・猫などのペットが噛んで壊すことがあるため、手の届かない場所に保管してください。</li>
+                    <li>${manageSpecific}</li>
+                  </ul>
+                `}
               </div>
             ` : ''}
           </div>
@@ -5954,6 +6616,133 @@
       `;
     }
 
+    function buildBracketDiagramSVG() {
+      return `
+        <svg viewBox="0 0 640 222" class="w-full h-auto rounded-xl border border-indigo-200 bg-gradient-to-br from-indigo-50/60 to-white" role="img" aria-label="マルチブラケット（ワイヤー矯正）の特徴とマウスピースとの違い図解">
+          <defs>
+            <marker id="arrowIndigoBrk" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#4f46e5"/>
+            </marker>
+            <marker id="arrowTealBrk" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#0d9488"/>
+            </marker>
+          </defs>
+
+          <!-- Left Panel: 3D Root & Vertical Control with Multi-Brackets -->
+          <rect x="10" y="10" width="308" height="202" rx="12" fill="#ffffff" stroke="#c7d2fe" stroke-width="1.5"/>
+          <text x="22" y="30" font-size="11.3" font-weight="700" fill="#312e81">① マルチブラケット（ワイヤー矯正）のしくみ</text>
+
+          <!-- Teeth + Roots + Aesthetic Brackets + Archwire Illustration -->
+          <g transform="translate(26, 44)">
+            <!-- Root zone background -->
+            <rect x="4" y="2" width="256" height="44" rx="8" fill="#fff1f2" fill-opacity="0.65"/>
+            <text x="14" y="16" font-size="8.2" font-weight="700" fill="#be123c">歯ぐきの中の「歯の根っこ」まで平行・3次元コントロール</text>
+
+            <!-- 5 stylized teeth with roots (Incisors, Canine, Premolar, Molar) -->
+            <!-- Tooth 1 (Incisor) -->
+            <path d="M 28 24 Q 36 18 44 24 L 46 52 L 26 52 Z" fill="#fde68a" fill-opacity="0.45" stroke="#cbd5e1"/>
+            <rect x="23" y="50" width="26" height="34" rx="6" fill="#ffffff" stroke="#64748b" stroke-width="1.4"/>
+            <!-- Aesthetic white/clear bracket -->
+            <rect x="30" y="61" width="12" height="10" rx="2" fill="#f8fafc" stroke="#6366f1" stroke-width="1.5"/>
+
+            <!-- Tooth 2 (Lateral) -->
+            <path d="M 74 24 Q 81 18 88 24 L 90 52 L 72 52 Z" fill="#fde68a" fill-opacity="0.45" stroke="#cbd5e1"/>
+            <rect x="69" y="50" width="24" height="33" rx="6" fill="#ffffff" stroke="#64748b" stroke-width="1.4"/>
+            <rect x="75" y="61" width="12" height="10" rx="2" fill="#f8fafc" stroke="#6366f1" stroke-width="1.5"/>
+
+            <!-- Tooth 3 (Canine - torque/rotation arrow) -->
+            <path d="M 118 20 Q 126 14 134 20 L 136 52 L 116 52 Z" fill="#fde68a" fill-opacity="0.45" stroke="#cbd5e1"/>
+            <rect x="113" y="49" width="26" height="36" rx="7" fill="#ffffff" stroke="#64748b" stroke-width="1.4"/>
+            <rect x="120" y="61" width="12" height="10" rx="2" fill="#f8fafc" stroke="#6366f1" stroke-width="1.5"/>
+            <line x1="114" y1="35" x2="138" y2="35" stroke="#0d9488" stroke-width="1.8" marker-start="url(#arrowTealBrk)" marker-end="url(#arrowTealBrk)"/>
+
+            <!-- Tooth 4 (Premolar) -->
+            <path d="M 164 25 Q 171 19 178 25 L 180 52 L 162 52 Z" fill="#fde68a" fill-opacity="0.45" stroke="#cbd5e1"/>
+            <rect x="159" y="51" width="25" height="32" rx="6" fill="#ffffff" stroke="#64748b" stroke-width="1.4"/>
+            <rect x="165" y="61" width="12" height="10" rx="2" fill="#e2e8f0" stroke="#475569" stroke-width="1.4"/>
+
+            <!-- Tooth 5 (Molar with buccal tube + vertical height control arrow) -->
+            <path d="M 206 24 L 214 52 L 234 52 L 240 24 Z" fill="#fde68a" fill-opacity="0.45" stroke="#cbd5e1"/>
+            <rect x="203" y="51" width="40" height="32" rx="7" fill="#ffffff" stroke="#64748b" stroke-width="1.4"/>
+            <rect x="215" y="60" width="16" height="12" rx="2" fill="#cbd5e1" stroke="#334155" stroke-width="1.5"/>
+            <line x1="252" y1="48" x2="252" y2="85" stroke="#4f46e5" stroke-width="2" marker-start="url(#arrowIndigoBrk)" marker-end="url(#arrowIndigoBrk)"/>
+
+            <!-- Continuous Archwire -->
+            <line x1="14" y1="66" x2="246" y2="66" stroke="#4f46e5" stroke-width="2.4"/>
+          </g>
+
+          <rect x="22" y="142" width="284" height="58" rx="8" fill="#eef2ff" stroke="#a5b4fc"/>
+          <text x="164" y="158" text-anchor="middle" font-size="9.5" font-weight="700" fill="#312e81">✨ 目立ちにくい白・透明の審美ブラケットも選択可能</text>
+          <text x="164" y="173" text-anchor="middle" font-size="8.4" fill="#4338ca">24時間持続するやさしい力で「歯の根っこ」「ねじれ」「奥歯の高さ」まで</text>
+          <text x="164" y="186" text-anchor="middle" font-size="8.4" fill="#4338ca">3次元的に動かし、しっかり噛める美しい歯並びへ導きます</text>
+
+          <!-- Right Panel: Why Wire Instead of Mouthpiece? -->
+          <rect x="328" y="10" width="302" height="202" rx="12" fill="#ffffff" stroke="#c7d2fe" stroke-width="1.5"/>
+          <text x="340" y="30" font-size="11.3" font-weight="700" fill="#312e81">② マウスピース矯正とワイヤー矯正の得意分野</text>
+
+          <!-- Card A: Mouthpiece (Aso Aligner) -->
+          <rect x="340" y="42" width="278" height="68" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.4"/>
+          <text x="352" y="59" font-size="9.8" font-weight="700" fill="#0369a1">💎 透明マウスピース（アソアライナー）</text>
+          <text x="352" y="75" font-size="8.5" fill="#334155">◎ 得意：すき間が3mm以内の「軽いガタガタ」を傾けて並べる動き</text>
+          <text x="352" y="90" font-size="8.5" font-weight="700" fill="#b45309">△ 苦手：奥歯の高さを出す・沈める動き／強いねじれ／根っこの平行移動</text>
+          <text x="352" y="103" font-size="7.9" fill="#64748b">※無理に使うと奥歯が噛まなくなったり、前歯が外へ倒れる原因になります</text>
+
+          <!-- Card B: Multi-Bracket (Wire-First) -->
+          <rect x="340" y="118" width="278" height="82" rx="10" fill="#eef2ff" stroke="#818cf8" stroke-width="1.6"/>
+          <text x="352" y="136" font-size="10" font-weight="700" fill="#3730a3">🔩 マルチブラケット（ワイヤー矯正）が安心な理由</text>
+          <text x="352" y="153" font-size="8.6" fill="#1e1b4b">● 深い噛み合わせ・開咬などの「奥歯の高さ調整」が正確にできる</text>
+          <text x="352" y="168" font-size="8.6" fill="#1e1b4b">● 八重歯・強いねじれ・抜歯スペースも「根っこごと」きれいに移動</text>
+          <text x="352" y="183" font-size="8.6" fill="#1e1b4b">● 上下の奥歯がパチッと噛み合う、後戻りしにくいゴールを作れる</text>
+          <text x="352" y="195" font-size="7.9" font-weight="700" fill="#4338ca">（ワイヤーで土台を整えた後、最後の微調整でマウスピースを使う方法もあります）</text>
+        </svg>
+      `;
+    }
+
+    function buildBracketParentBlock(res) {
+      const p2 = res?.phase2Plan;
+      const brkName = p2?.bracketSpec?.shortName || 'マルチブラケット（審美白/透明 または メタル選択可）';
+      const isHybridFinish = p2?.strategyKey === 'wire_then_aso';
+
+      return `
+        <div class="print-card bg-white rounded-2xl border-2 border-indigo-300 shadow-sm p-3.5 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="text-sm font-bold text-indigo-950">🔩 マルチブラケット（ワイヤー矯正）の特徴と過ごし方ガイド</h3>
+            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-indigo-700 text-white">固定式（通院目安：月1回の調整）</span>
+          </div>
+
+          ${buildBracketDiagramSVG()}
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+            <div class="bg-indigo-50/60 border border-indigo-200 rounded-xl p-2.5 space-y-1">
+              <div class="font-bold text-indigo-950">✨ 装置の特徴（${brkName}）</div>
+              <ul class="text-[11px] text-slate-700 list-disc list-inside space-y-0.5 leading-relaxed">
+                <li>歯の表面に小さな装置（ブラケット）をつけ、細いワイヤーのしなやかな力で<b>24時間休みなく効率的に歯を動かす</b>最も確実な矯正法です。</li>
+                <li>マウスピースでは難しい<b>「奥歯の高さ調整」「歯の根っこの角度」「上下の噛み合わせ」</b>まで精密に整えられます。</li>
+                <li>前歯には<b>目立ちにくい白や透明の審美ブラケット</b>を選ぶこともできます。${isHybridFinish ? 'また、難しい移動がワイヤーで完了した後の最終仕上げにマウスピースを組み合わせます。' : ''}</li>
+              </ul>
+            </div>
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5 space-y-1">
+              <div class="font-bold text-slate-800">📅 毎月の調整と日常生活のポイント</div>
+              <ol class="text-[11px] text-slate-700 list-decimal list-inside space-y-0.5 leading-relaxed">
+                <li><b>約1ヶ月に1回の通院</b>でワイヤーの調整・交換とお口のクリーニングを行います。</li>
+                <li>装着直後や調整後の<b>2〜3日間は歯が浮くような違和感・噛むとジーンとする感覚</b>が出ますが、歯が動き始めた正常なサインです（おかゆ・うどん・ヨーグルト等やわらかい食事が安心です）。</li>
+                <li>先生から<b>「上下にかける小さなゴム（顎間ゴム）」</b>の指示が出た時期は、毎日忘れずかけることで治療期間がぐっと短縮します。</li>
+              </ol>
+            </div>
+          </div>
+
+          <div class="bg-amber-50 border border-amber-300 rounded-xl p-2.5 space-y-1 text-xs">
+            <div class="font-bold text-amber-900">💡 ワイヤーがチクチク当たる・装置が外れてしまった場合</div>
+            <ul class="text-[11px] text-amber-950 list-disc list-inside space-y-0.5 leading-relaxed">
+              <li><b>頬や唇の内側に装置が当たって口内炎になりそうな時：</b>お渡しする<b>「矯正用ワックス」</b>を米粒大にちぎって丸め、当たる装置の上からペタッと貼ると痛みをすぐ防げます（食事前に外し、万一飲み込んでも無害な素材です）。</li>
+              <li><b>歯が動いて奥からワイヤーの端が少し出てチクチクする時：</b>ご自宅のニッパー等で切ると粘膜を傷つけ危険なため、ワックスで保護してクリニックへご連絡ください（すぐにカット調整できます）。</li>
+              <li><b>ブラケットが1つ外れてしまった時：</b>ワイヤーにぶら下がっていても痛みがなければ緊急ではありません。ワックスで固定し、クリニックへご連絡のうえ付け直しにご来院ください。</li>
+            </ul>
+          </div>
+        </div>
+      `;
+    }
+
     function buildParentApplianceGuide(applianceType, res) {
       if (applianceType === 'none') {
         return `
@@ -5980,6 +6769,8 @@
         html += buildPreOrthoParentBlock(false, true);
       } else if (applianceType === 'aso') {
         html += buildAsoParentBlock();
+      } else if (applianceType === 'bracket') {
+        html += buildBracketParentBlock(res);
       } else if (applianceType === 'traction') {
         html += buildTractionParentBlock(res);
       }
@@ -6095,6 +6886,8 @@
         hybrid: 'あごの幅を広げるケアと、お口周りの筋肉・呼吸のトレーニングの両方が大切です。拡大装置の装着時間（1日12〜14時間以上）をしっかり確保できるよう、下のスケジュールで無理なく進めていきましょう。',
         borderline: '歯の大きさとあごのスペースがぎりぎりの状態です。まずは歯を抜かずに済む可能性を探りますが、お口元や歯ぐきの安全を最優先し、途中で負担が出そうな場合は永久歯列期の本格矯正へ切り替える柔軟な方針で進めます。',
         extract: '歯の大きさや骨格バランスから、無理に広げると口元が出たり将来の後戻りにつながる可能性があります。今は無理な拡大を避け、永久歯が生え揃う時期に向けて矯正専門医と連携しながら最も美しい仕上がりを目指します。',
+        bracket: 'マウスピース矯正は軽いガタガタを傾けて並べるのは得意ですが、奥歯の高さを整えたり、歯の根っこや上下の噛み合わせまで精密に動かすには「マルチブラケット（ワイヤー矯正）」が最も確実で安全です。目立ちにくい白・透明の装置も選べますので、しっかり噛めて後戻りしにくい美しい歯並びへ仕上げていきましょう。',
+        bracket_extract: '歯が並ぶスペースと横顔・口元のバランスを美しく整えるため、永久歯のスペースを確保したうえでマルチブラケット（ワイヤー矯正）にて歯の根っこごと丁寧に動かしていく本格矯正プランをおすすめします。噛み合わせまで緊密で安定したゴールを目指せます。',
         traction: '上下のあごの骨格バランスを整えるには、成長期の今がとても大切なタイミングです。お口の中にしっかり固定する土台の装置と、ご自宅・就寝時に使う成長サポート装置を組み合わせて、無理なくあごの成長を導いていきましょう。',
         aso: '歯並びの土台は良好です。生え変わりのタイミングを見極めながら、透明なマウスピース（アソアライナー）で負担を抑えてきれいに仕上げていきます。',
         observe: '現時点で急いで装置をつける必要はありません。定期検診で生え変わりとお口の成長を見守りながら、必要なタイミングが来たらご提案します。'
@@ -6105,8 +6898,10 @@
     // =========================================================================
     // RENDER RIGHT PANE: MODE 2 (PROGRESS / ASO CHECK)
     // =========================================================================
-    function renderRightProgress(chartInfo, trackInfo) {
+    function renderRightProgress(chartInfo, trackInfo, cephInfo) {
       const f = state.flags;
+      const calc = computeMeasurements();
+      const p2Plan = evaluatePhase2Plan(chartInfo, calc, cephInfo || analyzeCephalometrics());
       const retreats = [];
       if (f.retSpace) retreats.push('片側2〜3mm拡大後も犬歯スペースが半分以上不足');
       if (f.retFlare) retreats.push('前歯の過度な唇側傾斜（フレアアウト・口元突出悪化）');
@@ -6129,12 +6924,30 @@
       let mainCard = '';
       let progressOutcome = 'expander';
       if (retreats.length > 0) {
-        progressOutcome = 'none';
+        progressOutcome = 'bracket';
         mainCard = `
           <div class="print-card relative overflow-hidden rounded-2xl border-2 border-red-300 bg-red-50 p-4 text-red-900">
             <div class="text-xs font-bold mb-1">拡大途中チェック判定</div>
-            <h2 class="text-lg font-bold mb-2 ${spot2Src ? 'pr-16' : ''}">${isParent ? 'お口の安全を優先し、拡大を終了して将来の本格矯正へ切り替えます' : '🚨 拡大即中止 → 現状保定 → 2期抜歯ブラケットへ方針変更'}</h2>
+            <h2 class="text-lg font-bold mb-2 ${spot2Src ? 'pr-16' : ''}">${isParent ? 'お口の安全を優先し、拡大を終了してワイヤー（ブラケット）本格矯正へ切り替えます' : '🚨 拡大即中止 → 現状保定 → 2期抜歯マルチブラケット（ワイヤー必須）へ方針変更'}</h2>
             ${!isParent ? `<ul class="text-xs list-disc list-inside space-y-1 ${spot2Src ? 'pr-16' : ''}">${retreats.map(r => `<li>${r}</li>`).join('')}</ul>` : ''}
+            ${spot2Html}
+          </div>
+        `;
+      } else if (p2Plan.wireMandatory) {
+        progressOutcome = 'bracket';
+        mainCard = `
+          <div class="print-card relative overflow-hidden rounded-2xl border-2 border-indigo-400 bg-indigo-50 p-4 text-indigo-950 space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-1">
+              <span class="text-xs font-bold">拡大後の仕上げ装置鑑別（ワイヤー vs アソアライナー）</span>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-700 text-white">ワイヤーありき誘導</span>
+            </div>
+            <h2 class="text-base sm:text-lg font-bold ${spot2Src ? 'pr-16' : ''}">${isParent ? 'あごの土台作りが進みました！仕上げは噛み合わせや奥歯の高さまで精密に整う「ワイヤー（ブラケット）矯正」をおすすめします' : '🔩 アソアライナー単独は不適 → 2期マルチブラケット（ワイヤーありき）へ移行推奨'}</h2>
+            ${!isParent ? `
+              <p class="text-xs text-slate-700">アソアライナーは軽い叢生の傾斜移動限定であり、以下の難移動（特に<b>臼歯の沈下・挺出、歯根トルク、上下咬合補正</b>）は苦手なため、ワイヤー矯正で確実に仕上げます。</p>
+              <ul class="text-xs list-disc list-inside space-y-0.5 text-indigo-900 ${spot2Src ? 'pr-16' : ''}">
+                ${p2Plan.wireReasons.map(wr => `<li><b>[${wr.tag}]</b> ${wr.title}</li>`).join('')}
+              </ul>
+            ` : ''}
             ${spot2Html}
           </div>
         `;
@@ -6142,8 +6955,8 @@
         progressOutcome = 'aso';
         mainCard = `
           <div class="print-card relative overflow-hidden rounded-2xl border-2 border-emerald-300 bg-emerald-50 p-4 text-emerald-900">
-            <div class="text-xs font-bold mb-1">拡大途中チェック判定</div>
-            <h2 class="text-lg font-bold mb-1 ${spot2Src ? 'pr-16' : ''}">${isParent ? '土台作りが完了しました！マウスピース矯正（アソアライナー）へ進めます' : '✅ アソアライナー移行 GO'}</h2>
+            <div class="text-xs font-bold mb-1">拡大途中チェック判定（軽度叢生・難移動なし）</div>
+            <h2 class="text-lg font-bold mb-1 ${spot2Src ? 'pr-16' : ''}">${isParent ? '土台作りが完了しました！マウスピース矯正（アソアライナー）へ進めます' : '✅ アソアライナー移行 GO（軽度叢生・臼歯垂直/トルク問題なし）'}</h2>
             ${!isParent && chartInfo.asoExchangeRisk ? `<p class="text-xs font-bold bg-amber-100 text-amber-900 p-2 rounded-lg mt-2 ${spot2Src ? 'pr-16' : ''}">⚠ 歯式上C/D/Eが交換中のため、再印象リスクに注意して進めてください。</p>` : ''}
             ${spot2Html}
           </div>
@@ -6173,11 +6986,11 @@
     // =========================================================================
     function renderRoadmap() {
       const stages = [
-        { min:3,  max:5.9,  age:'3〜5歳',  t:'0期・乳歯列', d:'反対咬合プレオルソ' },
-        { min:6,  max:7.9,  age:'6〜8歳',  t:'混合前期',   d:'骨格拡大・MFT最適期' },
-        { min:8,  max:9.9,  age:'8〜10歳', t:'混合中期',   d:'歯列完成・条件付1期アソ' },
-        { min:10, max:11.9, age:'10〜12歳',t:'混合後期',   d:'交換期待機・保隙' },
-        { min:12, max:13.9, age:'12歳〜',  t:'永久歯列期', d:'アソ本番 / 2期ブラケット' }
+        { min:3,  max:5.9,  age:'3〜5歳',   t:'0期・乳歯列',   d:'反対咬合プレオルソ' },
+        { min:6,  max:7.9,  age:'6〜8歳',   t:'混合前期',     d:'骨格拡大・牽引・MFT' },
+        { min:8,  max:9.9,  age:'8〜10歳',  t:'混合中期',     d:'歯列育成・条件付1期アソ' },
+        { min:10, max:11.9, age:'10〜12歳', t:'混合後期',     d:'交換期待機・リーウェイ保隙' },
+        { min:12, max:18.5, age:'12〜18歳', t:'2期・永久歯列', d:'ブラケット(難) / 軽度アソ' }
       ];
       document.getElementById('roadmap-grid').innerHTML = stages.map(s => {
         const cur = state.age >= s.min && state.age <= s.max;
@@ -6208,7 +7021,7 @@
       document.getElementById('view-clinic').className = v === 'clinic' ? 'px-2.5 py-1 rounded-lg text-xs font-bold bg-teal-700 text-white shadow-sm' : 'px-2.5 py-1 rounded-lg text-xs font-bold text-slate-600';
       document.getElementById('view-parent').className = v === 'parent' ? 'px-2.5 py-1 rounded-lg text-xs font-bold bg-sky-700 text-white shadow-sm' : 'px-2.5 py-1 rounded-lg text-xs font-bold text-slate-600';
       document.getElementById('memo-label').textContent = v === 'parent' ? '📝 先生からのメモ' : '📝 チェアサイドメモ・申し送り';
-      document.getElementById('roadmap-heading').textContent = v === 'parent' ? '🌱 将来の見通し（年齢ロードマップ）' : '🗓️ 年齢別ロードマップ（3〜13歳）';
+      document.getElementById('roadmap-heading').textContent = v === 'parent' ? '🌱 将来の見通し（年齢ロードマップ）' : '🗓️ 年齢別ロードマップ（3〜18歳）';
       updateAll();
     }
 
@@ -6276,13 +7089,14 @@
     // AGE & INTERACTIVE DENTAL CHART ENGINE
     // =========================================================================
     function onAgeChange(val) {
-      state.age = Math.min(13.5, Math.max(3.0, parseFloat(val) || 8.0));
+      state.age = Math.min(18.0, Math.max(3.0, parseFloat(val) || 8.0));
       document.getElementById('age-slider').value = state.age;
       document.getElementById('age-display').textContent = formatAgeLabel(state.age);
       if (document.getElementById('autoResetChart').checked) {
         applyAgePreset(state.age, false);
       }
       setAccordion('phase0', state.age < 6);
+      setAccordion('phase2', state.age >= 11.5);
       setAccordion('calc', state.age >= 6);
       updateAll();
     }
@@ -6443,13 +7257,18 @@
       const has7Half = [0, 13].some(i => u[i] === 'half' || l[i] === 'half');
       const has7Perm = [0, 13].some(i => u[i] === 'perm' || l[i] === 'perm');
 
+      const allPerm1to5 = [2,3,4,5,6,7,8,9,10,11].every(i => u[i] === 'perm' && l[i] === 'perm');
+      const allPerm1to6 = allPerm1to5 && u[1] === 'perm' && u[12] === 'perm' && l[1] === 'perm' && l[12] === 'perm';
+      const allPerm1to7 = allPerm1to6 && u[0] === 'perm' && u[13] === 'perm' && l[0] === 'perm' && l[13] === 'perm';
+      const noDeciduousLeft = [2,3,4,5,6,7,8,9,10,11].every(i => !['deciduous', 'mobile'].includes(u[i]) && !['deciduous', 'mobile'].includes(l[i]));
+
       let hellman = 'ⅢA', hellmanName = '第一大臼歯・前歯萌出完了期';
       if (!has6 && !hasInc) {
         hellman = 'ⅡA'; hellmanName = '乳歯列完成期';
       } else if (has7Perm) {
-        hellman = 'ⅣA'; hellmanName = '第二大臼歯萌出完了期';
-      } else if (has7Half) {
-        hellman = 'ⅢC'; hellmanName = '第二大臼歯萌出開始期';
+        hellman = 'ⅣA'; hellmanName = '第二大臼歯萌出完了期（永久歯列完成）';
+      } else if (has7Half || allPerm1to6) {
+        hellman = 'ⅢC'; hellmanName = has7Half ? '第二大臼歯萌出開始期' : '永久歯1〜6番萌出完了期';
       } else if (hasLatPerm) {
         hellman = 'ⅢB'; hellmanName = '側方歯群交換期';
       } else if (all4IncisorsPerm && u[1] === 'perm' && u[12] === 'perm' && l[1] === 'perm' && l[12] === 'perm') {
@@ -6458,10 +7277,16 @@
         hellman = 'ⅡC'; hellmanName = '第一大臼歯・前歯萌出開始期';
       }
 
+      const isPhase2Dentition = (hellman === 'ⅢC' || hellman === 'ⅣA' || allPerm1to6);
+
       return {
         u2Missing,
         l2Missing,
         all4IncisorsPerm,
+        allPerm1to6,
+        allPerm1to7,
+        noDeciduousLeft,
+        isPhase2Dentition,
         eHealthy,
         asoExchangeRisk,
         claspPlan,
@@ -6631,9 +7456,47 @@
         document.getElementById('cephEUp').value = '-1.0';
         document.getElementById('cephELow').value = '2.0';
         setAccordion('phase0', false);
+        setAccordion('phase2', false);
         setAccordion('calc', true);
         setAccordion('ceph', true);
         document.getElementById('memo-input').value = '7歳6ヶ月・上顎劣成長（SNA 77.0° / ANB -2.2°）を伴う骨格性Ⅲ級＋上顎狭窄。可撤式拡大床ではなく、6番バンド合着の牽引フック付き固定式RPE＋上顎前方牽引フェイスマスク（前下方20〜30°・片側350g・12〜14h）で1期骨格改善を開始。';
+      } else if (val === 'demoPhase2') {
+        document.getElementById('patientNo').value = 'D-PHASE2';
+        document.getElementById('patientName').value = 'Y.N. (2期ワイヤー誘導デモ)';
+        state.age = 13.0;
+        document.getElementById('age-slider').value = 13.0;
+        applyAgePreset(13.0, false);
+        state.flags.biteDeep = true;
+        state.flags.biteOverjet = true;
+        state.phase2 = {
+          enabledMode: 'auto',
+          applianceChoice: 'auto',
+          bracketType: 'aesthetic',
+          molarVert: true,
+          rotTorque: true,
+          class23Midline: true,
+          bodilySpace: false,
+          useTads: false
+        };
+        document.getElementById('interviewMemo').value = 'マウスピース矯正を希望して来院されたが、過蓋咬合と犬歯の強い捻転・ガタガタがある。';
+        document.getElementById('u1R').value = '8.9'; document.getElementById('u1L').value = '8.9';
+        document.getElementById('u2R').value = '7.3'; document.getElementById('u2L').value = '7.3';
+        document.getElementById('uIcw').value = '28.5';
+        document.getElementById('lIcw').value = '24.0';
+        document.getElementById('cephEnabled').checked = true;
+        document.getElementById('cephSna').value = '82.5';
+        document.getElementById('cephSnb').value = '77.0';
+        document.getElementById('cephAnb').value = '5.5';
+        document.getElementById('cephFma').value = '20.5';
+        document.getElementById('cephU1fh').value = '115.0';
+        document.getElementById('cephImpa').value = '95.0';
+        document.getElementById('cephEUp').value = '1.0';
+        document.getElementById('cephELow').value = '1.5';
+        setAccordion('phase0', false);
+        setAccordion('phase2', true);
+        setAccordion('calc', true);
+        setAccordion('ceph', true);
+        document.getElementById('memo-input').value = '13歳0ヶ月・永久歯列（ⅣA）。過蓋咬合（FMA 20.5°ローアングル）＋臼歯挺出による咬合挙上＋犬歯捻転・歯根トルク制御＋中等度叢生（上ALD -4.5mm）あり。アソアライナーは咬合面被覆で臼歯が沈下し過蓋咬合が悪化するため不適とし、審美セラミックマルチブラケット（ワイヤーありき）へ誘導。';
       } else if (val === 'demo1') {
         document.getElementById('patientNo').value = 'D-001';
         document.getElementById('patientName').value = 'H.T. (デモ)';
@@ -6703,6 +7566,7 @@
       state.habitFeatures = {};
       state.interview = {};
       state.orthoTraction = { tractionMode: 'auto', fixedMode: 'auto', tmjSymptom: false };
+      state.phase2 = { enabledMode: 'auto', applianceChoice: 'auto', bracketType: 'aesthetic', molarVert: false, rotTorque: false, class23Midline: false, bodilySpace: false, useTads: false };
       if (document.getElementById('interviewMemo')) document.getElementById('interviewMemo').value = '';
       if (state.parentOptions) state.parentOptions.applianceOverride = 'auto';
       Object.keys(state.flags).forEach(k => state.flags[k] = (k === 'p0Coop' || k === 'p0ParentSupport'));
@@ -6733,6 +7597,7 @@
 
       applyAgePreset(8.0, false);
       setAccordion('phase0', false);
+      setAccordion('phase2', false);
       setAccordion('calc', true);
       setAccordion('ceph', true);
       if (notify) {
@@ -6913,9 +7778,47 @@
         document.getElementById('cephEUp').value = '-1.0';
         document.getElementById('cephELow').value = '2.0';
         setAccordion('phase0', false);
+        setAccordion('phase2', false);
         setAccordion('calc', true);
         setAccordion('ceph', true);
         document.getElementById('memo-input').value = '7歳6ヶ月・上顎劣成長（SNA 77.0° / ANB -2.2°）を伴う骨格性Ⅲ級＋上顎狭窄。可撤式拡大床ではなく、6番バンド合着の牽引フック付き固定式RPE＋上顎前方牽引フェイスマスク（前下方20〜30°・片側350g・12〜14h）で1期骨格改善を開始。';
+      } else if (val === 'demoPhase2') {
+        document.getElementById('patientNo').value = 'D-PHASE2';
+        document.getElementById('patientName').value = 'Y.N. (2期ワイヤー誘導デモ)';
+        state.age = 13.0;
+        document.getElementById('age-slider').value = 13.0;
+        applyAgePreset(13.0, false);
+        state.flags.biteDeep = true;
+        state.flags.biteOverjet = true;
+        state.phase2 = {
+          enabledMode: 'auto',
+          applianceChoice: 'auto',
+          bracketType: 'aesthetic',
+          molarVert: true,
+          rotTorque: true,
+          class23Midline: true,
+          bodilySpace: false,
+          useTads: false
+        };
+        document.getElementById('interviewMemo').value = 'マウスピース矯正を希望して来院されたが、過蓋咬合と犬歯の強い捻転・ガタガタがある。';
+        document.getElementById('u1R').value = '8.9'; document.getElementById('u1L').value = '8.9';
+        document.getElementById('u2R').value = '7.3'; document.getElementById('u2L').value = '7.3';
+        document.getElementById('uIcw').value = '28.5';
+        document.getElementById('lIcw').value = '24.0';
+        document.getElementById('cephEnabled').checked = true;
+        document.getElementById('cephSna').value = '82.5';
+        document.getElementById('cephSnb').value = '77.0';
+        document.getElementById('cephAnb').value = '5.5';
+        document.getElementById('cephFma').value = '20.5';
+        document.getElementById('cephU1fh').value = '115.0';
+        document.getElementById('cephImpa').value = '95.0';
+        document.getElementById('cephEUp').value = '1.0';
+        document.getElementById('cephELow').value = '1.5';
+        setAccordion('phase0', false);
+        setAccordion('phase2', true);
+        setAccordion('calc', true);
+        setAccordion('ceph', true);
+        document.getElementById('memo-input').value = '13歳0ヶ月・永久歯列（ⅣA）。過蓋咬合（FMA 20.5°ローアングル）＋臼歯挺出による咬合挙上＋犬歯捻転・歯根トルク制御＋中等度叢生（上ALD -4.5mm）あり。アソアライナーは咬合面被覆で臼歯が沈下し過蓋咬合が悪化するため不適とし、審美セラミックマルチブラケット（ワイヤーありき）へ誘導。';
       } else if (val === 'demo1') {
         document.getElementById('patientNo').value = 'D-001';
         document.getElementById('patientName').value = 'H.T. (デモ)';
@@ -6984,6 +7887,7 @@
       state.habitFeatures = {};
       state.interview = {};
       state.orthoTraction = { tractionMode: 'auto', fixedMode: 'auto', tmjSymptom: false };
+      state.phase2 = { enabledMode: 'auto', applianceChoice: 'auto', bracketType: 'aesthetic', molarVert: false, rotTorque: false, class23Midline: false, bodilySpace: false, useTads: false };
       if (document.getElementById('interviewMemo')) document.getElementById('interviewMemo').value = '';
       if (state.parentOptions) state.parentOptions.applianceOverride = 'auto';
       Object.keys(state.flags).forEach(k => state.flags[k] = (k === 'p0Coop' || k === 'p0ParentSupport'));
@@ -7017,6 +7921,7 @@
 
       applyAgePreset(8.0, false);
       setAccordion('phase0', false);
+      setAccordion('phase2', false);
       setAccordion('calc', true);
       if (notify) {
         updateAll();
@@ -7074,6 +7979,7 @@
           interview: { ...(state.interview || {}) },
           interviewMemo: document.getElementById('interviewMemo')?.value || '',
           orthoTraction: { ...(state.orthoTraction || { tractionMode: 'auto', fixedMode: 'auto', tmjSymptom: false }) },
+          phase2: { ...ensurePhase2State() },
           u1R: document.getElementById('u1R').value, u1L: document.getElementById('u1L').value,
           u2R: document.getElementById('u2R').value, u2L: document.getElementById('u2L').value,
           uIcw: document.getElementById('uIcw').value,
@@ -7138,6 +8044,7 @@
       state.interview = { ...(s.interview || {}) };
       if (document.getElementById('interviewMemo')) document.getElementById('interviewMemo').value = s.interviewMemo || '';
       state.orthoTraction = { tractionMode: 'auto', fixedMode: 'auto', tmjSymptom: false, ...(s.orthoTraction || {}) };
+      state.phase2 = { enabledMode: 'auto', applianceChoice: 'auto', bracketType: 'aesthetic', molarVert: false, rotTorque: false, class23Midline: false, bodilySpace: false, useTads: false, ...(s.phase2 || {}) };
 
       document.getElementById('u1R').value = s.u1R; document.getElementById('u1L').value = s.u1L;
       document.getElementById('u2R').value = s.u2R; document.getElementById('u2L').value = s.u2L;
@@ -7174,6 +8081,7 @@
       }
 
       setAccordion('phase0', state.age < 6);
+      setAccordion('phase2', state.age >= 11.5 || state.phase2.enabledMode === 'force_on');
       setAccordion('calc', state.age >= 6);
       setAccordion('ceph', Boolean(sc.enabled) || state.age >= 6);
       switchMode(rec.mode || 'initial');
@@ -7264,7 +8172,7 @@
         return;
       }
 
-      const pills = { red:'bg-red-100 text-red-800', amber:'bg-amber-100 text-amber-800', blue:'bg-blue-100 text-blue-800', emerald:'bg-emerald-100 text-emerald-800', sky:'bg-sky-100 text-sky-800' };
+      const pills = { red:'bg-red-100 text-red-800', amber:'bg-amber-100 text-amber-800', blue:'bg-blue-100 text-blue-800', indigo:'bg-indigo-100 text-indigo-800', emerald:'bg-emerald-100 text-emerald-800', sky:'bg-sky-100 text-sky-800' };
 
       el.innerHTML = folders.map(f => {
         const lat = f.latest;
@@ -7308,7 +8216,7 @@
       document.getElementById('drawer-title').textContent = `No.${folder.patientNo || '—'} ${folder.patientName}`;
       document.getElementById('drawer-subtitle').textContent = `全${folder.visitCount}回の経時タイムライン（初診 → 最新）`;
 
-      const pills = { red:'bg-red-100 text-red-800', amber:'bg-amber-100 text-amber-800', blue:'bg-blue-100 text-blue-800', emerald:'bg-emerald-100 text-emerald-800', sky:'bg-sky-100 text-sky-800' };
+      const pills = { red:'bg-red-100 text-red-800', amber:'bg-amber-100 text-amber-800', blue:'bg-blue-100 text-blue-800', indigo:'bg-indigo-100 text-indigo-800', emerald:'bg-emerald-100 text-emerald-800', sky:'bg-sky-100 text-sky-800' };
 
       const headerAction = `
         <div class="bg-teal-50 border border-teal-200 rounded-xl p-2.5 flex items-center justify-between gap-2">
