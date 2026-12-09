@@ -24,6 +24,10 @@
       --primary-light: #f0fdfa;
       --warm-bg: #fafaf8;
     }
+    html, body {
+      overflow-x: clip;
+      max-width: 100%;
+    }
     body {
       font-family: 'Inter', 'Noto Sans JP', -apple-system, BlinkMacSystemFont, sans-serif;
       background-color: var(--warm-bg);
@@ -192,43 +196,43 @@
 <body class="min-h-screen flex flex-col">
 
   <!-- Toast Notification -->
-  <div id="toast" class="no-print fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 bg-slate-800 text-white px-4 py-3 rounded-xl shadow-lg flex items-center gap-2 text-sm font-medium pointer-events-none">
+  <div id="toast" class="no-print fixed bottom-4 right-3 left-3 sm:left-auto sm:right-5 sm:max-w-md z-50 transform translate-y-20 opacity-0 transition-all duration-300 bg-slate-800 text-white px-4 py-3 rounded-xl shadow-lg flex items-center gap-2 text-sm font-medium pointer-events-none">
     <span id="toast-icon">✅</span>
-    <span id="toast-msg">保存しました</span>
+    <span id="toast-msg" class="truncate">保存しました</span>
   </div>
 
   <!-- ==================== FIXED HEADER ==================== -->
-  <header class="no-print sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-teal-100 shadow-sm">
+  <header class="no-print lg:sticky lg:top-0 z-30 bg-white/95 backdrop-blur border-b border-teal-100 shadow-sm">
     <div class="max-w-[1660px] mx-auto px-3 sm:px-5 py-2 flex flex-wrap items-center justify-between gap-2">
       <!-- Clinic Brand + Spot ① Real Image Mascot Badge -->
-      <div class="flex items-center gap-2.5">
+      <div class="flex items-center gap-2.5 min-w-0">
         <button type="button" id="char-spot-1" onclick="openCharModal()" class="char-spot w-11 h-11 rounded-full bg-gradient-to-br from-teal-50 to-sky-50 border-2 border-dashed border-teal-300 hover:border-teal-500 shadow-sm flex items-center justify-center overflow-hidden flex-shrink-0 transition" title="クリックしてシーラ＆リッスルの実画像を設定">
           <img id="img-spot-1" alt="シーラ＆リッスル" class="hidden w-full h-full object-cover">
           <span id="ph-spot-1" class="text-[9px] font-bold text-teal-700 leading-tight text-center px-1">キャラ<br>登録</span>
         </button>
-        <div>
+        <div class="min-w-0">
           <div class="flex items-center gap-1.5">
-            <span class="inline-flex items-center justify-center w-5 h-5 rounded-md bg-teal-700 text-white font-bold text-xs shadow-sm">歯</span>
-            <h1 class="text-sm sm:text-base font-bold text-slate-800 leading-tight">ふみえ歯科クリニック</h1>
+            <span class="inline-flex items-center justify-center w-5 h-5 rounded-md bg-teal-700 text-white font-bold text-xs shadow-sm flex-shrink-0">歯</span>
+            <h1 class="text-sm sm:text-base font-bold text-slate-800 leading-tight truncate">ふみえ歯科クリニック</h1>
           </div>
-          <p class="text-[11px] text-teal-700 font-bold">小児・2期矯正 総合適応判定・経時管理システム（3〜18歳・セファロ＆ワイヤー/アソ鑑別統合版）</p>
+          <p class="text-[10px] sm:text-[11px] text-teal-700 font-bold leading-snug">小児・2期矯正 総合適応判定・経時管理（3〜18歳）</p>
         </div>
       </div>
 
       <!-- Mode Switcher Tabs -->
-      <div class="flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200">
-        <button id="tab-initial" onclick="switchMode('initial')" class="px-3 py-1.5 rounded-lg text-xs font-bold transition-all bg-white text-teal-700 shadow-sm">
+      <div class="w-full sm:w-auto flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200">
+        <button id="tab-initial" onclick="switchMode('initial')" class="flex-1 sm:flex-none px-2.5 sm:px-3 py-1.5 rounded-lg text-[11px] sm:text-xs font-bold transition-all bg-white text-teal-700 shadow-sm">
           ① 初診・総合判定
         </button>
-        <button id="tab-progress" onclick="switchMode('progress')" class="px-3 py-1.5 rounded-lg text-xs font-bold transition-all text-slate-600 hover:text-slate-800">
+        <button id="tab-progress" onclick="switchMode('progress')" class="flex-1 sm:flex-none px-2.5 sm:px-3 py-1.5 rounded-lg text-[11px] sm:text-xs font-bold transition-all text-slate-600 hover:text-slate-800">
           ② 拡大途中・アソ移行チェック
         </button>
       </div>
 
       <!-- Demo, Character Loader, View Mode & Action Buttons -->
-      <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+      <div class="w-full lg:w-auto min-w-0 flex flex-wrap items-center gap-1.5 sm:gap-2">
         <!-- Demo Case Selector -->
-        <select id="demo-select" onchange="loadDemoCase(this.value)" class="px-2 py-1.5 text-xs font-bold bg-amber-50 text-amber-900 border border-amber-300 rounded-xl outline-none cursor-pointer">
+        <select id="demo-select" onchange="loadDemoCase(this.value)" class="w-full sm:w-auto sm:max-w-[205px] min-w-0 truncate px-2 py-1.5 text-xs font-bold bg-amber-50 text-amber-900 border border-amber-300 rounded-xl outline-none cursor-pointer">
           <option value="">✨ デモ症例読込...</option>
           <option value="timeline1042">📈 経時デモ患者投入（No.1042：初診→3M→6Mの3回記録）</option>
           <option value="demoCeph">📐 セファロ精密判定デモ（9歳4ヶ月・前歯唇側傾斜過大→抜歯アップグレード）</option>
@@ -286,7 +290,7 @@
   <main id="main-grid" class="flex-1 max-w-[1660px] w-full mx-auto p-3 sm:p-4 grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
 
     <!-- ==================== LEFT PANE: INPUT CARDS ==================== -->
-    <section id="left-pane" class="no-print lg:col-span-6 xl:col-span-5 space-y-3.5">
+    <section id="left-pane" class="no-print min-w-0 w-full lg:col-span-6 xl:col-span-5 space-y-3.5">
 
       <!-- SECTION 1: Basic Info & Age (3.0 - 18.0 yr) -->
       <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 space-y-3">
@@ -426,7 +430,8 @@
         </div>
 
         <!-- Dental Chart Grid (Upper & Lower) -->
-        <div class="bg-slate-50 rounded-xl p-2 border border-slate-200 space-y-2 overflow-x-auto">
+        <div class="bg-slate-50 rounded-xl p-2 border border-slate-200 space-y-2 overflow-x-auto touch-pan-x" style="-webkit-overflow-scrolling: touch;">
+          <div class="text-[10px] text-slate-400 font-bold sm:hidden">← スマホ時は歯式を左右にスワイプして全歯選択できます →</div>
           <div class="flex justify-between text-[10px] font-bold text-slate-400 px-1">
             <span>◀ 患者 右側 (R)</span>
             <span>正中</span>
@@ -1041,7 +1046,7 @@
     </section>
 
     <!-- ==================== RIGHT PANE: STICKY CLINICAL OUTPUT ==================== -->
-    <section id="right-pane" class="lg:col-span-6 xl:col-span-7 lg:sticky lg:top-16 space-y-3.5">
+    <section id="right-pane" class="min-w-0 w-full lg:col-span-6 xl:col-span-7 lg:sticky lg:top-16 space-y-3.5">
 
       <!-- A4 Print Header -->
       <div class="print-only hidden border-b-2 border-teal-700 pb-2 mb-2">
@@ -1119,8 +1124,8 @@
   </main>
 
   <!-- ==================== CEPHALOMETRIC IMAGE PLOTTER MODAL ==================== -->
-  <div id="ceph-modal-overlay" onclick="closeCephModal()" class="no-print fixed inset-0 bg-slate-950/75 z-50 hidden flex items-center justify-center p-2 sm:p-4">
-    <div onclick="event.stopPropagation()" class="bg-slate-900 text-white rounded-2xl border border-indigo-500/50 shadow-2xl max-w-6xl w-full h-[92vh] flex flex-col overflow-hidden">
+  <div id="ceph-modal-overlay" onclick="closeCephModal()" class="no-print fixed inset-0 bg-slate-950/75 z-50 hidden flex items-center justify-center p-1.5 sm:p-4">
+    <div onclick="event.stopPropagation()" class="bg-slate-900 text-white rounded-2xl border border-indigo-500/50 shadow-2xl max-w-6xl w-full h-[94dvh] max-h-[94vh] flex flex-col overflow-hidden">
       <!-- Modal Header -->
       <div class="px-4 py-2.5 bg-slate-800 border-b border-slate-700 flex flex-wrap items-center justify-between gap-2">
         <div>
@@ -1145,9 +1150,9 @@
       </div>
 
       <!-- Modal Body: Left Canvas + Right Landmark Stepper & Live Angles -->
-      <div class="flex-1 grid grid-cols-1 lg:grid-cols-12 overflow-hidden">
+      <div class="flex-1 grid grid-cols-1 lg:grid-cols-12 overflow-y-auto lg:overflow-hidden">
         <!-- Interactive Canvas Area -->
-        <div class="lg:col-span-7 xl:col-span-8 relative bg-black flex flex-col overflow-hidden select-none">
+        <div class="lg:col-span-7 xl:col-span-8 min-h-[280px] sm:min-h-[360px] lg:min-h-0 relative bg-black flex flex-col overflow-hidden select-none">
           <!-- Canvas Toolbar -->
           <div class="px-3 py-1.5 bg-slate-900/90 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2 text-xs z-10">
             <div class="flex flex-wrap items-center gap-1.5">
@@ -1193,7 +1198,7 @@
         </div>
 
         <!-- Right Control & Live Calculation Panel -->
-        <div class="lg:col-span-5 xl:col-span-4 bg-slate-900 border-l border-slate-800 p-3 flex flex-col justify-between overflow-y-auto space-y-2.5 text-xs">
+        <div class="lg:col-span-5 xl:col-span-4 bg-slate-900 border-t lg:border-t-0 lg:border-l border-slate-800 p-3 flex flex-col justify-between lg:overflow-y-auto space-y-2.5 text-xs">
           <div class="space-y-2.5">
             <!-- Current Target Step Box + Micro-Adjust Controls -->
             <div class="bg-indigo-950/90 border border-indigo-500/60 rounded-xl p-2.5 space-y-1.5">
@@ -4964,19 +4969,19 @@
             <div class="space-y-1.5 text-[10px] font-bold">
               <div>
                 <div class="flex justify-between text-slate-600 mb-0.5"><span>推奨A（拡大期）</span><span class="text-teal-800">拡大床 計13〜14時間</span></div>
-                <div class="w-full h-5 rounded-lg overflow-hidden flex border border-slate-300">
-                  <div class="bg-slate-200 text-slate-700 flex items-center justify-center" style="width:35%">学校・通学（外す/MFT）</div>
-                  <div class="bg-teal-600 text-white flex items-center justify-center" style="width:27%">帰宅後：拡大床</div>
-                  <div class="bg-teal-700 text-white flex items-center justify-center border-l border-teal-500" style="width:38%">就寝時：拡大床</div>
+                <div class="w-full min-h-[24px] h-auto rounded-lg overflow-hidden flex border border-slate-300 text-[9px] sm:text-[10px] leading-tight text-center">
+                  <div class="bg-slate-200 text-slate-700 flex items-center justify-center px-0.5 py-0.5" style="width:35%">学校（外す）</div>
+                  <div class="bg-teal-600 text-white flex items-center justify-center px-0.5 py-0.5" style="width:27%">帰宅後：拡大床</div>
+                  <div class="bg-teal-700 text-white flex items-center justify-center border-l border-teal-500 px-0.5 py-0.5" style="width:38%">就寝時：拡大床</div>
                 </div>
               </div>
               <div>
                 <div class="flex justify-between text-slate-600 mb-0.5"><span>推奨B（同時併用）</span><span class="text-sky-800">プレオルソ1h ＋ 拡大床12〜13h</span></div>
-                <div class="w-full h-5 rounded-lg overflow-hidden flex border border-slate-300">
-                  <div class="bg-slate-200 text-slate-700 flex items-center justify-center" style="width:35%">学校（外す）</div>
-                  <div class="bg-emerald-500 text-white flex items-center justify-center" style="width:12%">プレ1h</div>
-                  <div class="bg-sky-600 text-white flex items-center justify-center" style="width:15%">在宅:拡大</div>
-                  <div class="bg-sky-700 text-white flex items-center justify-center border-l border-sky-500" style="width:38%">就寝時：拡大床</div>
+                <div class="w-full min-h-[24px] h-auto rounded-lg overflow-hidden flex border border-slate-300 text-[9px] sm:text-[10px] leading-tight text-center">
+                  <div class="bg-slate-200 text-slate-700 flex items-center justify-center px-0.5 py-0.5" style="width:35%">学校（外す）</div>
+                  <div class="bg-emerald-500 text-white flex items-center justify-center px-0.5 py-0.5" style="width:12%">プレ1h</div>
+                  <div class="bg-sky-600 text-white flex items-center justify-center px-0.5 py-0.5" style="width:15%">在宅</div>
+                  <div class="bg-sky-700 text-white flex items-center justify-center border-l border-sky-500 px-0.5 py-0.5" style="width:38%">就寝時：拡大床</div>
                 </div>
               </div>
             </div>
@@ -5852,7 +5857,7 @@
             <div class="flex flex-col sm:flex-row gap-3 items-start">
               ${cephInfo.tracedImage ? `<img src="${cephInfo.tracedImage}" alt="セファロトレース" class="w-36 h-28 object-contain bg-black rounded-xl border border-slate-300 flex-shrink-0">` : ''}
               <div class="flex-1 w-full space-y-2">
-                <div class="grid grid-cols-4 gap-1.5 text-[11px]">
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5 text-[11px]">
                   ${CEPH_NORMS.map(n => {
                     const v = cephInfo[n.key];
                     const out = isCephMetricOutOfRange(n, v);
@@ -6369,10 +6374,10 @@
           ` : (!isHybrid ? `
             <div class="bg-white border border-slate-200 rounded-xl p-2.5 space-y-1.5">
               <div class="text-[11px] font-bold text-slate-700">⏰ 1日の装着イメージ（学校は外す・おうちで日中1時間＋就寝中）</div>
-              <div class="w-full h-5 rounded-lg overflow-hidden flex border border-slate-300 text-[10px] font-bold">
-                <div class="bg-slate-200 text-slate-700 flex items-center justify-center" style="width:45%">学校・食事（外す）</div>
-                <div class="bg-emerald-500 text-white flex items-center justify-center" style="width:17%">日中1時間</div>
-                <div class="bg-emerald-700 text-white flex items-center justify-center border-l border-emerald-400" style="width:38%">就寝中ずっと装着</div>
+              <div class="w-full min-h-[24px] h-auto rounded-lg overflow-hidden flex border border-slate-300 text-[9px] sm:text-[10px] font-bold leading-tight text-center">
+                <div class="bg-slate-200 text-slate-700 flex items-center justify-center px-0.5 py-0.5" style="width:45%">学校・食事（外す）</div>
+                <div class="bg-emerald-500 text-white flex items-center justify-center px-0.5 py-0.5" style="width:17%">日中1h</div>
+                <div class="bg-emerald-700 text-white flex items-center justify-center border-l border-emerald-400 px-0.5 py-0.5" style="width:38%">就寝中ずっと装着</div>
               </div>
             </div>
           ` : '')}
@@ -6422,10 +6427,10 @@
           ${!isHybrid ? `
             <div class="bg-white border border-slate-200 rounded-xl p-2.5 space-y-1.5">
               <div class="text-[11px] font-bold text-slate-700">⏰ 1日の装着スケジュール目安（1日12〜14時間以上を確保）</div>
-              <div class="w-full h-5 rounded-lg overflow-hidden flex border border-slate-300 text-[10px] font-bold">
-                <div class="bg-slate-200 text-slate-700 flex items-center justify-center" style="width:36%">学校・食事・歯みがき（外す）</div>
-                <div class="bg-blue-500 text-white flex items-center justify-center" style="width:26%">帰宅後〜夕食後：装着</div>
-                <div class="bg-blue-700 text-white flex items-center justify-center border-l border-blue-400" style="width:38%">就寝中：装着（計12〜14h+）</div>
+              <div class="w-full min-h-[24px] h-auto rounded-lg overflow-hidden flex border border-slate-300 text-[9px] sm:text-[10px] font-bold leading-tight text-center">
+                <div class="bg-slate-200 text-slate-700 flex items-center justify-center px-0.5 py-0.5" style="width:36%">学校・食事（外す）</div>
+                <div class="bg-blue-500 text-white flex items-center justify-center px-0.5 py-0.5" style="width:26%">帰宅後：装着</div>
+                <div class="bg-blue-700 text-white flex items-center justify-center border-l border-blue-400 px-0.5 py-0.5" style="width:38%">就寝中（計12〜14h+）</div>
               </div>
             </div>
           ` : ''}
@@ -6474,10 +6479,10 @@
 
           <div class="bg-white border border-slate-200 rounded-xl p-2.5 space-y-1.5">
             <div class="text-[11px] font-bold text-slate-700">⏰ 1日の装着イメージ（食事・歯みがき以外はずっと装着：17〜20時間以上）</div>
-            <div class="w-full h-5 rounded-lg overflow-hidden flex border border-slate-300 text-[10px] font-bold">
-              <div class="bg-slate-200 text-slate-700 flex items-center justify-center" style="width:14%">食事・歯磨</div>
-              <div class="bg-sky-500 text-white flex items-center justify-center" style="width:44%">日中・学校：ずっと装着</div>
-              <div class="bg-sky-700 text-white flex items-center justify-center border-l border-sky-400" style="width:42%">就寝中：装着（計17〜20h+）</div>
+            <div class="w-full min-h-[24px] h-auto rounded-lg overflow-hidden flex border border-slate-300 text-[9px] sm:text-[10px] font-bold leading-tight text-center">
+              <div class="bg-slate-200 text-slate-700 flex items-center justify-center px-0.5 py-0.5" style="width:14%">食事</div>
+              <div class="bg-sky-500 text-white flex items-center justify-center px-0.5 py-0.5" style="width:44%">日中・学校：ずっと装着</div>
+              <div class="bg-sky-700 text-white flex items-center justify-center border-l border-sky-400 px-0.5 py-0.5" style="width:42%">就寝中：装着（17〜20h+）</div>
             </div>
           </div>
 
@@ -6596,10 +6601,10 @@
 
           <div class="bg-white border border-slate-200 rounded-xl p-2.5 space-y-1.5">
             <div class="text-[11px] font-bold text-slate-700">⏰ 1日の装着スケジュール目安（お口の中の固定装置はそのまま・牽引装置はご自宅のみ）</div>
-            <div class="w-full h-5 rounded-lg overflow-hidden flex border border-slate-300 text-[10px] font-bold">
-              <div class="bg-slate-200 text-slate-700 flex items-center justify-center" style="width:36%">学校・食事（外の装置は外す）</div>
-              <div class="bg-indigo-500 text-white flex items-center justify-center" style="width:26%">帰宅後〜：牽引装着</div>
-              <div class="bg-indigo-700 text-white flex items-center justify-center border-l border-indigo-400" style="width:38%">就寝中：牽引装着（計12〜14h+）</div>
+            <div class="w-full min-h-[24px] h-auto rounded-lg overflow-hidden flex border border-slate-300 text-[9px] sm:text-[10px] font-bold leading-tight text-center">
+              <div class="bg-slate-200 text-slate-700 flex items-center justify-center px-0.5 py-0.5" style="width:36%">学校（外の装置外す）</div>
+              <div class="bg-indigo-500 text-white flex items-center justify-center px-0.5 py-0.5" style="width:26%">帰宅後：牽引</div>
+              <div class="bg-indigo-700 text-white flex items-center justify-center border-l border-indigo-400 px-0.5 py-0.5" style="width:38%">就寝中（計12〜14h+）</div>
             </div>
           </div>
 
