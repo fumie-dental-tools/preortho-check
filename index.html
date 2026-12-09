@@ -371,6 +371,30 @@
         </div>
       </div>
 
+      <!-- SECTION 1B: Initial Interview Checklist (Family History, Habits, Bruxism, Airway) -->
+      <div id="sec-interview" class="bg-white rounded-2xl border-2 border-amber-200 shadow-sm overflow-hidden">
+        <button type="button" onclick="toggleAccordion('interview')" class="w-full px-4 py-3 bg-amber-50/70 hover:bg-amber-100/60 flex items-center justify-between text-left border-b border-amber-200">
+          <span class="text-sm font-bold text-amber-950 flex items-center gap-1.5">
+            <span class="w-5 h-5 rounded-md bg-amber-600 text-white flex items-center justify-center text-xs">問</span>
+            初期問診チェック（家族の骨格・指しゃぶり・歯ぎしり・生活習慣）
+          </span>
+          <div class="flex items-center gap-2">
+            <span id="interview-count-pill" class="text-[10px] font-bold bg-white text-amber-800 border border-amber-300 px-2 py-0.5 rounded-full">0項目</span>
+            <span id="icon-interview" class="text-amber-700 text-xs font-bold">▼</span>
+          </div>
+        </button>
+        <div id="body-interview" class="p-4 space-y-3">
+          <p class="text-[11px] text-slate-600 leading-snug">
+            初診時に保護者へ確認する項目をタップしてください。<b>骨格性 vs 歯性判定</b>・<b>セファロ推奨</b>・<b>院内カルテ要約</b>へ自動連動します。
+          </p>
+          <div id="interview-groups-container" class="space-y-2.5"></div>
+          <div class="pt-1 border-t border-slate-100 flex flex-wrap items-center gap-2">
+            <input type="text" id="interviewMemo" placeholder="主訴・保護者の希望・その他問診メモ（例：前歯のガタガタが気になる、父が受け口など）" class="flex-1 min-w-[200px] px-2.5 py-1.5 text-xs border border-slate-300 rounded-lg focus:ring-2 focus:ring-amber-500 outline-none" oninput="updateAll()">
+            <button type="button" id="btn-clear-interview" onclick="clearInterviewChecks()" class="hidden px-2.5 py-1.5 rounded-lg border border-red-200 bg-white hover:bg-red-50 text-[11px] font-bold text-red-600">クリア</button>
+          </div>
+        </div>
+      </div>
+
       <!-- SECTION 2: Interactive Dental Chart -->
       <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 space-y-2.5">
         <div class="flex flex-wrap items-center justify-between gap-2">
@@ -952,15 +976,18 @@
       <div class="px-4 py-2.5 bg-slate-800 border-b border-slate-700 flex flex-wrap items-center justify-between gap-2">
         <div>
           <h3 class="text-sm sm:text-base font-bold text-white flex items-center gap-2">
-            <span>📐</span> 高精度セファロ画像プロット計測ツール（拡大ルーペ・微調整対応）
+            <span>📐</span> 高精度セファロ自動推定・微調整プロットツール（ポリゴン表連動）
           </h3>
-          <p class="text-[11px] text-slate-300">画像を読み込み、基準点を順にタップ（ドラッグで微調整可）すると角度・E-lineを誤差なく自動算出します</p>
+          <p class="text-[11px] text-slate-300">写真を読み込むと計測点を自動概算配置します。オレンジ枠（⚠要微調整）の点をドラッグまたは矢印で調整してください</p>
         </div>
-        <div class="flex items-center gap-2">
+        <div class="flex flex-wrap items-center gap-2">
           <label class="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold rounded-xl cursor-pointer shadow-sm">
             📂 セファロ写真を読込 (JPG/PNG)
             <input type="file" id="cephImageInput" accept="image/*" class="hidden" onchange="handleCephImageUpload(event)">
           </label>
+          <button type="button" onclick="autoEstimateCephLandmarks(true)" class="px-3 py-1.5 bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold rounded-xl shadow-sm transition">
+            🤖 計測点を自動推定
+          </button>
           <button type="button" onclick="closeCephModal()" class="w-8 h-8 rounded-lg bg-slate-700 hover:bg-slate-600 font-bold text-slate-200">✕</button>
         </div>
       </div>
@@ -968,21 +995,23 @@
       <!-- Modal Body: Left Canvas + Right Landmark Stepper & Live Angles -->
       <div class="flex-1 grid grid-cols-1 lg:grid-cols-12 overflow-hidden">
         <!-- Interactive Canvas Area -->
-        <div class="lg:col-span-8 relative bg-black flex flex-col overflow-hidden select-none">
+        <div class="lg:col-span-7 xl:col-span-8 relative bg-black flex flex-col overflow-hidden select-none">
           <!-- Canvas Toolbar -->
           <div class="px-3 py-1.5 bg-slate-900/90 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2 text-xs z-10">
-            <div class="flex items-center gap-1.5">
+            <div class="flex flex-wrap items-center gap-1.5">
               <button type="button" onclick="zoomCeph(-0.25)" class="px-2 py-1 bg-slate-800 hover:bg-slate-700 rounded-lg font-bold">－</button>
-              <span id="ceph-zoom-label" class="font-bold text-indigo-300 min-w-[48px] text-center">100%</span>
+              <span id="ceph-zoom-label" class="font-bold text-indigo-300 min-w-[44px] text-center">100%</span>
               <button type="button" onclick="zoomCeph(0.25)" class="px-2 py-1 bg-slate-800 hover:bg-slate-700 rounded-lg font-bold">＋</button>
-              <button type="button" onclick="resetCephView()" class="px-2 py-1 bg-slate-800 hover:bg-slate-700 rounded-lg text-[11px]">全体表示</button>
-              <button type="button" id="btn-ceph-pan" onclick="toggleCephPanMode()" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 border border-slate-600 rounded-lg text-[11px] font-bold">✋ 移動モード: OFF</button>
+              <button type="button" onclick="resetCephView()" class="px-2 py-1 bg-slate-800 hover:bg-slate-700 rounded-lg text-[11px]">全体</button>
+              <button type="button" id="btn-ceph-pan" onclick="toggleCephPanMode()" class="px-2 py-1 bg-slate-800 hover:bg-slate-700 border border-slate-600 rounded-lg text-[11px] font-bold">✋ 移動: OFF</button>
+              <span id="ceph-suspect-badge" class="hidden px-2 py-1 bg-amber-500/20 border border-amber-400 text-amber-300 rounded-lg text-[11px] font-bold">⚠ 要微調整: 0点</span>
+              <button type="button" id="btn-ceph-next-suspect" onclick="jumpToNextSuspectLandmark()" class="hidden px-2 py-1 bg-amber-500 hover:bg-amber-400 text-slate-950 rounded-lg text-[11px] font-bold">次の⚠点へ ▶</button>
             </div>
             <div class="flex items-center gap-1.5">
-              <span class="text-[11px] text-slate-400">スケール実寸:</span>
-              <input type="number" id="cephScaleMm" value="10" min="1" max="100" step="1" onchange="recalcCephFromPoints()" class="w-14 px-1.5 py-0.5 bg-slate-800 border border-slate-600 rounded text-center font-bold text-white">
+              <span class="text-[11px] text-slate-400">スケール:</span>
+              <input type="number" id="cephScaleMm" value="10" min="1" max="100" step="1" onchange="recalcCephFromPoints()" class="w-12 px-1.5 py-0.5 bg-slate-800 border border-slate-600 rounded text-center font-bold text-white">
               <span class="text-[11px] text-slate-400">mm</span>
-              <button type="button" onclick="skipCephCalibration()" class="px-2 py-1 bg-slate-700 hover:bg-slate-600 rounded-lg text-[11px] font-bold text-amber-300" title="スケール写り込みがない場合は角度のみ計測できます">スケール省略</button>
+              <button type="button" onclick="skipCephCalibration()" class="px-2 py-1 bg-slate-700 hover:bg-slate-600 rounded-lg text-[11px] font-bold text-amber-300" title="スケール未設定時はS-N長から概算します">スケール省略</button>
             </div>
           </div>
 
@@ -992,7 +1021,8 @@
             <div id="ceph-empty-hint" class="absolute inset-0 flex flex-col items-center justify-center text-slate-400 pointer-events-none p-4 text-center">
               <div class="text-3xl mb-2">🩻</div>
               <div class="text-sm font-bold text-slate-200">右上の「📂 セファロ写真を読込」から側面セファロ画像を選択してください</div>
-              <div class="text-xs mt-1">※右向き（鼻が右側）の側面セファロに対応しています</div>
+              <div class="text-xs mt-1">読み込むと計測点を自動で概算配置し、怪しい点（⚠オレンジ点線）をハイライトします</div>
+              <div class="text-[11px] mt-1 text-slate-500">※右向き（鼻が右側）の側面セファロに対応しています</div>
             </div>
 
             <!-- Precision Magnifier Loupe (Top-Left of Canvas) -->
@@ -1000,42 +1030,68 @@
               <canvas id="cephLoupeCanvas" width="128" height="128"></canvas>
               <div class="absolute bottom-1 right-1.5 text-[9px] font-bold bg-black/70 text-indigo-200 px-1 rounded">精密ルーペ</div>
             </div>
+
+            <!-- Canvas Legend (Bottom-Left) -->
+            <div class="absolute bottom-2 left-2 bg-slate-950/85 border border-slate-700 rounded-xl px-2.5 py-1.5 text-[10px] flex flex-wrap items-center gap-2.5 pointer-events-none">
+              <span class="flex items-center gap-1 text-amber-300 font-bold"><span class="w-2.5 h-2.5 rounded-full border-2 border-dashed border-amber-400 inline-block"></span>⚠ 要微調整（自動推定・低確度）</span>
+              <span class="flex items-center gap-1 text-sky-300 font-bold"><span class="w-2.5 h-2.5 rounded-full border border-dashed border-sky-400 inline-block"></span>△ 概算配置</span>
+              <span class="flex items-center gap-1 text-emerald-300 font-bold"><span class="w-2.5 h-2.5 rounded-full bg-emerald-400 inline-block"></span>✓ 調整・確認済</span>
+            </div>
           </div>
         </div>
 
         <!-- Right Control & Live Calculation Panel -->
-        <div class="lg:col-span-4 bg-slate-900 border-l border-slate-800 p-3.5 flex flex-col justify-between overflow-y-auto space-y-3 text-xs">
+        <div class="lg:col-span-5 xl:col-span-4 bg-slate-900 border-l border-slate-800 p-3 flex flex-col justify-between overflow-y-auto space-y-2.5 text-xs">
           <div class="space-y-2.5">
-            <!-- Current Target Step Box -->
-            <div class="bg-indigo-950/90 border border-indigo-500/60 rounded-xl p-2.5 space-y-1">
-              <div class="flex items-center justify-between">
-                <span class="text-[10px] font-bold text-indigo-300">現在のプロット対象</span>
-                <span id="ceph-step-counter" class="text-[11px] font-bold bg-indigo-600 px-2 py-0.5 rounded-full">0 / 16</span>
+            <!-- Current Target Step Box + Micro-Adjust Controls -->
+            <div class="bg-indigo-950/90 border border-indigo-500/60 rounded-xl p-2.5 space-y-1.5">
+              <div class="flex items-center justify-between gap-1">
+                <span class="text-[10px] font-bold text-indigo-300">選択中の計測点（ドラッグ / タップ / 矢印キーで微調整）</span>
+                <span id="ceph-step-counter" class="text-[10px] font-bold bg-indigo-600 px-2 py-0.5 rounded-full flex-shrink-0">0 / 18</span>
               </div>
-              <div id="ceph-current-point-title" class="text-sm font-bold text-white">1. スケール基準点 1（メモリ始点）</div>
-              <div id="ceph-current-point-desc" class="text-[11px] text-indigo-200">画像内の定規メモリ（10mm等）の始点をタップしてください。</div>
+              <div class="flex items-center justify-between gap-2">
+                <div id="ceph-current-point-title" class="text-sm font-bold text-white truncate">1. スケール基準点 1（メモリ始点）</div>
+                <span id="ceph-current-point-status" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-700 text-slate-300 flex-shrink-0">未打点</span>
+              </div>
+              <div id="ceph-current-point-desc" class="text-[11px] text-indigo-200 leading-snug">画像内の定規メモリ（10mm等）の始点をタップしてください。</div>
+
+              <!-- Micro-Adjust Pad -->
+              <div class="flex items-center justify-between gap-2 pt-1 border-t border-indigo-800/70">
+                <div class="flex items-center gap-1">
+                  <span class="text-[10px] text-indigo-300 font-bold mr-0.5">微調整:</span>
+                  <button type="button" onclick="nudgeActiveCephPoint(-2, 0)" class="w-7 h-7 rounded-lg bg-slate-800 hover:bg-indigo-700 border border-slate-600 font-bold" title="左へ微調整">←</button>
+                  <button type="button" onclick="nudgeActiveCephPoint(0, -2)" class="w-7 h-7 rounded-lg bg-slate-800 hover:bg-indigo-700 border border-slate-600 font-bold" title="上へ微調整">↑</button>
+                  <button type="button" onclick="nudgeActiveCephPoint(0, 2)" class="w-7 h-7 rounded-lg bg-slate-800 hover:bg-indigo-700 border border-slate-600 font-bold" title="下へ微調整">↓</button>
+                  <button type="button" onclick="nudgeActiveCephPoint(2, 0)" class="w-7 h-7 rounded-lg bg-slate-800 hover:bg-indigo-700 border border-slate-600 font-bold" title="右へ微調整">→</button>
+                </div>
+                <button type="button" onclick="verifyActiveCephPoint()" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-[10px] font-bold transition">✓ 確認済にする</button>
+              </div>
             </div>
 
             <!-- Landmark Checklist Grid -->
             <div>
               <div class="flex items-center justify-between mb-1">
-                <span class="text-[11px] font-bold text-slate-400">ランドマーク一覧（タップで選択・再打点）</span>
+                <span class="text-[11px] font-bold text-slate-400">全計測点一覧（タップして選択・調整）</span>
                 <button type="button" onclick="undoLastCephPoint()" class="text-[11px] font-bold text-amber-300 hover:underline">↩ 1点戻す</button>
               </div>
-              <div id="ceph-landmark-list" class="grid grid-cols-2 gap-1 max-h-44 overflow-y-auto pr-1"></div>
+              <div id="ceph-landmark-list" class="grid grid-cols-2 gap-1 max-h-36 overflow-y-auto pr-1"></div>
             </div>
 
-            <!-- Live Computed Measurements -->
-            <div class="bg-slate-800/90 border border-slate-700 rounded-xl p-2.5 space-y-1.5">
-              <div class="text-[11px] font-bold text-teal-300">📊 リアルタイム算出値</div>
-              <div id="ceph-live-metrics" class="grid grid-cols-2 gap-1.5 text-[11px]"></div>
+            <!-- Live Computed Measurements + Live Polygon Chart -->
+            <div class="bg-slate-800/90 border border-slate-700 rounded-xl p-2.5 space-y-2">
+              <div class="flex items-center justify-between">
+                <div class="text-[11px] font-bold text-teal-300">📊 リアルタイム算出値 ＆ ポリゴン表</div>
+                <span class="text-[10px] font-bold text-red-400">● 赤＝標準範囲外</span>
+              </div>
+              <div id="ceph-live-metrics" class="grid grid-cols-2 gap-1 text-[10px]"></div>
+              <div id="ceph-live-polygon" class="pt-1 border-t border-slate-700"></div>
             </div>
           </div>
 
           <!-- Apply / Reset Footer -->
           <div class="space-y-2 pt-2 border-t border-slate-800">
             <button type="button" onclick="applyCephPlotToSystem()" class="w-full py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold rounded-xl shadow-lg transition">
-              ✅ この計測結果とトレース画像をシステムへ反映
+              ✅ この計測結果・ポリゴン表・トレース画像を反映
             </button>
             <div class="flex justify-between gap-2">
               <button type="button" onclick="clearCephPointsOnly()" class="flex-1 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-xl font-bold">全ポイント消去</button>
@@ -1208,9 +1264,22 @@
       { id: 'LL',   name: 'LL (下唇最突出点)', desc: '下唇の最も前に出ている点', group: 'soft' }
     ];
 
+    // Cephalometric Japanese Pediatric Norms for Polygon Chart & Auto-Alerts
+    const CEPH_NORMS = [
+      { key: 'sna',  label: 'SNA',       unit: '°',  mean: 81.5, sd: 3.0, min: 78.5,  max: 84.5,  lowLbl: '上顎後退',   highLbl: '上顎前突' },
+      { key: 'snb',  label: 'SNB',       unit: '°',  mean: 78.0, sd: 3.0, min: 75.0,  max: 81.0,  lowLbl: '下顎後退',   highLbl: '下顎前突' },
+      { key: 'anb',  label: 'ANB',       unit: '°',  mean: 3.0,  sd: 2.0, min: 0.0,   max: 5.5,   lowLbl: '骨格性Ⅲ級', highLbl: '骨格性Ⅱ級' },
+      { key: 'fma',  label: 'FMA',       unit: '°',  mean: 27.5, sd: 4.5, min: 22.0,  max: 33.0,  lowLbl: 'ローアングル', highLbl: 'ハイアングル' },
+      { key: 'u1fh', label: 'U1-FH',     unit: '°',  mean: 111.0,sd: 6.0, min: 104.0, max: 118.0, lowLbl: '上顎舌側傾斜', highLbl: '上顎唇側傾斜' },
+      { key: 'impa', label: 'IMPA',      unit: '°',  mean: 92.0, sd: 6.0, min: 85.0,  max: 99.0,  lowLbl: '下顎舌側傾斜', highLbl: '下顎唇側傾斜' },
+      { key: 'eUp',  label: 'E-line 上', unit: 'mm', mean: 0.5,  sd: 1.5, min: -2.0,  max: 2.0,   lowLbl: '上唇後退',   highLbl: '上唇突出' },
+      { key: 'eLow', label: 'E-line 下', unit: 'mm', mean: 1.0,  sd: 1.8, min: -2.0,  max: 3.0,   lowLbl: '下唇後退',   highLbl: '下唇突出' }
+    ];
+
     let cephPlotState = {
       imgObj: null,
       points: {}, // { id: {x, y} } in natural image coordinates
+      confidence: {}, // { id: 'suspect' | 'auto' | 'verified' }
       activeIdx: 0,
       scaleMm: 10,
       scaleSkipped: false,
@@ -1289,6 +1358,7 @@
       habitHelperOpen: true,
       habitHelperTab: 'habMouth',
       habitHelperShowAll: false,
+      interview: {},
       parentOptions: {
         applianceOverride: 'auto', // 'auto' | 'preortho' | 'expander' | 'hybrid' | 'aso' | 'none'
         showWashing: true,
@@ -1298,6 +1368,111 @@
       },
       deleteConfirmId: null
     };
+
+    // =========================================================================
+    // INITIAL INTERVIEW CHECKLIST DEFINITIONS (FAMILY HISTORY / HABITS / AIRWAY)
+    // =========================================================================
+    const INTERVIEW_GROUPS = [
+      {
+        id: 'family',
+        title: '👨‍👩‍👧 家族の骨格・歯並び（遺伝リスク → 骨格性判定に直結）',
+        badgeCls: 'bg-purple-50 border-purple-200 text-purple-900',
+        activeCls: 'active-danger',
+        items: [
+          { id: 'famClass3',    label: '両親・祖父母に受け口（下顎前突）がある', tag: '骨格Ⅲ級リスク' },
+          { id: 'famClass2',    label: '両親に出っ歯（上顎前突）・口元突出がある', tag: '骨格Ⅱ級リスク' },
+          { id: 'famCrowding',  label: '両親にガタガタ（叢生）・抜歯矯正歴がある', tag: '歯冠大/抜歯傾向' },
+          { id: 'famHighAngle', label: '家族に面長・開咬（前歯が噛まない）傾向がある', tag: 'ハイアングル傾向' }
+        ]
+      },
+      {
+        id: 'habits',
+        title: '🌙 習癖・歯ぎしり・姿勢（口腔習癖・歯性要因に連動）',
+        badgeCls: 'bg-amber-50 border-amber-200 text-amber-900',
+        activeCls: 'active-warn',
+        items: [
+          { id: 'intThumb',     label: '指しゃぶり・おしゃぶり（現在あり／4歳以降まで継続）', tag: '前歯開咬・突出' },
+          { id: 'intBruxism',   label: '就寝中の歯ぎしり・日中の食いしばり（ブラキシズム）', tag: '咬合力・過蓋咬合' },
+          { id: 'intNailLip',   label: '爪噛み・唇噛み・タオルや鉛筆を噛むクセ', tag: '局所歯列変形' },
+          { id: 'intMouthOpen', label: '普段からお口ポカン・寝ている時に口呼吸/いびき', tag: '口呼吸・狭窄' },
+          { id: 'intPosture',   label: '頬杖・うつぶせ寝・片側噛み・猫背がある', tag: '非対称・交叉咬合' }
+        ]
+      },
+      {
+        id: 'medical',
+        title: '🏥 気道・食習慣・既往歴',
+        badgeCls: 'bg-sky-50 border-sky-200 text-sky-900',
+        activeCls: 'active-primary',
+        items: [
+          { id: 'intRhinitis',   label: '鼻炎・鼻詰まり・花粉症・扁桃/アデノイド指摘あり', tag: '耳鼻科連携' },
+          { id: 'intSoftFood',   label: '柔らかい物ばかり好む・よく噛まずに飲み込む', tag: '咀嚼発育不足' },
+          { id: 'intTrauma',     label: '乳歯の強い打撲・外傷・早期抜歯歴がある', tag: '萌出障害リスク' },
+          { id: 'intCongenital', label: '先天性欠如・過剰歯・埋伏歯を指摘されたことがある', tag: '歯数・歯性要因' }
+        ]
+      }
+    ];
+
+    function toggleInterviewItem(itemId) {
+      if (!state.interview) state.interview = {};
+      state.interview[itemId] = !state.interview[itemId];
+      updateAll();
+    }
+
+    function clearInterviewChecks() {
+      state.interview = {};
+      const memoEl = document.getElementById('interviewMemo');
+      if (memoEl) memoEl.value = '';
+      updateAll();
+      showToast('初期問診チェックをクリアしました', '🗑️');
+    }
+
+    function getCheckedInterviewItems() {
+      const result = [];
+      INTERVIEW_GROUPS.forEach(grp => {
+        grp.items.forEach(it => {
+          if (state.interview && state.interview[it.id]) {
+            result.push({ ...it, groupId: grp.id, groupTitle: grp.title });
+          }
+        });
+      });
+      return result;
+    }
+
+    function renderInterviewChecklist() {
+      const container = document.getElementById('interview-groups-container');
+      if (!container) return;
+      const checkedAll = getCheckedInterviewItems();
+      const pill = document.getElementById('interview-count-pill');
+      if (pill) {
+        pill.textContent = `${checkedAll.length}項目`;
+        pill.className = checkedAll.length > 0
+          ? 'text-[10px] font-bold bg-amber-600 text-white px-2 py-0.5 rounded-full'
+          : 'text-[10px] font-bold bg-white text-amber-800 border border-amber-300 px-2 py-0.5 rounded-full';
+      }
+      const clr = document.getElementById('btn-clear-interview');
+      const memoVal = (document.getElementById('interviewMemo')?.value || '').trim();
+      if (clr) clr.classList.toggle('hidden', checkedAll.length === 0 && !memoVal);
+
+      container.innerHTML = INTERVIEW_GROUPS.map(grp => `
+        <div class="rounded-xl border p-2.5 space-y-1.5 ${grp.badgeCls}">
+          <div class="text-[11px] font-bold">${grp.title}</div>
+          <div class="flex flex-wrap gap-1.5">
+            ${grp.items.map(it => {
+              const on = Boolean(state.interview && state.interview[it.id]);
+              return `
+                <button type="button" onclick="toggleInterviewItem('${it.id}')" class="chip-btn px-2 py-1.5 text-[11px] font-bold rounded-xl border text-left inline-flex items-center gap-1.5 ${
+                  on ? grp.activeCls : 'border-slate-300 bg-white text-slate-700 hover:border-amber-400'
+                }">
+                  <span>${on ? '☑' : '☐'}</span>
+                  <span>${it.label}</span>
+                  <span class="text-[9px] px-1 py-0 rounded bg-slate-100 text-slate-500 border border-slate-200">${it.tag}</span>
+                </button>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `).join('');
+    }
 
     // =========================================================================
     // ORAL HABIT / MFT STAFF FEATURE-BASED JUDGMENT DEFINITIONS
@@ -2072,6 +2247,8 @@
           'bg-slate-50 border-slate-200'
         );
       };
+      setBoxAlert('box-ceph-sna', (active && sna !== null && (sna < 78.5 || sna > 84.5)) ? 'danger' : 'normal');
+      setBoxAlert('box-ceph-snb', (active && snb !== null && (snb < 75.0 || snb > 81.0)) ? 'danger' : 'normal');
       setBoxAlert('box-ceph-anb', (flags.skelClass3 || flags.skelClass2) ? 'danger' : 'normal');
       setBoxAlert('box-ceph-fma', flags.highAngle ? 'danger' : (flags.lowAngle ? 'info' : 'normal'));
       setBoxAlert('box-ceph-u1fh', flags.u1Flared ? 'danger' : (flags.u1Retro ? 'info' : 'normal'));
@@ -2175,6 +2352,10 @@
         recReasons.push('7歳以上の上顎前突・開咬（骨格性か歯槽性かの鑑別および治療前記録）');
         focusMetrics.add('ANB'); focusMetrics.add('FMA'); focusMetrics.add('U1-FH');
       }
+      if (age >= 6.0 && state.interview && (state.interview.famClass3 || state.interview.famHighAngle)) {
+        recReasons.push('問診で家族の骨格リスクあり（受け口・面長/開咬の遺伝傾向確認）');
+        focusMetrics.add('ANB'); focusMetrics.add('FMA');
+      }
 
       if (recReasons.length > 0) {
         return {
@@ -2261,12 +2442,154 @@
     }
 
     // =========================================================================
-    // CEPHALOMETRIC INTERACTIVE CANVAS PLOTTER MODAL
+    // CEPHALOMETRIC POLYGON CHART (DEVIATION PROFILE WITH RED OUT-OF-RANGE)
+    // =========================================================================
+    function isCephMetricOutOfRange(norm, val) {
+      if (val === null || val === undefined || isNaN(val)) return false;
+      return val < norm.min || val > norm.max;
+    }
+
+    function buildCephPolygonSVG(metrics, darkTheme = false) {
+      const W = 540;
+      const rowH = 26;
+      const headerH = 26;
+      const footerH = 18;
+      const H = headerH + CEPH_NORMS.length * rowH + footerH;
+
+      const chartX = 166;
+      const chartW = 248;
+      const centerX = chartX + chartW / 2;
+      const pxPerSd = chartW / 6; // -3SD to +3SD
+
+      const toX = (sd) => {
+        const clamped = Math.max(-3.0, Math.min(3.0, sd));
+        return centerX + clamped * pxPerSd;
+      };
+
+      const bgCard = darkTheme ? '#0f172a' : '#ffffff';
+      const borderCol = darkTheme ? '#334155' : '#cbd5e1';
+      const gridCol = darkTheme ? '#334155' : '#e2e8f0';
+      const meanCol = darkTheme ? '#38bdf8' : '#0f766e';
+      const textMain = darkTheme ? '#e2e8f0' : '#1e293b';
+      const textMuted = darkTheme ? '#94a3b8' : '#64748b';
+      const bandFill = darkTheme ? 'rgba(16,185,129,0.16)' : 'rgba(16,185,129,0.13)';
+      const redRowBg = darkTheme ? 'rgba(239,68,68,0.18)' : '#fef2f2';
+      const redText = darkTheme ? '#fca5a5' : '#dc2626';
+      const redDot = '#ef4444';
+      const okDot = darkTheme ? '#34d399' : '#0d9488';
+      const polyStroke = darkTheme ? '#818cf8' : '#4f46e5';
+
+      const plottedPts = [];
+      let rowsSvg = '';
+
+      CEPH_NORMS.forEach((norm, idx) => {
+        const yTop = headerH + idx * rowH;
+        const yMid = yTop + rowH / 2;
+        const raw = metrics ? metrics[norm.key] : null;
+        const hasVal = raw !== null && raw !== undefined && raw !== '' && !isNaN(parseFloat(raw));
+        const val = hasVal ? parseFloat(raw) : null;
+        const out = hasVal && isCephMetricOutOfRange(norm, val);
+        const sd = hasVal ? (val - norm.mean) / norm.sd : null;
+
+        // Per-row shaded normal band [min, max]
+        const xMin = toX((norm.min - norm.mean) / norm.sd);
+        const xMax = toX((norm.max - norm.mean) / norm.sd);
+
+        // Row background (red tint if out of normal range!)
+        if (out) {
+          rowsSvg += `<rect x="2" y="${yTop}" width="${W - 4}" height="${rowH}" fill="${redRowBg}"/>`;
+        } else if (idx % 2 === 1) {
+          rowsSvg += `<rect x="2" y="${yTop}" width="${W - 4}" height="${rowH}" fill="${darkTheme ? 'rgba(30,41,59,0.45)' : '#f8fafc'}"/>`;
+        }
+
+        // Normal band
+        rowsSvg += `<rect x="${xMin.toFixed(1)}" y="${yTop + 2}" width="${Math.max(4, xMax - xMin).toFixed(1)}" height="${rowH - 4}" rx="3" fill="${bandFill}"/>`;
+        // Row divider
+        rowsSvg += `<line x1="6" y1="${yTop + rowH}" x2="${W - 6}" y2="${yTop + rowH}" stroke="${gridCol}" stroke-width="0.8"/>`;
+
+        // Left labels: Parameter name + Value
+        rowsSvg += `<text x="10" y="${yMid + 4}" font-size="10.5" font-weight="700" fill="${out ? redText : textMain}">${norm.label}</text>`;
+        const valStr = hasVal ? `${val.toFixed(1)}${norm.unit}` : '—';
+        rowsSvg += `<text x="116" y="${yMid + 4}" text-anchor="end" font-size="10.5" font-weight="700" fill="${out ? redText : (hasVal ? textMain : textMuted)}">${valStr}</text>`;
+        rowsSvg += `<text x="158" y="${yMid + 3.5}" text-anchor="end" font-size="8.2" fill="${textMuted}">(${norm.min}〜${norm.max})</text>`;
+
+        // Right deviation badge
+        let statusStr = '未計測';
+        let statusCol = textMuted;
+        if (hasVal) {
+          if (val < norm.min) {
+            statusStr = `▼ ${norm.lowLbl} (${sd.toFixed(1)}SD)`;
+            statusCol = redText;
+          } else if (val > norm.max) {
+            statusStr = `▲ ${norm.highLbl} (+${sd.toFixed(1)}SD)`;
+            statusCol = redText;
+          } else {
+            statusStr = `✓ 標準内 (${sd >= 0 ? '+' : ''}${sd.toFixed(1)}SD)`;
+            statusCol = darkTheme ? '#6ee7b7' : '#047857';
+          }
+        }
+        rowsSvg += `<text x="${W - 8}" y="${yMid + 3.5}" text-anchor="end" font-size="9" font-weight="${out ? '700' : '600'}" fill="${statusCol}">${statusStr}</text>`;
+
+        if (hasVal) {
+          plottedPts.push({ x: toX(sd), y: yMid, out, val, norm });
+        }
+      });
+
+      // Vertical SD grid lines
+      let gridSvg = '';
+      [-2, -1, 0, 1, 2].forEach(sd => {
+        const gx = toX(sd);
+        const isMean = sd === 0;
+        gridSvg += `<line x1="${gx.toFixed(1)}" y1="${headerH}" x2="${gx.toFixed(1)}" y2="${H - footerH}" stroke="${isMean ? meanCol : gridCol}" stroke-width="${isMean ? 1.5 : 1}" stroke-dasharray="${isMean ? '3 2' : '2 2'}"/>`;
+        gridSvg += `<text x="${gx.toFixed(1)}" y="${headerH - 8}" text-anchor="middle" font-size="8.5" font-weight="${isMean ? '700' : '600'}" fill="${isMean ? meanCol : textMuted}">${isMean ? '平均' : (sd > 0 ? '+' + sd + 'SD' : sd + 'SD')}</text>`;
+      });
+
+      // Polygon connecting line
+      let polySvg = '';
+      if (plottedPts.length >= 2) {
+        const ptsAttr = plottedPts.map(p => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
+        polySvg += `<polyline points="${ptsAttr}" fill="none" stroke="${polyStroke}" stroke-width="2" stroke-linejoin="round"/>`;
+      }
+
+      // Dots (red halo for out-of-range!)
+      let dotsSvg = '';
+      plottedPts.forEach(p => {
+        if (p.out) {
+          dotsSvg += `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="7.5" fill="rgba(239,68,68,0.24)" stroke="#ef4444" stroke-width="1"/>`;
+          dotsSvg += `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="4.3" fill="${redDot}" stroke="#ffffff" stroke-width="1.3"/>`;
+        } else {
+          dotsSvg += `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="4" fill="${okDot}" stroke="#ffffff" stroke-width="1.3"/>`;
+        }
+      });
+
+      const outCount = plottedPts.filter(p => p.out).length;
+      const footerMsg = plottedPts.length === 0
+        ? '計測値を入力するとポリゴン表（標準偏差グラフ）が描画されます'
+        : outCount > 0
+          ? `⚠ 標準範囲外：${outCount}項目（赤色表示） ／ 緑帯＝日本人小児標準範囲`
+          : `✓ 計測済みの全${plottedPts.length}項目が標準範囲内（緑帯）に収まっています`;
+
+      return `
+        <svg viewBox="0 0 ${W} ${H}" class="w-full h-auto rounded-xl border" style="background:${bgCard};border-color:${borderCol};" role="img" aria-label="セファロ分析ポリゴン表">
+          <text x="10" y="17" font-size="9.5" font-weight="700" fill="${textMuted}">項目 / 実測値 (標準)</text>
+          <text x="${W - 8}" y="17" text-anchor="end" font-size="9.5" font-weight="700" fill="${textMuted}">偏差・評価</text>
+          ${rowsSvg}
+          ${gridSvg}
+          ${polySvg}
+          ${dotsSvg}
+          <text x="10" y="${H - 5}" font-size="8.8" font-weight="700" fill="${outCount > 0 ? redText : meanCol}">${footerMsg}</text>
+        </svg>
+      `;
+    }
+
+    // =========================================================================
+    // CEPHALOMETRIC INTERACTIVE CANVAS PLOTTER MODAL (AUTO-ESTIMATE + ADJUST)
     // =========================================================================
     function openCephModal() {
       document.getElementById('ceph-modal-overlay').classList.remove('hidden');
       cephPlotState.scaleMm = parseFloat(document.getElementById('cephScaleMm').value) || 10;
       renderCephLandmarkList();
+      recalcCephFromPoints();
       drawCephCanvas();
     }
 
@@ -2283,18 +2606,259 @@
         img.onload = () => {
           cephPlotState.imgObj = img;
           cephPlotState.points = {};
-          cephPlotState.activeIdx = 0;
-          cephPlotState.scaleSkipped = false;
+          cephPlotState.confidence = {};
+          cephPlotState.activeIdx = 2;
+          cephPlotState.scaleSkipped = true;
           document.getElementById('ceph-empty-hint').classList.add('hidden');
           resetCephView();
-          renderCephLandmarkList();
-          recalcCephFromPoints();
-          showToast('セファロ画像を読み込みました。基準点を順にタップしてください', '🩻');
+          autoEstimateCephLandmarks(false);
+          showToast('セファロ画像から計測点を自動推定しました。⚠オレンジ点をドラッグで微調整してください', '🤖');
         };
         img.src = e.target.result;
       };
       reader.readAsDataURL(file);
       event.target.value = '';
+    }
+
+    function autoEstimateCephLandmarks(notify = true) {
+      const img = cephPlotState.imgObj;
+      if (!img) {
+        if (notify) showToast('先にセファロ写真を読み込んでください', '⚠️');
+        return;
+      }
+
+      // 1. Analyze grayscale pixel profile on compact offscreen canvas
+      const maxDim = 320;
+      const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+      const cw = Math.max(40, Math.round(img.width * scale));
+      const ch = Math.max(40, Math.round(img.height * scale));
+      const off = document.createElement('canvas');
+      off.width = cw; off.height = ch;
+      const octx = off.getContext('2d');
+      octx.drawImage(img, 0, 0, cw, ch);
+      const data = octx.getImageData(0, 0, cw, ch).data;
+
+      const lum = new Float32Array(cw * ch);
+      for (let i = 0; i < cw * ch; i++) {
+        lum[i] = 0.299 * data[i * 4] + 0.587 * data[i * 4 + 1] + 0.114 * data[i * 4 + 2];
+      }
+
+      // Check border mean luminance to normalize dark-background X-ray vs white-background scan
+      let borderSum = 0, borderCnt = 0;
+      for (let x = 0; x < cw; x++) { borderSum += lum[x] + lum[(ch - 1) * cw + x]; borderCnt += 2; }
+      for (let y = 0; y < ch; y++) { borderSum += lum[y * cw] + lum[y * cw + (cw - 1)]; borderCnt += 2; }
+      const borderMean = borderSum / Math.max(1, borderCnt);
+      const inverted = borderMean > 140;
+      const sig = new Float32Array(cw * ch);
+      let sMin = 255, sMax = 0;
+      for (let i = 0; i < cw * ch; i++) {
+        const v = inverted ? (255 - lum[i]) : lum[i];
+        sig[i] = v;
+        if (v < sMin) sMin = v;
+        if (v > sMax) sMax = v;
+      }
+      const thresh = sMin + (sMax - sMin) * 0.16;
+
+      // 2. Estimate Head Bounding Box (ignore outer 3% border)
+      const marginX = Math.floor(cw * 0.03), marginY = Math.floor(ch * 0.03);
+      let minX = cw - marginX, maxX = marginX, minY = ch - marginY, maxY = marginY;
+      for (let y = marginY; y < ch - marginY; y++) {
+        let rowCount = 0;
+        for (let x = marginX; x < cw - marginX; x++) {
+          if (sig[y * cw + x] > thresh) {
+            rowCount++;
+            if (x < minX) minX = x;
+            if (x > maxX) maxX = x;
+          }
+        }
+        if (rowCount > cw * 0.08) {
+          if (y < minY) minY = y;
+          if (y > maxY) maxY = y;
+        }
+      }
+      // Safe fallback if low-contrast image
+      if ((maxX - minX) < cw * 0.25 || (maxY - minY) < ch * 0.25) {
+        minX = cw * 0.14; maxX = cw * 0.86; minY = ch * 0.10; maxY = ch * 0.90;
+      }
+      const headW = maxX - minX;
+      const headH = maxY - minY;
+
+      // 3. Trace Anterior (Right-side) Soft-Tissue Profile Contour
+      const profileX = new Float32Array(ch);
+      for (let y = Math.floor(minY); y <= Math.floor(maxY); y++) {
+        let found = minX + headW * 0.5;
+        for (let x = Math.min(cw - marginX - 1, Math.floor(maxX)); x >= Math.floor(minX); x--) {
+          // Require 3 contiguous pixels to reject noise / ruler ticks
+          if (x >= 2 && sig[y * cw + x] > thresh && sig[y * cw + x - 1] > thresh && sig[y * cw + x - 2] > thresh) {
+            found = x;
+            break;
+          }
+        }
+        profileX[y] = found;
+      }
+
+      const findProfilePeak = (yStartFrac, yEndFrac, findMin = false) => {
+        const y0 = Math.max(1, Math.floor(minY + headH * yStartFrac));
+        const y1 = Math.min(ch - 2, Math.floor(minY + headH * yEndFrac));
+        let bestY = Math.floor((y0 + y1) / 2);
+        let bestX = profileX[bestY];
+        for (let y = y0; y <= y1; y++) {
+          const val = (profileX[y - 1] + profileX[y] + profileX[y + 1]) / 3;
+          if ((!findMin && val > bestX) || (findMin && val < bestX)) {
+            bestX = val;
+            bestY = y;
+          }
+        }
+        return { x: bestX, y: bestY };
+      };
+
+      // Key profile anchors (in scaled coordinates)
+      const pnS   = findProfilePeak(0.45, 0.62, false); // Nose tip (most anterior mid-face)
+      const nSoft = findProfilePeak(0.30, Math.min(0.47, (pnS.y - minY) / headH - 0.05), true); // Nasal bridge concavity
+      const ulS   = findProfilePeak(Math.max(0.56, (pnS.y - minY) / headH + 0.07), 0.72, false);
+      const llS   = findProfilePeak(Math.max(0.64, (ulS.y - minY) / headH + 0.05), 0.79, false);
+      const pogS  = findProfilePeak(Math.max(0.72, (llS.y - minY) / headH + 0.05), 0.89, false);
+
+      // Anchor anatomical landmarks using profile & skull ratios (scaled -> natural img coords)
+      const toNat = (sx, sy) => ({
+        x: Math.max(4, Math.min(img.width - 4, sx / scale)),
+        y: Math.max(4, Math.min(img.height - 4, sy / scale))
+      });
+
+      const nPt   = { x: nSoft.x - headW * 0.035, y: nSoft.y };
+      const sPt   = { x: nPt.x - headW * 0.34,    y: nPt.y + headH * 0.03 };
+      const poPt  = { x: sPt.x - headW * 0.09,    y: sPt.y + headH * 0.095 };
+      const orPt  = { x: nPt.x - headW * 0.045,   y: nPt.y + headH * 0.09 };
+      const aPt   = { x: ulS.x - headW * 0.075,   y: (pnS.y + ulS.y) * 0.5 + headH * 0.01 };
+      const bPt   = { x: llS.x - headW * 0.085,   y: (llS.y + pogS.y) * 0.5 };
+      const mePt  = { x: pogS.x - headW * 0.07,   y: Math.min(maxY - headH * 0.04, pogS.y + headH * 0.06) };
+      const goPt  = { x: poPt.x + headW * 0.025,  y: mePt.y - headH * 0.12 };
+      const u1ePt = { x: ulS.x - headW * 0.065,   y: (ulS.y + llS.y) * 0.5 };
+      const u1aPt = { x: aPt.x - headW * 0.02,    y: aPt.y - headH * 0.015 };
+      const l1ePt = { x: u1ePt.x - headW * 0.015, y: u1ePt.y + headH * 0.008 };
+      const l1aPt = { x: bPt.x - headW * 0.02,    y: bPt.y + headH * 0.04 };
+
+      const estMap = {
+        S: toNat(sPt.x, sPt.y),
+        N: toNat(nPt.x, nPt.y),
+        Po: toNat(poPt.x, poPt.y),
+        Or: toNat(orPt.x, orPt.y),
+        A: toNat(aPt.x, aPt.y),
+        B: toNat(bPt.x, bPt.y),
+        Go: toNat(goPt.x, goPt.y),
+        Me: toNat(mePt.x, mePt.y),
+        U1E: toNat(u1ePt.x, u1ePt.y),
+        U1A: toNat(u1aPt.x, u1aPt.y),
+        L1E: toNat(l1ePt.x, l1ePt.y),
+        L1A: toNat(l1aPt.x, l1aPt.y),
+        Pn: toNat(pnS.x, pnS.y),
+        PogS: toNat(pogS.x, pogS.y),
+        UL: toNat(ulS.x, ulS.y),
+        LL: toNat(llS.x, llS.y)
+      };
+
+      // 4. Local gradient confidence check — deep overlapping bone points are always marked 'suspect' (⚠ 要微調整)
+      const alwaysSuspect = new Set(['S', 'Po', 'Or', 'A', 'B', 'Go', 'U1A', 'L1A']);
+      const localContrast = (natPt) => {
+        const cx = Math.max(2, Math.min(cw - 3, Math.round(natPt.x * scale)));
+        const cy = Math.max(2, Math.min(ch - 3, Math.round(natPt.y * scale)));
+        let maxGrad = 0;
+        for (let dy = -2; dy <= 2; dy++) {
+          for (let dx = -2; dx <= 2; dx++) {
+            const gx = Math.abs(sig[(cy + dy) * cw + (cx + dx + 1)] - sig[(cy + dy) * cw + (cx + dx - 1)]);
+            const gy = Math.abs(sig[(cy + dy + 1) * cw + (cx + dx)] - sig[(cy + dy - 1) * cw + (cx + dx)]);
+            const g = Math.hypot(gx, gy);
+            if (g > maxGrad) maxGrad = g;
+          }
+        }
+        return maxGrad;
+      };
+
+      cephPlotState.points = {
+        ...(cephPlotState.points.CAL1 ? { CAL1: cephPlotState.points.CAL1 } : {}),
+        ...(cephPlotState.points.CAL2 ? { CAL2: cephPlotState.points.CAL2 } : {}),
+        ...estMap
+      };
+      cephPlotState.confidence = {};
+      Object.keys(estMap).forEach(id => {
+        const grad = localContrast(estMap[id]);
+        if (alwaysSuspect.has(id) || grad < 18) {
+          cephPlotState.confidence[id] = 'suspect';
+        } else {
+          cephPlotState.confidence[id] = 'auto';
+        }
+      });
+
+      // Focus first suspect landmark (S) so dentist can adjust immediately
+      const firstSuspectIdx = CEPH_LANDMARKS.findIndex(lm => cephPlotState.confidence[lm.id] === 'suspect');
+      cephPlotState.activeIdx = firstSuspectIdx >= 0 ? firstSuspectIdx : 2;
+      const focusPt = cephPlotState.points[CEPH_LANDMARKS[cephPlotState.activeIdx].id];
+      if (focusPt) updateLoupe(focusPt.x, focusPt.y);
+
+      renderCephLandmarkList();
+      recalcCephFromPoints();
+      drawCephCanvas();
+      if (notify) {
+        const susCount = Object.values(cephPlotState.confidence).filter(v => v === 'suspect').length;
+        showToast(`全16点を自動概算配置しました（⚠要微調整: ${susCount}点）`, '🤖');
+      }
+    }
+
+    function selectCephLandmark(idx) {
+      cephPlotState.activeIdx = idx;
+      const lm = CEPH_LANDMARKS[idx];
+      if (lm && cephPlotState.points[lm.id]) {
+        const p = cephPlotState.points[lm.id];
+        updateLoupe(p.x, p.y);
+      }
+      renderCephLandmarkList();
+      drawCephCanvas();
+    }
+
+    function nudgeActiveCephPoint(dx, dy) {
+      const lm = CEPH_LANDMARKS[cephPlotState.activeIdx];
+      if (!lm || !cephPlotState.points[lm.id] || !cephPlotState.imgObj) return;
+      const p = cephPlotState.points[lm.id];
+      p.x = Math.max(0, Math.min(cephPlotState.imgObj.width, p.x + dx));
+      p.y = Math.max(0, Math.min(cephPlotState.imgObj.height, p.y + dy));
+      cephPlotState.confidence[lm.id] = 'verified';
+      updateLoupe(p.x, p.y);
+      renderCephLandmarkList();
+      recalcCephFromPoints();
+      drawCephCanvas();
+    }
+
+    function verifyActiveCephPoint() {
+      const lm = CEPH_LANDMARKS[cephPlotState.activeIdx];
+      if (!lm || !cephPlotState.points[lm.id]) return;
+      cephPlotState.confidence[lm.id] = 'verified';
+      // Auto-jump to next suspect point if any remain
+      const nextSus = findNextSuspectIdx(cephPlotState.activeIdx);
+      if (nextSus >= 0) {
+        selectCephLandmark(nextSus);
+      } else {
+        renderCephLandmarkList();
+        drawCephCanvas();
+        showToast('すべての要確認点をチェック完了しました！', '✅');
+      }
+    }
+
+    function findNextSuspectIdx(fromIdx) {
+      for (let offset = 1; offset <= CEPH_LANDMARKS.length; offset++) {
+        const i = (fromIdx + offset) % CEPH_LANDMARKS.length;
+        const id = CEPH_LANDMARKS[i].id;
+        if (cephPlotState.confidence[id] === 'suspect') return i;
+      }
+      return -1;
+    }
+
+    function jumpToNextSuspectLandmark() {
+      const nextSus = findNextSuspectIdx(cephPlotState.activeIdx);
+      if (nextSus >= 0) {
+        selectCephLandmark(nextSus);
+      } else {
+        showToast('⚠要微調整の点はすべて確認済みです', '✅');
+      }
     }
 
     function resetCephView() {
@@ -2360,6 +2924,7 @@
 
     function clearCephPointsOnly() {
       cephPlotState.points = {};
+      cephPlotState.confidence = {};
       cephPlotState.activeIdx = cephPlotState.scaleSkipped ? 2 : 0;
       renderCephLandmarkList();
       recalcCephFromPoints();
@@ -2403,32 +2968,41 @@
           return;
         }
 
-        // Check if grabbing an existing point (within 14px)
-        for (const lm of CEPH_LANDMARKS) {
+        // Check if grabbing an existing point (within 16px)
+        for (let i = 0; i < CEPH_LANDMARKS.length; i++) {
+          const lm = CEPH_LANDMARKS[i];
           const pt = cephPlotState.points[lm.id];
           if (!pt) continue;
           const sp = imageToScreen(pt.x, pt.y);
-          if (Math.hypot(sp.x - pos.x, sp.y - pos.y) <= 14) {
+          if (Math.hypot(sp.x - pos.x, sp.y - pos.y) <= 16) {
             cephPlotState.draggingId = lm.id;
+            cephPlotState.activeIdx = i;
+            cephPlotState.confidence[lm.id] = 'verified';
             updateLoupe(pt.x, pt.y);
+            renderCephLandmarkList();
+            drawCephCanvas();
             return;
           }
         }
 
-        // Place new point for current active landmark
+        // Place / move active landmark to clicked position
         const targetLm = CEPH_LANDMARKS[cephPlotState.activeIdx];
         if (targetLm) {
+          const wasUnplaced = !cephPlotState.points[targetLm.id];
           const ip = screenToImage(pos.x, pos.y);
           cephPlotState.points[targetLm.id] = ip;
+          cephPlotState.confidence[targetLm.id] = 'verified';
           cephPlotState.draggingId = targetLm.id;
           updateLoupe(ip.x, ip.y);
 
-          // Advance activeIdx to next unplaced landmark
-          let nextIdx = cephPlotState.activeIdx + 1;
-          while (nextIdx < CEPH_LANDMARKS.length && cephPlotState.points[CEPH_LANDMARKS[nextIdx].id]) {
-            nextIdx++;
+          // Advance activeIdx only when placing an unplaced point sequentially
+          if (wasUnplaced) {
+            let nextIdx = cephPlotState.activeIdx + 1;
+            while (nextIdx < CEPH_LANDMARKS.length && cephPlotState.points[CEPH_LANDMARKS[nextIdx].id]) {
+              nextIdx++;
+            }
+            if (nextIdx < CEPH_LANDMARKS.length) cephPlotState.activeIdx = nextIdx;
           }
-          if (nextIdx < CEPH_LANDMARKS.length) cephPlotState.activeIdx = nextIdx;
 
           renderCephLandmarkList();
           recalcCephFromPoints();
@@ -2450,6 +3024,7 @@
         if (cephPlotState.draggingId) {
           e.preventDefault();
           cephPlotState.points[cephPlotState.draggingId] = ip;
+          cephPlotState.confidence[cephPlotState.draggingId] = 'verified';
           recalcCephFromPoints();
           drawCephCanvas();
         }
@@ -2457,6 +3032,9 @@
       };
 
       const onUp = () => {
+        if (cephPlotState.draggingId) {
+          renderCephLandmarkList();
+        }
         cephPlotState.isPanning = false;
         cephPlotState.draggingId = null;
       };
@@ -2467,6 +3045,18 @@
       canvas.addEventListener('touchstart', onDown, { passive: false });
       canvas.addEventListener('touchmove', onMove, { passive: false });
       window.addEventListener('touchend', onUp);
+
+      // Keyboard arrow-key micro-adjustment while Ceph modal is open
+      window.addEventListener('keydown', (e) => {
+        const overlay = document.getElementById('ceph-modal-overlay');
+        if (!overlay || overlay.classList.contains('hidden')) return;
+        if (document.activeElement && ['INPUT','TEXTAREA'].includes(document.activeElement.tagName)) return;
+        const step = e.shiftKey ? 8 : 2;
+        if (e.key === 'ArrowLeft')  { e.preventDefault(); nudgeActiveCephPoint(-step, 0); }
+        if (e.key === 'ArrowRight') { e.preventDefault(); nudgeActiveCephPoint(step, 0); }
+        if (e.key === 'ArrowUp')    { e.preventDefault(); nudgeActiveCephPoint(0, -step); }
+        if (e.key === 'ArrowDown')  { e.preventDefault(); nudgeActiveCephPoint(0, step); }
+      });
     });
 
     function updateLoupe(ix, iy) {
@@ -2525,12 +3115,49 @@
       drawSeg(pts.L1A, pts.L1E, '#fbbf24');
       drawSeg(pts.Pn, pts.PogS, '#2dd4bf', [5, 3]);
 
-      // Landmark Dots & Labels
+      // Landmark Dots, Confidence Rings & Labels
       const grpColors = { cal: '#facc15', skel: '#38bdf8', dent: '#fb923c', soft: '#2dd4bf' };
+      const activeLmId = CEPH_LANDMARKS[cephPlotState.activeIdx]?.id;
       CEPH_LANDMARKS.forEach(lm => {
         const p = pts[lm.id];
         if (!p) return;
-        ctx.fillStyle = grpColors[lm.group] || '#ffffff';
+        const conf = cephPlotState.confidence[lm.id] || 'verified';
+        const isActive = lm.id === activeLmId;
+
+        // Outer status ring: orange dashed for suspect (⚠), sky dashed for auto (△), white ring for active
+        if (conf === 'suspect') {
+          ctx.save();
+          ctx.fillStyle = 'rgba(245, 158, 11, 0.22)';
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, 11 * invZ, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = '#f59e0b';
+          ctx.lineWidth = 2 * invZ;
+          ctx.setLineDash([3 * invZ, 2 * invZ]);
+          ctx.stroke();
+          ctx.restore();
+        } else if (conf === 'auto') {
+          ctx.save();
+          ctx.strokeStyle = '#38bdf8';
+          ctx.lineWidth = 1.6 * invZ;
+          ctx.setLineDash([3 * invZ, 2 * invZ]);
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, 8.5 * invZ, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        if (isActive) {
+          ctx.save();
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 2.2 * invZ;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, 13.5 * invZ, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        ctx.fillStyle = conf === 'suspect' ? '#f59e0b' : (conf === 'verified' ? '#10b981' : (grpColors[lm.group] || '#ffffff'));
         ctx.beginPath();
         ctx.arc(p.x, p.y, 4.5 * invZ, 0, Math.PI * 2);
         ctx.fill();
@@ -2539,8 +3166,8 @@
         ctx.stroke();
 
         ctx.font = `bold ${Math.max(10, Math.round(12 * invZ))}px Inter, sans-serif`;
-        ctx.fillStyle = '#ffffff';
-        ctx.fillText(lm.id, p.x + 6 * invZ, p.y - 4 * invZ);
+        ctx.fillStyle = conf === 'suspect' ? '#fde047' : '#ffffff';
+        ctx.fillText(conf === 'suspect' ? `${lm.id}⚠` : lm.id, p.x + 8 * invZ, p.y - 5 * invZ);
       });
 
       ctx.restore();
@@ -2550,22 +3177,64 @@
       const listEl = document.getElementById('ceph-landmark-list');
       const curLm = CEPH_LANDMARKS[cephPlotState.activeIdx] || CEPH_LANDMARKS[0];
       const placedCount = CEPH_LANDMARKS.filter(lm => cephPlotState.points[lm.id]).length;
+      const suspectCount = CEPH_LANDMARKS.filter(lm => cephPlotState.points[lm.id] && cephPlotState.confidence[lm.id] === 'suspect').length;
 
       document.getElementById('ceph-step-counter').textContent = `${placedCount} / ${CEPH_LANDMARKS.length}`;
       document.getElementById('ceph-current-point-title').textContent = `${cephPlotState.activeIdx + 1}. ${curLm.name}`;
       document.getElementById('ceph-current-point-desc').textContent = curLm.desc;
 
+      const curStatusEl = document.getElementById('ceph-current-point-status');
+      if (curStatusEl) {
+        const hasPt = Boolean(cephPlotState.points[curLm.id]);
+        const c = cephPlotState.confidence[curLm.id] || 'verified';
+        if (!hasPt) {
+          curStatusEl.textContent = '未打点';
+          curStatusEl.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-700 text-slate-300 flex-shrink-0';
+        } else if (c === 'suspect') {
+          curStatusEl.textContent = '⚠ 要微調整';
+          curStatusEl.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500 text-slate-950 flex-shrink-0';
+        } else if (c === 'auto') {
+          curStatusEl.textContent = '△ 概算配置';
+          curStatusEl.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-sky-600 text-white flex-shrink-0';
+        } else {
+          curStatusEl.textContent = '✓ 確認済';
+          curStatusEl.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-600 text-white flex-shrink-0';
+        }
+      }
+
+      const susBadge = document.getElementById('ceph-suspect-badge');
+      const nextSusBtn = document.getElementById('btn-ceph-next-suspect');
+      if (susBadge) {
+        susBadge.classList.toggle('hidden', suspectCount === 0);
+        susBadge.textContent = `⚠ 要微調整: ${suspectCount}点`;
+      }
+      if (nextSusBtn) {
+        nextSusBtn.classList.toggle('hidden', suspectCount === 0);
+      }
+
       listEl.innerHTML = CEPH_LANDMARKS.map((lm, idx) => {
         const done = Boolean(cephPlotState.points[lm.id]);
+        const conf = cephPlotState.confidence[lm.id] || 'verified';
         const active = idx === cephPlotState.activeIdx;
+        let cls = 'bg-slate-800 border-slate-700 text-slate-400';
+        let mark = '・';
+        if (done) {
+          if (conf === 'suspect') {
+            cls = 'bg-amber-950/70 border-amber-500 text-amber-300';
+            mark = '⚠';
+          } else if (conf === 'auto') {
+            cls = 'bg-sky-950/70 border-sky-600 text-sky-300';
+            mark = '△';
+          } else {
+            cls = 'bg-emerald-950/70 border-emerald-700 text-emerald-300';
+            mark = '✓';
+          }
+        }
+        if (active) cls = 'bg-indigo-600 border-white text-white ring-1 ring-white/60';
         return `
-          <button type="button" onclick="cephPlotState.activeIdx=${idx};renderCephLandmarkList();" class="text-left px-2 py-1 rounded-lg border text-[10px] font-bold flex items-center justify-between ${
-            active ? 'bg-indigo-600 border-indigo-400 text-white' :
-            done   ? 'bg-emerald-950/70 border-emerald-700 text-emerald-300' :
-                     'bg-slate-800 border-slate-700 text-slate-400'
-          }">
+          <button type="button" onclick="selectCephLandmark(${idx})" class="text-left px-2 py-1 rounded-lg border text-[10px] font-bold flex items-center justify-between gap-1 ${cls}">
             <span class="truncate">${lm.name}</span>
-            <span>${done ? '✓' : '・'}</span>
+            <span class="flex-shrink-0">${mark}</span>
           </button>
         `;
       }).join('');
@@ -2585,7 +3254,15 @@
     function recalcCephFromPoints() {
       const pts = cephPlotState.points;
       const scaleMm = parseFloat(document.getElementById('cephScaleMm').value) || 10;
-      const pxPerMm = (pts.CAL1 && pts.CAL2) ? (Math.hypot(pts.CAL2.x - pts.CAL1.x, pts.CAL2.y - pts.CAL1.y) / scaleMm) : null;
+      let pxPerMm = (pts.CAL1 && pts.CAL2) ? (Math.hypot(pts.CAL2.x - pts.CAL1.x, pts.CAL2.y - pts.CAL1.y) / scaleMm) : null;
+      let usedSnEstScale = false;
+      if (!pxPerMm && pts.S && pts.N) {
+        const snPx = Math.hypot(pts.N.x - pts.S.x, pts.N.y - pts.S.y);
+        if (snPx > 10) {
+          pxPerMm = snPx / 68.0; // Japanese pediatric S-N mean ~68mm fallback
+          usedSnEstScale = true;
+        }
+      }
 
       let sna = null, snb = null, anb = null, fma = null, u1fh = null, impa = null, eUp = null, eLow = null;
 
@@ -2639,17 +3316,25 @@
 
       cephPlotState.computed = { sna, snb, anb, fma, u1fh, impa, eUp, eLow };
 
-      const fmt = (v, u) => v !== null ? `<b>${v.toFixed(1)}${u}</b>` : '<span class="text-slate-500">未計測</span>';
-      document.getElementById('ceph-live-metrics').innerHTML = `
-        <div class="bg-slate-900 px-2 py-1 rounded">SNA: ${fmt(sna, '°')}</div>
-        <div class="bg-slate-900 px-2 py-1 rounded">SNB: ${fmt(snb, '°')}</div>
-        <div class="bg-slate-900 px-2 py-1 rounded">ANB: ${fmt(anb, '°')}</div>
-        <div class="bg-slate-900 px-2 py-1 rounded">FMA: ${fmt(fma, '°')}</div>
-        <div class="bg-slate-900 px-2 py-1 rounded">U1-FH: ${fmt(u1fh, '°')}</div>
-        <div class="bg-slate-900 px-2 py-1 rounded">IMPA: ${fmt(impa, '°')}</div>
-        <div class="bg-slate-900 px-2 py-1 rounded">E-line上: ${fmt(eUp, 'mm')}</div>
-        <div class="bg-slate-900 px-2 py-1 rounded">E-line下: ${fmt(eLow, 'mm')}</div>
-      `;
+      const metricVals = { sna, snb, anb, fma, u1fh, impa, eUp, eLow };
+      document.getElementById('ceph-live-metrics').innerHTML = CEPH_NORMS.map(n => {
+        const v = metricVals[n.key];
+        const out = isCephMetricOutOfRange(n, v);
+        const estTag = (usedSnEstScale && (n.key === 'eUp' || n.key === 'eLow')) ? '<span class="text-[8px] text-slate-400 ml-0.5">(概算)</span>' : '';
+        return `
+          <div class="px-2 py-1 rounded border flex items-center justify-between ${
+            out ? 'bg-red-950/80 border-red-500 text-red-200' : 'bg-slate-900 border-slate-700 text-slate-200'
+          }">
+            <span>${n.label}</span>
+            ${v !== null ? `<b class="${out ? 'text-red-300' : 'text-white'}">${v.toFixed(1)}${n.unit}${estTag}</b>` : '<span class="text-slate-500">未計測</span>'}
+          </div>
+        `;
+      }).join('');
+
+      const polyEl = document.getElementById('ceph-live-polygon');
+      if (polyEl) {
+        polyEl.innerHTML = buildCephPolygonSVG(metricVals, true);
+      }
     }
 
     function applyCephPlotToSystem() {
@@ -3216,6 +3901,7 @@
         }
       });
       renderHabitHelper();
+      renderInterviewChecklist();
       syncParentOptionsUI();
     }
 
@@ -3414,6 +4100,344 @@
     }
 
     // =========================================================================
+    // 3-PILLAR CLINICAL VERDICT ENGINE (EXPANSION / SKELETAL VS DENTAL / EXTRACTION)
+    // =========================================================================
+    function evaluateComprehensiveClinicalSummary(chartInfo, calc, res, cephInfo) {
+      const age = state.age;
+      const f = state.flags;
+      const iv = state.interview || {};
+      const cf = cephInfo && cephInfo.active ? cephInfo.flags : {};
+      const upperAld = parseFloat(document.getElementById('aldUpper').value) || 0;
+      const lowerAld = parseFloat(document.getElementById('aldLower').value) || 0;
+
+      // ---------- 1. EXPANSION VERDICT (拡大適応 vs 拡大してはいけない症例) ----------
+      const contraReasons = [];
+      const hasProtrusion = cephInfo && cephInfo.active ? cf.lipProtrusion : f.rfProtrusion;
+      const hasHighAngle  = cephInfo && cephInfo.active ? cf.highAngle : f.rfHighAngle;
+      const hasClass3     = cephInfo && cephInfo.active ? cf.skelClass3 : f.rfClass3;
+      const incisorFlared = cephInfo && cephInfo.active && (cf.u1Flared || cf.l1Flared);
+
+      if (hasProtrusion) contraReasons.push('口元突出（E-line超え：拡大で口ゴボ悪化）');
+      if (hasHighAngle)  contraReasons.push('ハイアングル骨格（拡大で下顎後退・開咬悪化）');
+      if (hasClass3)     contraReasons.push('骨格性Ⅲ級傾向（単純側方拡大の対象外）');
+      if (f.rfThinBone)  contraReasons.push('下顎前歯部の歯肉・皮質骨が菲薄（退縮リスク）');
+      if (incisorFlared && (upperAld <= -4.0 || lowerAld <= -3.5)) {
+        contraReasons.push(`前歯唇側傾斜過大（${cf.u1Flared ? 'U1-FH>118° ' : ''}${cf.l1Flared ? 'IMPA>99°' : ''}）`);
+      }
+      if (upperAld <= -8.0 || lowerAld <= -6.0) {
+        contraReasons.push(`重度スペース不足（上${upperAld.toFixed(1)} / 下${lowerAld.toFixed(1)}mm）`);
+      }
+      if (f.retSpace || f.retFlare || f.retTip || f.retGum) {
+        contraReasons.push('拡大途中の撤退サイン該当（拡大即中止）');
+      }
+      if (calc.icwStatus === 'UPPER_WIDE') {
+        contraReasons.push('上顎幅径が相対過大（ハサミ状咬合リスク）');
+      }
+      if (age >= 12 || chartInfo.hellman === 'ⅣA') {
+        contraReasons.push('永久歯列完成期（12歳〜：緩徐拡大床の適応外）');
+      }
+
+      let expansion = {
+        status: 'NOT_NEEDED',
+        badge: '⚪ 拡大不要（筋機能・経過観察等）',
+        cardCls: 'border-slate-300 bg-slate-50',
+        pillCls: 'bg-slate-600 text-white',
+        textCls: 'text-slate-800',
+        reasons: []
+      };
+
+      if (contraReasons.length > 0) {
+        expansion = {
+          status: 'CONTRAINDICATED',
+          badge: '🔴 拡大してはいけない症例',
+          cardCls: 'border-2 border-red-400 bg-red-50',
+          pillCls: 'bg-red-600 text-white',
+          textCls: 'text-red-900',
+          reasons: contraReasons.slice(0, 3)
+        };
+      } else if (res && res.priority === 2) {
+        const condR = [];
+        if (upperAld <= -6.0 || lowerAld <= -4.5) condR.push(`境界域ALD（上${upperAld.toFixed(1)}/下${lowerAld.toFixed(1)}mm）`);
+        if (calc.upper.reqExpU > 6.0) condR.push(`必要拡大量 ${calc.upper.reqExpU.toFixed(1)}mm > 6mm`);
+        if (calc.upper.causeType === 'DOUBLE_RISK') condR.push('巨大歯＋顎狭窄のダブルリスク');
+        if (condR.length === 0) condR.push('拡大限界に近いため途中撤退合意のもと試験的拡大');
+        expansion = {
+          status: 'CONDITIONAL',
+          badge: '🟡 条件付き・試験的拡大（要注意）',
+          cardCls: 'border-2 border-amber-400 bg-amber-50',
+          pillCls: 'bg-amber-500 text-white',
+          textCls: 'text-amber-900',
+          reasons: condR.slice(0, 3)
+        };
+      } else if (age >= 6 && age < 12 && (calc.upper.narrowU || calc.icwStatus === 'UPPER_NARROW' || f.bitePostCross || f.biteVArch || Math.max(Math.abs(upperAld), Math.abs(lowerAld)) > 3.0)) {
+        const indR = [];
+        if (calc.upper.narrowU) indR.push(`上顎幅径狭窄（U-ICW ${calc.upper.uIcw.toFixed(1)}mm < 30mm）`);
+        if (calc.icwStatus === 'UPPER_NARROW') indR.push(`上下ICW差 ${calc.icwDiff.toFixed(1)}mm（上顎相対狭窄）`);
+        if (f.bitePostCross || f.biteVArch) indR.push(f.bitePostCross ? '臼歯部交叉咬合あり' : 'V字型狭窄歯列あり');
+        if (Math.max(Math.abs(upperAld), Math.abs(lowerAld)) > 3.0) indR.push(`中等度叢生（上${upperAld.toFixed(1)}/下${lowerAld.toFixed(1)}mm）`);
+        if (cephInfo && cephInfo.active && (cf.u1Retro || cf.l1Retro)) indR.push('セファロ：前歯舌側傾斜あり（拡大有利）');
+        expansion = {
+          status: 'INDICATED',
+          badge: '🟢 拡大床 適応症例',
+          cardCls: 'border-2 border-emerald-400 bg-emerald-50',
+          pillCls: 'bg-emerald-600 text-white',
+          textCls: 'text-emerald-900',
+          reasons: indR.slice(0, 3)
+        };
+      } else {
+        expansion.reasons = [
+          age < 6
+            ? '3〜5歳乳歯列期（拡大床ではなくプレオルソ／経過観察）'
+            : `あご幅・スペースとも軽度範囲（U-ICW ${calc.upper.uIcw.toFixed(1)}mm / 上ALD ${upperAld.toFixed(1)}mm）`
+        ];
+      }
+
+      // ---------- 2. SKELETAL vs DENTAL ETIOLOGY (全検査統合：骨格性 vs 歯性) ----------
+      let skelScore = 0;
+      let dentScore = 0;
+      const skelReasons = [];
+      const dentReasons = [];
+
+      // (a) Cephalometrics (Highest objective weight)
+      if (cephInfo && cephInfo.active) {
+        if (cf.skelClass3) { skelScore += 4; skelReasons.push(`セファロ ANB ${cephInfo.anb.toFixed(1)}°（骨格Ⅲ級）`); }
+        if (cf.skelClass2) { skelScore += 3.5; skelReasons.push(`セファロ ANB ${cephInfo.anb.toFixed(1)}°（骨格Ⅱ級）`); }
+        if (cf.highAngle)  { skelScore += 3.5; skelReasons.push(`セファロ FMA ${cephInfo.fma.toFixed(1)}°（ハイアングル）`); }
+        if (cf.lowAngle)   { skelScore += 2; skelReasons.push(`セファロ FMA ${cephInfo.fma.toFixed(1)}°（ローアングル）`); }
+        if (cephInfo.sna !== null && (cephInfo.sna < 78.5 || cephInfo.sna > 84.5)) {
+          skelScore += 2; skelReasons.push(`SNA ${cephInfo.sna.toFixed(1)}°（上顎骨偏位）`);
+        }
+        if (cephInfo.snb !== null && (cephInfo.snb < 75.0 || cephInfo.snb > 81.0)) {
+          skelScore += 2; skelReasons.push(`SNB ${cephInfo.snb.toFixed(1)}°（下顎骨偏位）`);
+        }
+        if (cf.u1Flared || cf.u1Retro) {
+          dentScore += 3; dentReasons.push(`U1-FH ${cephInfo.u1fh.toFixed(1)}°（上顎前歯歯軸偏位）`);
+        }
+        if (cf.l1Flared || cf.l1Retro) {
+          dentScore += 3; dentReasons.push(`IMPA ${cephInfo.impa.toFixed(1)}°（下顎前歯歯軸偏位）`);
+        }
+      } else {
+        if (f.rfClass3)    { skelScore += 3.5; skelReasons.push('視診：骨格性下顎前突疑い'); }
+        if (f.rfHighAngle) { skelScore += 3;   skelReasons.push('視診：ハイアングル（面長・開咬）'); }
+      }
+
+      // (b) Interview Family History -> Skeletal
+      if (iv.famClass3)    { skelScore += 2;   skelReasons.push('問診：家族に受け口（骨格遺伝）'); }
+      if (iv.famClass2)    { skelScore += 1.5; skelReasons.push('問診：家族に出っ歯・口元突出'); }
+      if (iv.famHighAngle) { skelScore += 2;   skelReasons.push('問診：家族に面長・開咬傾向'); }
+      if (iv.famCrowding)  { dentScore += 1.5; dentReasons.push('問診：家族に叢生・抜歯矯正歴'); }
+
+      // (c) Arch Width / Tooth Size / Dental Chart
+      if (age >= 6) {
+        if (calc.upper.uIcw < 28.0) { skelScore += 2.5; skelReasons.push(`上顎骨幅径の著明狭窄（${calc.upper.uIcw.toFixed(1)}mm）`); }
+        else if (calc.upper.narrowU) { skelScore += 1.5; skelReasons.push(`上顎幅径狭窄（${calc.upper.uIcw.toFixed(1)}mm）`); }
+        if (calc.icwStatus === 'UPPER_NARROW') { skelScore += 1.5; skelReasons.push('上下顎幅径の不調和'); }
+        if (calc.upper.macroU || calc.lower.macroL) { dentScore += 3; dentReasons.push('歯冠幅径過大（巨大歯）'); }
+        if ((upperAld <= -3.0 || lowerAld <= -3.0) && !calc.upper.narrowU) {
+          dentScore += 2; dentReasons.push('顎幅標準・歯列長不足（歯性叢生）');
+        }
+      } else {
+        if (state.phase0Shift === 'no')  { skelScore += 3; skelReasons.push('機能性偏位なし（骨格性反対咬合疑）'); }
+        if (state.phase0Shift === 'yes') { dentScore += 2.5; dentReasons.push('切端まで下がる機能性・歯槽性偏位'); }
+      }
+
+      const hasPrematureLoss = chartInfo.alerts.some(a => a.type === 'danger');
+      if (hasPrematureLoss) { dentScore += 2; dentReasons.push('乳歯早期脱落・スペース喪失'); }
+      if (iv.intCongenital || iv.intTrauma) { dentScore += 1.5; dentReasons.push('問診：歯数異常・外傷歴'); }
+
+      // (d) Oral Habits & Interview Functional Factors -> Dental / Alveolar
+      const habCount = [f.habMouth, f.habTongue, f.habLip, f.habFinger].filter(Boolean).length;
+      if (habCount > 0) {
+        dentScore += Math.min(3, habCount * 1.1);
+        dentReasons.push(`口腔習癖あり（${habCount}項目：歯槽性影響）`);
+      }
+      const intHabCount = [iv.intThumb, iv.intBruxism, iv.intNailLip, iv.intMouthOpen, iv.intPosture].filter(Boolean).length;
+      if (intHabCount > 0) {
+        dentScore += Math.min(2.2, intHabCount * 0.7);
+        dentReasons.push(`問診習癖・歯ぎしり等（${intHabCount}項目）`);
+      }
+
+      const totalScore = skelScore + dentScore;
+      const skelPct = totalScore > 0 ? Math.round((skelScore / totalScore) * 100) : 50;
+      const dentPct = totalScore > 0 ? (100 - skelPct) : 50;
+
+      let etiology = {
+        type: 'NORMAL',
+        badge: '⚪ 偏位軽度（標準バランス）',
+        cardCls: 'border-slate-300 bg-slate-50',
+        pillCls: 'bg-slate-600 text-white',
+        textCls: 'text-slate-800',
+        skelPct, dentPct, skelReasons, dentReasons
+      };
+      if (totalScore >= 2.0) {
+        if (skelPct >= 62) {
+          etiology = {
+            type: 'SKELETAL',
+            badge: '🦴 骨格性が強い（骨格性優位）',
+            cardCls: 'border-2 border-indigo-400 bg-indigo-50',
+            pillCls: 'bg-indigo-700 text-white',
+            textCls: 'text-indigo-950',
+            skelPct, dentPct, skelReasons, dentReasons
+          };
+        } else if (dentPct >= 62) {
+          etiology = {
+            type: 'DENTAL',
+            badge: '🦷 歯性・機能性が強い（歯性優位）',
+            cardCls: 'border-2 border-teal-400 bg-teal-50',
+            pillCls: 'bg-teal-700 text-white',
+            textCls: 'text-teal-950',
+            skelPct, dentPct, skelReasons, dentReasons
+          };
+        } else {
+          etiology = {
+            type: 'MIXED',
+            badge: '⚖️ 骨格性 ＋ 歯性 複合型',
+            cardCls: 'border-2 border-purple-400 bg-purple-50',
+            pillCls: 'bg-purple-700 text-white',
+            textCls: 'text-purple-950',
+            skelPct, dentPct, skelReasons, dentReasons
+          };
+        }
+      }
+
+      // ---------- 3. EXTRACTION vs NON-EXTRACTION VERDICT (抜歯 vs 非抜歯) ----------
+      let extraction = {
+        status: 'NON_EXTRACTION',
+        badge: '🟢 非抜歯症例（非抜歯対応可）',
+        cardCls: 'border-2 border-emerald-400 bg-emerald-50',
+        pillCls: 'bg-emerald-600 text-white',
+        textCls: 'text-emerald-900',
+        reasons: []
+      };
+
+      const hasRetreat = f.retSpace || f.retFlare || f.retTip || f.retGum;
+      if ((res && res.priority === 1) || hasRetreat) {
+        const extR = [];
+        if (hasRetreat) extR.push('拡大途中撤退サインあり → 2期抜歯へ切替');
+        if (upperAld <= -8.0 || lowerAld <= -6.0) extR.push(`重度ALD（上${upperAld.toFixed(1)}/下${lowerAld.toFixed(1)}mm）`);
+        if (hasProtrusion) extR.push('口元突出（E-line超え：抜歯スペースで口元改善）');
+        if (incisorFlared) extR.push('前歯唇側傾斜過大（これ以上の非抜歯配列不可）');
+        if (hasHighAngle)  extR.push('ハイアングル骨格（抜歯による垂直管理が有利）');
+        if (hasClass3)     extR.push('骨格性Ⅲ級（専門医による骨格・抜歯評価必要）');
+        if (extR.length === 0) extR.push('抜歯・骨格レッドフラッグ該当のため2期抜歯方針');
+        extraction = {
+          status: 'EXTRACTION',
+          badge: '🔴 抜歯症例（2期抜歯ブラケット方針）',
+          cardCls: 'border-2 border-red-400 bg-red-50',
+          pillCls: 'bg-red-600 text-white',
+          textCls: 'text-red-900',
+          reasons: extR.slice(0, 3)
+        };
+      } else if (res && res.priority === 2) {
+        const borR = [];
+        if (upperAld <= -6.0 || lowerAld <= -4.5) borR.push(`境界域スペース不足（上${upperAld.toFixed(1)}/下${lowerAld.toFixed(1)}mm）`);
+        if (calc.upper.causeType === 'DOUBLE_RISK') borR.push('巨大歯＋顎狭窄（拡大反応次第で抜歯へ移行）');
+        if (res.showLeewayRescue) borR.push('リーウェイ温存成功なら非抜歯可能性あり');
+        if (borR.length === 0) borR.push('非抜歯チャレンジ域（セファロ・途中再評価で確定）');
+        extraction = {
+          status: 'BORDERLINE',
+          badge: '🟡 抜歯／非抜歯 境界域（再評価必須）',
+          cardCls: 'border-2 border-amber-400 bg-amber-50',
+          pillCls: 'bg-amber-500 text-white',
+          textCls: 'text-amber-900',
+          reasons: borR.slice(0, 3)
+        };
+      } else {
+        const nonR = [];
+        if (age < 6) nonR.push('0期乳歯列期：筋機能・咬合誘導で非抜歯育成');
+        else {
+          nonR.push(`ALDが非抜歯レンジ（上${upperAld.toFixed(1)}/下${lowerAld.toFixed(1)}mm）`);
+          if (calc.upper.narrowU) nonR.push('側方拡大＋保定で永久歯スペース確保見込み');
+          if (res && res.showLeewayRescue) nonR.push('リーウェイ温存で下顎も非抜歯圏内');
+          if (cephInfo && cephInfo.active && !cf.u1Flared && !cf.l1Flared && !cf.lipProtrusion) {
+            nonR.push('セファロ：歯軸・E-lineとも非抜歯許容範囲');
+          }
+        }
+        extraction.reasons = nonR.slice(0, 3);
+      }
+
+      return { expansion, etiology, extraction };
+    }
+
+    function buildThreePillarDashboard(summary) {
+      const { expansion: ex, etiology: et, extraction: xt } = summary;
+      return `
+        <div class="print-card bg-white rounded-2xl border-2 border-slate-300 shadow-sm p-3 space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-1">
+            <h3 class="text-xs sm:text-sm font-bold text-slate-800">🎯 臨床3大判定ダッシュボード（全検査・問診・セファロ統合）</h3>
+            <span class="text-[10px] font-bold text-slate-500">拡大適応 ／ 骨格vs歯性 ／ 抜歯vs非抜歯</span>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-2">
+            <!-- Pillar 1: Expansion -->
+            <div class="rounded-xl p-2.5 space-y-1.5 ${ex.cardCls}">
+              <div class="text-[10px] font-bold text-slate-500">① 拡大床の適応判定</div>
+              <div><span class="inline-block px-2 py-0.5 rounded-lg text-[11px] font-bold ${ex.pillCls}">${ex.badge}</span></div>
+              <ul class="text-[10px] ${ex.textCls} list-disc list-inside space-y-0.5 leading-snug">
+                ${ex.reasons.map(r => `<li>${r}</li>`).join('')}
+              </ul>
+            </div>
+
+            <!-- Pillar 2: Skeletal vs Dental -->
+            <div class="rounded-xl p-2.5 space-y-1.5 ${et.cardCls}">
+              <div class="text-[10px] font-bold text-slate-500">② 骨格性 vs 歯性（全検査統合）</div>
+              <div><span class="inline-block px-2 py-0.5 rounded-lg text-[11px] font-bold ${et.pillCls}">${et.badge}</span></div>
+              <div class="space-y-0.5">
+                <div class="flex justify-between text-[9px] font-bold text-slate-600">
+                  <span>骨格性 ${et.skelPct}%</span>
+                  <span>歯性・機能性 ${et.dentPct}%</span>
+                </div>
+                <div class="w-full h-2 rounded-full bg-slate-200 overflow-hidden flex">
+                  <div class="h-full bg-indigo-600" style="width:${et.skelPct}%"></div>
+                  <div class="h-full bg-teal-500" style="width:${et.dentPct}%"></div>
+                </div>
+              </div>
+              <div class="text-[10px] ${et.textCls} space-y-0.5 leading-snug">
+                ${et.skelReasons.length ? `<div><b>骨格:</b> ${et.skelReasons.slice(0, 2).join('・')}</div>` : ''}
+                ${et.dentReasons.length ? `<div><b>歯性:</b> ${et.dentReasons.slice(0, 2).join('・')}</div>` : ''}
+                ${!et.skelReasons.length && !et.dentReasons.length ? '<div>顕著な骨格・歯性の偏位は未検出</div>' : ''}
+              </div>
+            </div>
+
+            <!-- Pillar 3: Extraction vs Non-Extraction -->
+            <div class="rounded-xl p-2.5 space-y-1.5 ${xt.cardCls}">
+              <div class="text-[10px] font-bold text-slate-500">③ 抜歯 vs 非抜歯 判定</div>
+              <div><span class="inline-block px-2 py-0.5 rounded-lg text-[11px] font-bold ${xt.pillCls}">${xt.badge}</span></div>
+              <ul class="text-[10px] ${xt.textCls} list-disc list-inside space-y-0.5 leading-snug">
+                ${xt.reasons.map(r => `<li>${r}</li>`).join('')}
+              </ul>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function buildInterviewSummaryCard() {
+      const items = getCheckedInterviewItems();
+      const memo = (document.getElementById('interviewMemo')?.value || '').trim();
+      if (items.length === 0 && !memo) return '';
+      return `
+        <div class="print-card bg-white rounded-2xl border border-amber-300 shadow-sm p-3.5 space-y-2">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs sm:text-sm font-bold text-amber-950">📋 初期問診チェック要約（家族歴・習癖・既往）</h3>
+            <span class="text-[10px] font-bold bg-amber-100 text-amber-900 px-2 py-0.5 rounded-full">${items.length}項目該当</span>
+          </div>
+          ${items.length ? `
+            <div class="flex flex-wrap gap-1.5">
+              ${items.map(it => `
+                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[10px] font-bold border ${
+                  it.groupId === 'family' ? 'bg-purple-50 border-purple-200 text-purple-900' :
+                  it.groupId === 'habits' ? 'bg-amber-50 border-amber-200 text-amber-900' :
+                                            'bg-sky-50 border-sky-200 text-sky-900'
+                }">✓ ${it.label}</span>
+              `).join('')}
+            </div>
+          ` : ''}
+          ${memo ? `<div class="text-[11px] bg-slate-50 px-2.5 py-1.5 rounded-lg border border-slate-200 text-slate-700"><b>主訴・問診メモ：</b>${memo}</div>` : ''}
+        </div>
+      `;
+    }
+
+    // =========================================================================
     // RENDER RIGHT PANE: MODE 1 (CLINIC VS PARENT)
     // =========================================================================
     function renderRightInitial(chartInfo, calc, res, trackInfo, cephInfo) {
@@ -3437,11 +4461,14 @@
         ? `<div class="char-spot absolute -bottom-1 right-1.5 w-[76px] h-[76px] pointer-events-none flex items-end justify-end"><img src="${spot2Src}" alt="リッスル" class="w-full h-full object-contain"></div>`
         : '';
 
-      // CLINIC VIEW
-      let html = `
+      // CLINIC VIEW — Organized top-down for rapid clinical decision-making
+      const clinicalSummary = evaluateComprehensiveClinicalSummary(chartInfo, calc, res, cephInfo);
+      let html = buildThreePillarDashboard(clinicalSummary);
+
+      html += `
         <div class="print-card relative overflow-hidden rounded-2xl border-2 ${st.bd} ${st.bg} p-4 shadow-sm">
           <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5 ${spot2Src ? 'pr-16' : ''}">
-            <span class="px-2.5 py-0.5 rounded-full text-xs font-bold ${st.pill}">Priority ${res.priority} 総合判定</span>
+            <span class="px-2.5 py-0.5 rounded-full text-xs font-bold ${st.pill}">Priority ${res.priority} 総合治療方針</span>
             <span class="text-xs font-bold text-slate-600">歯齢 ${chartInfo.hellman} ／ 上ALD ${document.getElementById('aldUpper').value}mm・下ALD ${document.getElementById('aldLower').value}mm</span>
           </div>
           <h2 class="text-base sm:text-lg font-bold ${st.tx} mb-1.5 ${spot2Src ? 'pr-16' : ''}">${res.title}</h2>
@@ -3452,6 +4479,53 @@
           ${spot2Html}
         </div>
       `;
+
+      // Cephalometric Precision Analysis & Polygon Chart Card (Prominent placement when Ceph is active!)
+      if (cephInfo && cephInfo.active) {
+        const outCount = CEPH_NORMS.filter(n => isCephMetricOutOfRange(n, cephInfo[n.key])).length;
+        html += `
+          <div class="print-card bg-white rounded-2xl border-2 ${outCount > 0 ? 'border-red-300' : 'border-indigo-300'} shadow-sm p-3.5 space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="text-xs sm:text-sm font-bold text-indigo-950">📐 セファロ精密分析 ＆ ポリゴン表（標準範囲外＝赤表示）</h3>
+              <div class="flex items-center gap-1.5">
+                ${outCount > 0
+                  ? `<span class="text-[10px] font-bold bg-red-600 text-white px-2 py-0.5 rounded-full">⚠ 標準外 ${outCount}項目</span>`
+                  : `<span class="text-[10px] font-bold bg-emerald-600 text-white px-2 py-0.5 rounded-full">✓ 全項目標準内</span>`
+                }
+                <span class="text-[10px] font-bold bg-indigo-100 text-indigo-800 px-2 py-0.5 rounded-full">客観数値連動済</span>
+              </div>
+            </div>
+
+            <!-- Polygon Chart SVG (Average band + RED out-of-range markers) -->
+            <div>${buildCephPolygonSVG(cephInfo, false)}</div>
+
+            <!-- Traced Thumbnail + Numeric Grid (Red border/text when out of norm) -->
+            <div class="flex flex-col sm:flex-row gap-3 items-start">
+              ${cephInfo.tracedImage ? `<img src="${cephInfo.tracedImage}" alt="セファロトレース" class="w-36 h-28 object-contain bg-black rounded-xl border border-slate-300 flex-shrink-0">` : ''}
+              <div class="flex-1 w-full space-y-2">
+                <div class="grid grid-cols-4 gap-1.5 text-[11px]">
+                  ${CEPH_NORMS.map(n => {
+                    const v = cephInfo[n.key];
+                    const out = isCephMetricOutOfRange(n, v);
+                    return `
+                      <div class="p-1.5 rounded-lg border ${out ? 'bg-red-50 border-red-400 ring-1 ring-red-300' : 'bg-slate-50 border-slate-200'}">
+                        <span class="text-[10px] ${out ? 'text-red-700 font-bold' : 'text-slate-500'} block">${n.label}</span>
+                        <b class="${out ? 'text-red-700' : 'text-slate-800'}">${v !== null ? v.toFixed(1) + n.unit : '—'}</b>
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+                <div class="text-[11px] text-slate-700 bg-indigo-50/60 px-2.5 py-1.5 rounded-lg border border-indigo-100">
+                  <b>セファロ自動所見：</b>${cephInfo.findings.length ? cephInfo.findings.join(' ／ ') : '骨格・歯軸・軟組織ともに標準値レンジ内'}
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      // Interview Summary Card
+      html += buildInterviewSummaryCard();
 
       // Longitudinal Comparison Card if tracking
       html += buildComparisonCard(trackInfo, false);
@@ -3524,37 +4598,6 @@
             <div class="mt-2 text-[11px] text-slate-600 flex flex-wrap justify-between gap-1">
               <span>田中・J予測（片側3・4・5番）：上 <b>${calc.lower.predU345.toFixed(1)}mm</b> ／ 下 <b>${calc.lower.predL345.toFixed(1)}mm</b></span>
               <span>${calc.icwLabel}</span>
-            </div>
-          </div>
-        `;
-      }
-
-      // Cephalometric Summary & Traced Image Card (Clinic & A4 Print)
-      if (cephInfo && cephInfo.active) {
-        const fmtC = (v, u) => v !== null ? `${v.toFixed(1)}${u}` : '—';
-        html += `
-          <div class="print-card bg-white rounded-2xl border border-indigo-300 shadow-sm p-3.5 space-y-2">
-            <div class="flex items-center justify-between">
-              <h3 class="text-xs sm:text-sm font-bold text-indigo-950">📐 セファロ精密分析サマリー</h3>
-              <span class="text-[10px] font-bold bg-indigo-100 text-indigo-800 px-2 py-0.5 rounded-full">客観数値連動済</span>
-            </div>
-            <div class="flex flex-col sm:flex-row gap-3 items-start">
-              ${cephInfo.tracedImage ? `<img src="${cephInfo.tracedImage}" alt="セファロトレース" class="w-36 h-28 object-contain bg-black rounded-xl border border-slate-300 flex-shrink-0">` : ''}
-              <div class="flex-1 w-full space-y-2">
-                <div class="grid grid-cols-4 gap-1.5 text-[11px]">
-                  <div class="bg-slate-50 p-1.5 rounded-lg border border-slate-200"><span class="text-[10px] text-slate-500 block">SNA</span><b>${fmtC(cephInfo.sna, '°')}</b></div>
-                  <div class="bg-slate-50 p-1.5 rounded-lg border border-slate-200"><span class="text-[10px] text-slate-500 block">SNB</span><b>${fmtC(cephInfo.snb, '°')}</b></div>
-                  <div class="bg-slate-50 p-1.5 rounded-lg border border-slate-200"><span class="text-[10px] text-slate-500 block">ANB</span><b class="${cephInfo.flags.skelClass3||cephInfo.flags.skelClass2?'text-red-700':''}">${fmtC(cephInfo.anb, '°')}</b></div>
-                  <div class="bg-slate-50 p-1.5 rounded-lg border border-slate-200"><span class="text-[10px] text-slate-500 block">FMA</span><b class="${cephInfo.flags.highAngle?'text-red-700':''}">${fmtC(cephInfo.fma, '°')}</b></div>
-                  <div class="bg-slate-50 p-1.5 rounded-lg border border-slate-200"><span class="text-[10px] text-slate-500 block">U1-FH</span><b class="${cephInfo.flags.u1Flared?'text-red-700':''}">${fmtC(cephInfo.u1fh, '°')}</b></div>
-                  <div class="bg-slate-50 p-1.5 rounded-lg border border-slate-200"><span class="text-[10px] text-slate-500 block">IMPA</span><b class="${cephInfo.flags.l1Flared?'text-red-700':''}">${fmtC(cephInfo.impa, '°')}</b></div>
-                  <div class="bg-slate-50 p-1.5 rounded-lg border border-slate-200"><span class="text-[10px] text-slate-500 block">E-line上</span><b class="${cephInfo.eUp>2?'text-red-700':''}">${fmtC(cephInfo.eUp, 'mm')}</b></div>
-                  <div class="bg-slate-50 p-1.5 rounded-lg border border-slate-200"><span class="text-[10px] text-slate-500 block">E-line下</span><b class="${cephInfo.eLow>3?'text-red-700':''}">${fmtC(cephInfo.eLow, 'mm')}</b></div>
-                </div>
-                <div class="text-[11px] text-slate-700 bg-indigo-50/60 px-2.5 py-1.5 rounded-lg border border-indigo-100">
-                  <b>所見：</b>${cephInfo.findings.length ? cephInfo.findings.join(' ／ ') : '骨格・歯軸・軟組織ともに標準値レンジ内'}
-                </div>
-              </div>
             </div>
           </div>
         `;
@@ -4793,6 +5836,8 @@
       state.lArch = 'standard';
       state.tjMode = 'standard';
       state.habitFeatures = {};
+      state.interview = {};
+      if (document.getElementById('interviewMemo')) document.getElementById('interviewMemo').value = '';
       if (state.parentOptions) state.parentOptions.applianceOverride = 'auto';
       Object.keys(state.flags).forEach(k => state.flags[k] = (k === 'p0Coop' || k === 'p0ParentSupport'));
 
@@ -4954,7 +5999,33 @@
         return;
       }
       resetForm(false);
-      if (val === 'demo1') {
+      if (val === 'demoCeph') {
+        document.getElementById('patientNo').value = 'D-CEPH';
+        document.getElementById('patientName').value = 'A.Y. (セファロ精密デモ)';
+        state.age = 9.33;
+        document.getElementById('age-slider').value = 9.5;
+        applyAgePreset(9.0, false);
+        document.getElementById('u1R').value = '8.8'; document.getElementById('u1L').value = '8.8';
+        document.getElementById('u2R').value = '7.2'; document.getElementById('u2L').value = '7.2';
+        document.getElementById('uIcw').value = '27.5';
+        document.getElementById('lIcw').value = '23.5';
+        state.interview.famClass2 = true;
+        state.interview.famCrowding = true;
+        document.getElementById('interviewMemo').value = '母親が出っ歯・抜歯矯正歴あり。前歯の突出とガタガタを気にしている。';
+        document.getElementById('cephEnabled').checked = true;
+        document.getElementById('cephSna').value = '82.0';
+        document.getElementById('cephSnb').value = '77.5';
+        document.getElementById('cephAnb').value = '4.5';
+        document.getElementById('cephFma').value = '30.5';
+        document.getElementById('cephU1fh').value = '121.5';
+        document.getElementById('cephImpa').value = '101.0';
+        document.getElementById('cephEUp').value = '2.5';
+        document.getElementById('cephELow').value = '3.5';
+        setAccordion('phase0', false);
+        setAccordion('calc', true);
+        setAccordion('ceph', true);
+        document.getElementById('memo-input').value = '9歳4ヶ月・一見すると中等度叢生（ALD -4.5mm）だが、セファロ分析でU1-FH 121.5°・IMPA 101.0°と前歯唇側傾斜が強く、E-lineも突出。無理な非抜歯拡大は歯肉退縮・口ゴボを招くため2期抜歯ブラケットへ誘導。';
+      } else if (val === 'demo1') {
         document.getElementById('patientNo').value = 'D-001';
         document.getElementById('patientName').value = 'H.T. (デモ)';
         state.age = 4.5;
@@ -5020,6 +6091,8 @@
       state.lArch = 'standard';
       state.tjMode = 'standard';
       state.habitFeatures = {};
+      state.interview = {};
+      if (document.getElementById('interviewMemo')) document.getElementById('interviewMemo').value = '';
       if (state.parentOptions) state.parentOptions.applianceOverride = 'auto';
       Object.keys(state.flags).forEach(k => state.flags[k] = (k === 'p0Coop' || k === 'p0ParentSupport'));
 
@@ -5041,6 +6114,14 @@
       document.getElementById('autoSyncAld').checked = true;
       document.getElementById('preserveLeeway').checked = true;
       document.getElementById('memo-input').value = '';
+
+      ['cephSna','cephSnb','cephAnb','cephFma','cephU1fh','cephImpa','cephEUp','cephELow'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = '';
+      });
+      if (document.getElementById('cephEnabled')) document.getElementById('cephEnabled').checked = false;
+      state.ceph = { enabled: false, sna: '', snb: '', anb: '', fma: '', u1fh: '', impa: '', eUp: '', eLow: '', tracedImage: null };
+      if (document.getElementById('ceph-thumb-box')) document.getElementById('ceph-thumb-box').classList.add('hidden');
 
       applyAgePreset(8.0, false);
       setAccordion('phase0', false);
@@ -5098,6 +6179,8 @@
           tjMode: state.tjMode,
           flags: { ...state.flags },
           habitFeatures: { ...(state.habitFeatures || {}) },
+          interview: { ...(state.interview || {}) },
+          interviewMemo: document.getElementById('interviewMemo')?.value || '',
           u1R: document.getElementById('u1R').value, u1L: document.getElementById('u1L').value,
           u2R: document.getElementById('u2R').value, u2L: document.getElementById('u2L').value,
           uIcw: document.getElementById('uIcw').value,
@@ -5159,6 +6242,8 @@
       state.tjMode = s.tjMode || 'standard';
       state.flags = { ...state.flags, ...(s.flags || {}) };
       state.habitFeatures = { ...(s.habitFeatures || {}) };
+      state.interview = { ...(s.interview || {}) };
+      if (document.getElementById('interviewMemo')) document.getElementById('interviewMemo').value = s.interviewMemo || '';
 
       document.getElementById('u1R').value = s.u1R; document.getElementById('u1L').value = s.u1L;
       document.getElementById('u2R').value = s.u2R; document.getElementById('u2L').value = s.u2L;
